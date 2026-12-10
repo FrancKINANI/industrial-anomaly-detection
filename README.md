@@ -35,6 +35,11 @@ modules. Voir [ADR-0017](docs/adr/ADR-0017-isolation-des-modules.md).
 
 ## 3. Modules
 
+![Station d'inspection visuelle : un projet, cinq briques](docs/figures/station-inspection.svg)
+
+[Version interactive](docs/figures/station-inspection.html) (zoom, traçage de
+chemins, thème clair/sombre). Le SVG est une vue statique pour le README.
+
 | Module | Chapitre | Techniques | Sortie principale |
 |---|---|---|---|
 | **M1 — DET** | — (cœur) | HOG/LBP + OC-SVM, ResNet18 gelé, PatchCore | score image + carte d'anomalie |

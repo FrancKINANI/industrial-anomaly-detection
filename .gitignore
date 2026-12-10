@@ -1,0 +1,13 @@
+# Artefacts de travail Archify (candidats, captures, reçus)
+.archify/
+
+# Sorties de runs et données locales
+outputs/
+data/raw/
+data/processed/
+data/synthetic/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/

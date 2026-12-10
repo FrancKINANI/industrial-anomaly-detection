@@ -44,6 +44,9 @@ Deux plans coexistent et ne se mélangent pas :
 Aucune flèche ne relie M2–M5 à M1. Ce n'est pas un oubli : c'est la garantie que
 l'exploration pédagogique ne contamine jamais la mesure scientifique.
 
+Schéma livré : [station-inspection.svg](figures/station-inspection.svg) — version
+interactive [station-inspection.html](figures/station-inspection.html).
+
 ## 2. Couches
 
 | Couche | Responsabilité | Interdits |
