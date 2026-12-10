@@ -1,7 +1,7 @@
 # Project Specification: Industrial Visual Anomaly Detection
 
-**Version:** 1.2  
-**Status:** Two-phase specification; Phase A is the four-week academic MVP, Phase B is post-exam engineering work  
+**Version:** 2.0  
+**Status:** Two-phase specification. The scientific core (Phase A) is unchanged from v1.2; v2.0 adds isolated course-coverage modules (M2–M5) for the four Computer Vision chapters. See `docs/COURSE_MAPPING.md` and `docs/adr/` for the French project documentation.  
 **Owner:** Solo final-year AI-track project for examination and professional portfolio  
 **Timebox:** 4 weeks, 10–15 hours/week (40–60 hours total)  
 **Dataset scope:** MVTec AD, `bottle` category only
@@ -119,6 +119,32 @@ Target a standard laptop, preferably CPU-first. Use frozen pretrained weights, d
 ## 10. Portfolio and hiring-readiness standard
 
 The repository should tell a truthful engineering story in two stages. Phase A proves the scientific core with reproducible experiments and a minimal demonstration. Phase B makes the result easier to integrate and evaluate through modular inference, an API, a dedicated UI, tests, operational visibility, benchmarks, and technical documentation. A reviewer should distinguish implemented features from roadmap items and measured results from intended goals. Do not claim safety certification, factory deployment, production readiness, or generalization beyond evaluated data.
+
+## 11. Course coverage modules (v2.0)
+
+The academic deliverable also covers the four Computer Vision chapters. These modules
+are **not** part of the anomaly-detection protocol and must never influence it:
+
+| Module | Chapter | Techniques | Own data and metrics |
+|---|---|---|---|
+| M2 SEG | 1 — Segmentation | SLIC, RAG, cut-threshold fusion, K-Means quantization ablation | MVTec normal images; region quality, localization AUROC, contrast loss |
+| M3 OCR | 2 — Shapes and OCR | synthetic 40×40 templates, median filter, morphology, 1-NN | synthetic glyphs; accuracy, 10×10 confusion |
+| M4 VID | 3 — Video and motion | temporal difference, MOG2, KNN, Lucas-Kanade, MeanShift | synthetic conveyor; mask IoU, EPE, tracking IoU |
+| M5 3D | 4 — 3D vision | StereoSGBM, SfM (SIFT/Lowe/E/RANSAC), structured light, ToF | synthetic scenes with ground truth; bad-pixel rate, angular pose error, mm RMSE |
+
+Non-interference rules (enforced by tests, see `docs/ARCHITECTURE.md` §5):
+
+- No module reads the sealed `test/` split or the ground-truth masks of any other
+  module.
+- No module imports another module; only `shared/` and `data/` are common.
+- Thresholds, features and scores are never shared across modules.
+- A module that cannot produce a meaningful metric reports that limitation instead of
+  inventing one.
+- Synthetic results are labelled as simulations; they are not presented as real
+  industrial validation.
+
+The four-week core budget (40–60 h) does not include these modules. The realistic
+budget and the sacrifice order are specified in `docs/ROADMAP.md`.
 
 ## References
 

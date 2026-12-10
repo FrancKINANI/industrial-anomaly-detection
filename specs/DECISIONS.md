@@ -3,6 +3,12 @@
 **Version:** 1.2  
 **Repository:** [FrancKINANI/industrial-anomaly-detection](https://github.com/FrancKINANI/industrial-anomaly-detection) (empty at planning time; intended public portfolio repository).
 
+> **From v2.0 onward**, structured decisions are recorded as ADRs in
+> [`docs/adr/`](../docs/adr/README.md) (French). This log remains the historical index
+> of the v1.2 planning phase. D-01 to D-16 still apply; ADR-0001 extends D-01/D-03 with
+> the course-coverage modules, and ADR-0018 supersedes the implicit scope of D-11/D-13
+> by naming out-of-scope items explicitly.
+
 | ID | Decision | Rationale | Consequence / revisit condition |
 |---|---|---|---|
 | D-01 | Use MVTec AD `bottle` only. | A focused category gives enough complexity for detection and localization while staying within 4 weeks and 40–60 hours. | Results apply only to this category; add another only as optional stretch after required deliverables. |
