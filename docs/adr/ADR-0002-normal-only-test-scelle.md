@@ -1,6 +1,6 @@
 # ADR-0002 — Protocole normal-only et jeu de test scellé
 
-- **Statut :** Accepté
+- **Statut :** Accepté — révisé le 2026-12-12 (voir §Révision)
 - **Date :** 2026-12-10
 - **Portée :** M1 (cœur)
 - **Lié à :** ADR-0004, ADR-0017, `docs/DATA_PROTOCOL.md`
@@ -63,6 +63,35 @@ seuil. C'est la fuite d'information, principale menace de validité du projet.
 - Fuite par lecture exploratoire répétée du test : interdiction de consulter les
   défauts avant le gel, consignée dans le protocole.
 
+## Révision — 2026-12-12
+
+La règle « test scellé » était formulée de façon trop binaire. Il faut distinguer
+trois usages des images de test, et nommer les niveaux d'accès :
+
+| Niveau | Phase | Accès autorisé |
+|---|---|---|
+| **L0 — avant gel** | exploration, développement, calibration | **Aucune** consultation des images défectueuses ni des masques de `test/`. Seuls sont autorisés les contrôles d'intégrité : présence des dossiers, compteurs, dimensions de fichiers, SHA-256. |
+| **L1 — gel** | configurations et seuils écrits et hashés | Le test reste fermé. On vérifie que le hash du protocole gelé est enregistré avant toute lecture. |
+| **L2 — évaluation finale** | après gel, une fois | Lecture de `test/good`, des images défectueuses et des masques ; calcul des métriques ; overlays ; analyse d'erreurs. |
+
+Précisions :
+
+1. **Consulter n'est pas ajuster.** Une visualisation exploratoire des défauts avant
+   le gel est interdite, car elle influence à son insu les choix. Après le gel, lire
+   le test pour l'évaluation et l'analyse d'erreurs est autorisé et attendu.
+2. **Toute modification motivée par L2 est exploratoire.** Elle crée un run de classe
+   `exploratory`, clairement étiqueté. Elle ne remplace jamais le résultat `final`
+   initial, qui reste celui du rapport.
+3. **Les images normales de test** (`test/good`) font partie de L2 et sont évaluées
+   avec un masque pixel entièrement nul ; elles ne sont jamais utilisées pour choisir
+   un seuil.
+4. **Le gel est un artefact**, pas une intention : `frozen: true`, hash de la config,
+   date, et hash du manifeste de split sont écrits dans le répertoire du run avant
+   L2.
+5. **Le contrôle outillé** reste : `fit()` n'accepte que des chemins de la partition
+   d'ajustement ; un test vérifie qu'aucun module hors `evaluation/` n'ouvre `test/`
+   ni `ground_truth/`.
+
 ## Critères de révision
 
 - Un changement de question de recherche (par exemple détection supervisée) exige
@@ -73,4 +102,4 @@ seuil. C'est la fuite d'information, principale menace de validité du projet.
 ## Références
 
 - MVTec AD, [article](https://www.mvtec.com/fileadmin/Redaktion/mvtec.com/company/research/datasets/mvtec_ad.pdf)
-- `specs/PROJECT_SPEC.md` §5, `docs/DATA_PROTOCOL.md` §3
+- `specs/PROJECT_SPEC.md` §5, `docs/DATA_PROTOCOL.md` §4

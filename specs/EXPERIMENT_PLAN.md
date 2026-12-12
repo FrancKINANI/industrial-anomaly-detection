@@ -1,95 +1,200 @@
 # Experiment Plan
 
-## 1. Research question
+**Version:** 3.0
+**Status:** specification only. No code, no dataset, no measured result. Every module is `not_started`.
+**Normative role:** this file is the English technical reference for experiments. It must not contradict `PROJECT_SPEC.md`; the French documents explain and operate it.
+**Companion documents:** `DATA_PROTOCOL.md` (data), `EVALUATION.md` (metric conventions), `REPRODUCIBILITY.md` (run record).
 
-On MVTec AD `bottle`, how do a handcrafted-feature One-Class SVM, frozen ResNet18 nearest-neighbor features, and a compact PatchCore implementation compare for normal-only image anomaly detection and pixel-level localization under a laptop-scale budget?
+---
 
-## 2. Hypotheses
+## 1. Research question and hypotheses
 
-- **H1:** Frozen local CNN features will likely localize better than local HOG/LBP features because pretrained representations may retain richer texture/context, at additional compute cost.
-- **H2:** Frozen ResNet18 patch features will provide a useful improvement over HOG/LBP with limited training effort, though ImageNet features may not represent subtle industrial defects ideally.
-- **H3:** PatchCore will improve or stabilize localization by comparing local test patches against a representative memory of normal patches; a smaller coreset will reduce memory and may reduce accuracy.
-- **H4:** The methods will have different failure profiles across defect size/type, so aggregate metrics alone will not explain practical behavior.
+**Question (M1).** On MVTec AD `bottle`, how do a local handcrafted-feature One-Class SVM, frozen ResNet18 nearest-neighbour features, and a compact PatchCore variant compare for normal-only image anomaly detection and pixel-level localization under a laptop-scale budget?
 
-Treat these as hypotheses, not expected conclusions. The test set is small; report observations without overclaiming.
+**Hypotheses.** These are hypotheses, not expected conclusions. The test set is small; report observations without overclaiming.
 
-## 2a. Method-specific scientific protocol
+- **H1.** Frozen local CNN features will localize better than local HOG/LBP features because pretrained representations retain richer texture and context, at additional compute cost.
+- **H2.** The ResNet18 nearest-neighbour baseline will improve over HOG/LBP with limited fitting effort, though ImageNet features may not represent subtle industrial defects.
+- **H3.** A representative normal patch memory (PatchCore-lite) will improve or stabilize localization; a smaller coreset will reduce memory and may reduce accuracy.
+- **H4.** The methods will have different failure profiles across defect size and type, so aggregate metrics alone will not explain practical behaviour.
 
-| Approach | Mechanism | Hypothesis | Protocol and evidence |
-|---|---|---|---|
-| HOG/LBP + One-Class SVM | Handcrafted gradient/texture descriptors from normal local patches; a one-class decision function scores deviations from the normal feature distribution. Local scores are projected to a heatmap. | An interpretable baseline, but less robust to bottle pose/illumination variation and subtle defects than deep patch features. | Fix tile geometry; fit scaler and OCSVM only on normal fit patches; calibrate only on normal validation; report image/pixel metrics, latency, and failure examples. |
-| Frozen ResNet18 features | Extract intermediate ImageNet feature maps and compare test patch embeddings to normal training embeddings by nearest-neighbor distance. | Transfer features should improve representation over handcrafted descriptors while remaining relatively cheap to use. | Freeze weights; predeclare layers/input transform; build memory from normal fit only; aggregate distances to image scores; report the same metrics/resources and inspect domain-gap failures. |
-| PatchCore | Build a representative normal patch-feature memory, optionally reduce it with a deterministic coreset, and score test patches by nearest-neighbor distance. | A representative local memory should preserve detailed normal appearance and improve localization, with a memory/latency trade-off. | Follow and document the selected implementation; fit memory on normal fit only; tune only on normal validation; record deviations, memory size, latency, metrics, and characteristic failures. |
+**Module questions.** Each course module has one question, stated in §7–§10. A module that cannot answer its question reports the limitation instead of a proxy.
 
-For every approach, save the exact configuration, split ID, per-image scores/maps, and run metadata. Do not claim superiority unless final measurements support it.
+## 2. Data, splits, and access
 
-## 3. Data protocol
+The complete data specification is in `DATA_PROTOCOL.md`. The experimental rules are:
 
-- Category: MVTec AD `bottle` only; expected official counts are 209 `train/good`, 20 `test/good`, and 63 anomalous test images across 3 defect groups.
-- Make a deterministic split within the 209 normal training images (recommended: 80% fit, 20% normal validation; fixed seed and saved filenames). This is only an internal development split. Do not move official test images into training or validation.
-- Fit models and any scalers/normalization only on the fit partition. Use normal validation scores for a limited configuration comparison and threshold calibration.
-- Reveal official test samples only after configurations are frozen. Evaluate all official `test/good` and defect samples once for the primary comparison.
-- Ground-truth masks are loaded only by the evaluation/visualization stage. They must not affect learned features, thresholds, or parameter choices.
-- Maintain a manifest with relative image paths, split label, and (for test only) defect class. Keep defect class and mask paths out of model input pipelines.
+- M1 uses the official MVTec AD `bottle` split: 209 `train/good`, 20 `test/good`, 63 defective test images.
+- The 209 normal training images are split deterministically into **167 fit / 42 normal validation**, `seed = 20260110`, names sorted before sampling.
+- Fit only on the 167. Use the 42 normal validation images only for pre-declared choices and threshold calibration. They are not an independent test set.
+- The official test is accessed at three levels: **L0** (integrity checks only), **L1** (frozen protocol, test still closed), **L2** (single final evaluation). See ADR-0002.
+- Masks are loaded only at L2 by `evaluation/`. Defect type and folder name never enter a model.
+- M2–M5 never read the M1 test split or its masks. They use their own declared datasets (`DATA_PROTOCOL.md` §5–§8).
 
-## 4. Methods and controlled comparisons
+## 3. Method-specific scientific protocol (M1)
 
-### A. Classical baseline: HOG/LBP + One-Class SVM
+| Approach | Mechanism | Protocol and evidence |
+|---|---|---|
+| Local HOG/LBP + One-Class SVM | Handcrafted gradient/texture descriptors on a fixed patch grid; a one-class decision function scores deviation from the normal feature distribution; local scores form a map. | Fit scaler and OC-SVM on normal fit patches only; calibrate on normal validation only; report image/pixel metrics, latency, failure examples. |
+| Frozen ResNet18 features | Intermediate ImageNet feature maps; test patch embeddings compared to a normal patch bank by nearest-neighbour distance. | Freeze weights; predeclare layers and transforms; build the bank from fit normals only; aggregate distances to an image score; report the same metrics and the ImageNet domain gap. |
+| PatchCore-lite | A representative normal patch memory with deterministic coreset reduction; nearest-neighbour scoring. | Document every deviation from the paper; fit memory on fit normals only; tune only on normal validation; record memory size, latency, metrics, failures. |
 
-Compute HOG and LBP descriptors on a fixed grid of local tiles/patches so the method can produce both image and spatial scores. Fit feature scaling and One-Class SVM on normal training patches only. Aggregate local novelty scores (for example, maximum or a fixed high quantile) into image score; map patch scores back to image coordinates and smooth only with a predeclared, fixed operation. Also report a global-descriptor variant only if time permits; it is image-level and cannot support a fair localization comparison.
+For every run, save the exact configuration, split ID, per-image scores and maps, and run metadata. Do not claim superiority unless final measurements support it.
 
-### B. Frozen ResNet18 feature nearest-neighbor baseline
+## 4. M1 methods in detail
 
-Use ImageNet-pretrained ResNet18 in evaluation mode with gradients disabled. Extract one or two intermediate feature maps, upsample/align spatial features consistently, and create a memory of normal training patch embeddings. Score each test patch by nearest-neighbor distance; aggregate patch distances to an image score and upsample a heatmap. State the exact layers and resize/normalization transforms.
+### 4.1 Local HOG/LBP + One-Class SVM
 
-### C. PatchCore
+**Input and grid.**
 
-Use a frozen pretrained backbone and multi-layer patch features according to the selected reference/implementation. Build a normal-only patch memory and apply a deterministic coreset selection to bound it. Compute nearest-neighbor patch anomaly scores and an image score. Record deviations from the paper or reference implementation. Cite the [PatchCore paper](https://openaccess.thecvf.com/content/CVPR2022/papers/Roth_Towards_Total_Recall_in_Industrial_Anomaly_Detection_CVPR_2022_paper.pdf).
+- Convert to grayscale; resize to 256×256 with bilinear interpolation (declared; no crop).
+- Patches of 64×64 px, stride 32 px, fully inside the image → 7×7 = 49 patches per image.
 
-## 5. Preprocessing controls
+**Descriptors.**
 
-Use the same input image resize for the two CNN approaches, preserve aspect ratio or explicitly justify any crop/warp, and document color order and normalization. Keep original-resolution masks for evaluation; resize masks with nearest-neighbor if scores are resized. For the classical approach, use a documented grayscale or color choice and fixed patch/grid geometry. Avoid augmentations unless they are prespecified and applied only to normal training data. Do not denoise or segment by defect-specific cues without a justified, fixed procedure.
+- HOG per patch: 8×8 cells, 2×2-cell blocks, 9 orientations, L2-Hys normalization → 7×7 blocks × 4 cells × 9 bins = **1764** dimensions.
+- LBP per patch: uniform, $P=8$, $R=1$, 10-bin normalized histogram over an 8×8 cell grid → 64 cells × 10 = **640** dimensions.
+- Concatenate HOG and LBP → 2404 dimensions. The combination is justified by complementary information (gradient/shape vs local texture); a HOG-only and an LBP-only ablation are run on normal validation to check that the combination is not harmful.
 
-## 6. Metrics
+**Fitting.**
 
-### Image level
+- Standardize features with a scaler fit on the 167 fit images' patches only.
+- One-Class SVM with RBF kernel; candidate `nu ∈ {0.05, 0.1}`, `gamma="scale"`; at most these two configurations are compared on normal validation.
+- Anomaly score per patch = `-decision_function` (higher = more anomalous).
 
-- Image AUROC and average precision (AP) across all official test images.
-- Confusion matrix, precision, recall, and F1 at a threshold calibrated on normal validation images only (e.g., 95th percentile of validation normal image scores); state the selected percentile and score direction.
-- Report normal false-positive count/rate and anomalous detection count. Treat a thresholded result as a chosen operating point, not a universal optimum.
-- Per-defect-group AUROC/AP or recall where sample counts permit, plus exact counts.
+**Aggregation and map.**
 
-### Pixel level
+- Image score = **maximum** patch score (declared primary aggregation).
+- Patch map: 3×3 average on the 7×7 grid, bilinear upsample to 256×256, then bilinear upsample to native resolution; Gaussian smoothing $\sigma=4$ px at native resolution.
+- The map is a low-resolution interpolation, not a pixel-accurate segmentation; this is stated with every map.
 
-- Pixel AUROC and pixel average precision (AP) using masks only in the final evaluation stage.
-- IoU or Dice at a threshold chosen from normal validation anomaly maps, with threshold rule documented. If validation maps cannot be pooled consistently, provide threshold sensitivity instead of picking a test-optimal value.
-- Include representative overlays at native resolution and summarize small/large defect behavior. Explain background-pixel imbalance and how normal images (all-zero masks) are handled.
+### 4.2 Frozen ResNet18 nearest-neighbour features
 
-## 7. Limited tuning plan
+- Input: RGB 256×256, ImageNet normalization; ResNet18 in eval mode, gradients disabled.
+- Layers: `layer2` (128 channels, 32×32) and `layer3` (256 channels, 16×16). Upsample `layer3` bilinearly ×2 to 32×32 and concatenate → 384 channels at 32×32 = **1024 patch locations** per image.
+- Apply 3×3 average pooling on the feature grid (local neighbourhood smoothing) before scoring.
+- L2-normalize each location embedding. Distance = Euclidean distance (equivalent ranking to cosine after normalization).
+- Normal bank: patches from the 167 fit images only, deterministic reservoir cap **20,000 patches**, seed recorded. No validation or test patch enters the bank.
+- Patch score = distance to the nearest normal patch ($k=1$).
+- Image score = maximum patch score; map reconstructed as in §4.1.
 
-Keep tuning modest and predeclare the candidate values. Select at most 2–3 configurations per method using normal validation only where possible. Candidate parameters: HOG cell size and LBP radius/neighbors; One-Class SVM `nu` and kernel scale; CNN input size/layer choice; PatchCore coreset ratio and nearest-neighbor setting. Do not tune against test AUROC, AP, masks, defect types, or per-test visual examples. Once selected, record and freeze each config before evaluation.
+### 4.3 PatchCore-lite
 
-## 8. Analysis, evidence, and reporting
+- Same backbone, layers, input size, and patch grid as §4.2 (documented deviation from the paper's WideResNet50).
+- Candidate memory = all fit-normal patch embeddings (167 × 1024 = 171,008).
+- Deterministic greedy k-center coreset targeting **1%** of candidates, capped at **20,000** patches; initialization at the patch farthest from the candidate mean; seed recorded.
+- Score = cosine distance to the nearest coreset entry. **No local re-weighting** (documented simplification).
+- **Naming:** results are labelled **PatchCore-lite (ResNet18)**, never "PatchCore". Promotion to a faithful reproduction requires the reference backbone, re-weighting, and equivalence checks; until then the name stays `lite`.
+- Memory: report bank size (patches × dimensions × 4 bytes), peak RAM, fit time, and scoring time. A cap breach fails the run rather than silently reducing the bank.
 
-- One comparison table with image and pixel metrics, threshold rule, runtime, and memory estimate.
-- Per-defect group result table and confusion matrix.
-- At least 6–10 overlays, including normal false alarms, missed defects, and localization examples, selected after aggregate evaluation.
-- Error log with image ID, true status/type, score, outcome, likely visual cause, and whether the issue reflects representation, alignment, thresholding, or annotation granularity.
-- Report inference latency (per image and batch context), fit/feature-extraction time, and peak/estimated memory at the same image size where possible. Separate preprocessing, feature extraction, and scoring time; disclose hardware, warm-up, repetition count, and summary statistic.
-- Discuss sample-size limitations, normal variation, reflections/background cues, ImageNet domain gap, threshold calibration, mask interpolation, and the one-category scope.
-- Build a compact result card for the repository README: dataset/split, method, principal metrics, threshold policy, hardware, and runtime, with explicit caveats. Do not select only favorable metrics or examples.
-- Make every plotted value traceable to saved per-image outputs and a documented command/configuration.
+### 4.4 Common rules
 
-## 9. Reproducibility record
+- All three methods expose `fit` / `score` / `metadata`; thresholding stays outside.
+- Same native-resolution evaluation for all: score maps are upsampled to native, masks are never upsampled (they are used at native resolution); if a mask must be resized, nearest-neighbour only.
+- No test-time augmentation, no defect-specific preprocessing, no per-image threshold.
+- Image score aggregation is `max` for all three; any alternative aggregation is a declared sensitivity analysis, not a silent choice.
 
-Record dataset version/source and integrity/count check; split seed and filenames; package versions; operating system and CPU/GPU; pretrained weight ID; transform settings; model layers; all hyperparameters; metric implementation; threshold method; runtime method; random seeds; and exact commands. Save raw per-image scores and predicted maps or sufficient outputs to regenerate tables and overlays. Never store derived artifacts by modifying source images or masks.
+## 5. Threshold calibration and freezing
 
-## 10. Compute budget and stopping rule
+The complete convention is in ADR-0004 and `EVALUATION.md` §2. Summary:
 
-Run CPU-first and use GPU only if available without changing the protocol. Resize inputs to a documented moderate resolution; limit batch size and memory-bank size; use a deterministic subset of training patches for exploratory runs only, then run the final configuration over the full normal fit partition. Stop optional tuning once the planned comparisons work end-to-end or when it threatens the Week 4 reporting block. Required evaluation and error analysis take priority over additional variants. Reserve the final 2–3 hours for clean setup instructions, reproducibility review, example outputs, and a short interview-ready explanation; do not spend this time on a hosted demo.
+- **Image threshold** $\tau_{img}$: 95th percentile of the 42 normal validation image scores, linear interpolation between order statistics; positive if `score >= tau`. Report the bootstrap interval of $\tau_{img}$ and the number of validation images at or above it (typically 3/42).
+- **Pixel threshold** $\tau_{pix}$: for each of the 42 normal validation maps at native resolution, compute the 99.5th percentile of its pixels; take the median across images. Report the median and IQR false-positive area per normal image. This is **not** the pooled 95th percentile of all pixels, which would flag ~5% of normal surface.
+- Sensitivity: Dice/IoU also at 99th and 99.9th percentile conventions, reported as a curve.
+- Freeze: both thresholds, their convention, config hash, split hash, and date are written before L2. No recalibration on test.
+- A post-freeze change motivated by test results becomes an `exploratory` run and never replaces the `final` result.
 
-## 11. Phase A evidence and Phase B benchmark roadmap
+## 6. Metrics and comparisons (M1)
 
-Phase A must save a compact result bundle reproducible from its configuration and split manifest: method metrics, per-image scores, localization maps or enough data to regenerate them, run metadata, and latency measurements. Include at least one failure case per method where available, and explain why it matters. Keep claims specific to MVTec AD `bottle` and the stated protocol. Clearly distinguish test results, normal-validation threshold calibration, and qualitative observations. Never invent or extrapolate results.
+Use the definitions, units, aggregation, and exclusions of `EVALUATION.md` §3.
 
-In Phase B, formalize repeatable latency/memory benchmarks across hardware and optimization settings; compare ONNX only against the same baseline, inputs, and measurement procedure. Multi-category/dataset comparisons require explicit split and protocol documentation.
+- Image level: AUROC, AP, confusion matrix at $\tau_{img}$, precision/recall/F1, recall per defect group, false-alarm rate on the 20 normal test images.
+- Pixel level: pixel AUROC, pixel AP, Dice and IoU at $\tau_{pix}$ over the 63 defective images, false-positive area on the 20 normal images, per-defect-group summaries.
+- All-zero masks: contribute to AUROC/AP as negatives; Dice/IoU are undefined and excluded, with false-positive area reported separately.
+- Confidence intervals: stratified bootstrap, 1000 resamples, 2.5–97.5 percentiles. Do not rank methods whose intervals overlap.
+- Cost: fit, extraction, and scoring time; latency median and 95th percentile over ≥30 images after warm-up; peak memory; declared hardware.
+- Comparison table: one row per method with image and pixel metrics, threshold policy, memory, latency, and the run IDs. No favourable metric selection.
+
+## 7. M2 — segmentation experiments
+
+**Question.** To what extent does superpixel segmentation plus region merging represent and localize visually atypical zones on a bottle?
+
+**Configuration.** SLIC $K\approx300$, $m=10$, 10 iterations, connectivity pass; RAG on LAB mean distance; cut threshold $\lambda$ from a 20-value log-spaced grid. Region features and score: ADR-0007 §Révision.
+
+| ID | Experiment | Data | Metrics | Conclusion allowed |
+|---|---|---|---|---|
+| M2-E1 | Segmentation quality | synthetic geometric set (100 images, known boundaries) | ASA, undersegmentation error, compactness | quality of the segmentation algorithm on known GT only |
+| M2-E2 | Merge curve and stability | 42 MVTec normal evaluation images | $N_{regions}(\lambda)$, compactness, region overlap between seeds | effect of merging; no GT claim on real images |
+| M2-E3 | Region anomaly score and localization | 126 synthetic-defect images built on the 42 normal images | pixel AUROC/AP, proposal precision/recall at IoU ≥ 0.5 | localization on synthetic defects, not on MVTec defects |
+| M2-E4 | K-Means ablation | synthetic-defect images | $\Delta E_{76}$ loss on defect pixels for $K \in \{4,8,16,32\}$ | what quantization destroys; never a detector input |
+| M2-E5 | Cost | 42 normals | SLIC+RAG time per image | feasibility only |
+
+**Required comparison.** Score maps before and after fusion, showing defects lost by merging. A clean segmentation with a low localization AUROC is reported as such.
+
+## 8. M3 — OCR experiments
+
+**Question.** Can a template-based pipeline recognize printed digits under controlled font, rotation, and noise changes, and where does it fail?
+
+**Configuration.** Digits 0–9 only; 8 font families split 5 train / 3 test; 40×40 normalized tiles; median filter; Otsu threshold; open then close; 1-NN. Full generation parameters in `DATA_PROTOCOL.md` §6.
+
+| ID | Experiment | Data | Metrics | Conclusion allowed |
+|---|---|---|---|---|
+| M3-E1 | Nominal accuracy | test set, no added noise | micro/macro accuracy, 10×10 confusion, top-3 | synthetic digit recognition on held-out fonts |
+| M3-E2 | Rotation robustness | 3 angles | accuracy vs angle | sensitivity to rotation |
+| M3-E3 | Noise robustness | Gaussian $\sigma \in \{0,10,25\}$; salt-and-pepper 0/1/3% | accuracy vs noise | sensitivity to noise |
+| M3-E4 | Rejection behaviour | calibration + test | rejection rate, coverage, conditional accuracy | effect of the rejection threshold |
+| M3-E5 | Latency | ≥1000 characters | ms/character median and 95th | cost only |
+
+**Required statement.** High accuracy on synthetic digits does not validate reading a real printed bottle code. M3 is a pedagogical demonstration of the shapes/OCR chain, not an industrial OCR validation. Undetected characters are errors, never removed from the denominator.
+
+## 9. M4 — video and motion experiments
+
+**Question.** How do temporal difference, MOG2, and KNN compare for moving-object detection, how reliable is Lucas–Kanade flow on a known translation, and how does MeanShift tracking behave under failure scenarios?
+
+**Configuration.** 320×240, 25 fps, 100 frames, 5 sequences per scenario; exact object masks and flow; five failure scenarios. Parameters in `DATA_PROTOCOL.md` §7.
+
+| ID | Experiment | Data | Metrics | Conclusion allowed |
+|---|---|---|---|---|
+| M4-E1 | Background comparison | identical sequences, identical morphology | mask IoU, precision, recall per scenario | ranking of the three background methods under this simulation |
+| M4-E2 | Optical flow | base and fast sequences | EPE (px), coverage, forward-backward rejection rate | flow accuracy on known synthetic translation |
+| M4-E3 | Tracking | all scenarios | tracking IoU per frame | MeanShift behaviour, including failures |
+| M4-E4 | Failure analysis | immobile, lighting, fast, occlusion, similar colours | per-scenario metrics and qualitative frames | failure modes and their causes |
+| M4-E5 | Speed | 100 frames, 10 warm-up, 3 runs | FPS median | cost on declared hardware only |
+
+Occluded pixels are marked non-evaluable and excluded from IoU denominators; they are not counted as errors. The three background methods share the same cleaning so the comparison isolates the background model.
+
+## 10. M5 — 3D vision experiments
+
+**Question.** Which 3D acquisition principle recovers depth or height on a controlled scene, with what error, and under which physical assumptions?
+
+**Configuration.** Stereo, SfM, structured light, and ToF parameters in `DATA_PROTOCOL.md` §8.
+
+| ID | Experiment | Data | Metrics | Conclusion allowed |
+|---|---|---|---|---|
+| M5-E1 | Stereo SGBM | 10 synthetic rectified pairs | bad-pixel 1/3 px, disparity RMSE, depth RMSE (mm), coverage, per-$Z$ error | stereo accuracy under known calibration; no real-sensor claim |
+| M5-E2 | SfM two-view | 5 controlled pairs | rotation error (°), translation-direction error (°), reprojection RMSE (px), inlier rate, points | relative pose and reprojection; no metric scale |
+| M5-E3 | Structured light | 10 height maps, 3 frequencies | height RMSE (mm), max error, coverage, SNR sensitivity | phase-to-height accuracy under simulation |
+| M5-E4 | ToF | 10 scenes | cloud RMSE (mm), bias per $Z$ bin, invalid rate | error under the declared noise model only |
+
+**Required precision.** The ToF noise model is a standard deviation: $\sigma_Z(Z)=\sigma_0+\alpha Z^2$ with units (mm, mm/m²). Invalid pixels, mixed pixels, and multi-path outliers are reported, not silently imputed. No result is written in metres when the scale is unobservable (SfM).
+
+## 11. Run classes, stopping rule, and evidence
+
+| Class | Purpose | Citable as a result |
+|---|---|---|
+| `exploratory` | free exploration, debugging | no |
+| `validation` | pre-declared choices, threshold calibration on normals | no (not test performance) |
+| `final` | frozen config, sealed test, one execution | yes |
+| `reproduction` | re-execution of a `final` run | yes, as a variability control |
+
+**Stopping rule.** Stop optional tuning when the planned comparisons run end-to-end or when they threaten the reporting block. Required evaluation and error analysis take priority over additional variants. A module that runs out of time is reported at its real status (`not_started`, `in_progress`, `partially_completed`), with the missing experiments named.
+
+**Evidence bundle per run.** `config.yaml`, `metadata.json`, `metrics.json`, `per_item.csv`, `maps/` or `figures/`, `log.txt`, `summary.md`; the command and the config hash must reproduce the numbers.
+
+## 12. Reproducibility record
+
+Record: dataset version/source and integrity check; split seed and hash; package versions; OS/CPU/RAM; pretrained weight ID; transforms; layers; all hyperparameters; metric implementation; threshold method; runtime method; seeds; exact commands. Save raw per-image scores and maps sufficient to regenerate tables and overlays. Never modify source images or masks.
+
+## 13. Phase B (after the exam)
+
+Formalize repeatable latency/memory benchmarks across hardware and optimization settings; compare ONNX only against the same baseline, inputs, and measurement procedure. Multi-category or multi-dataset comparisons require explicit split and protocol documentation. Phase B does not retroactively change Phase A results.

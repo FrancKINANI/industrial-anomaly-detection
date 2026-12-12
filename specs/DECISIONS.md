@@ -8,6 +8,12 @@
 > of the v1.2 planning phase. D-01 to D-16 still apply; ADR-0001 extends D-01/D-03 with
 > the course-coverage modules, and ADR-0018 supersedes the implicit scope of D-11/D-13
 > by naming out-of-scope items explicitly.
+>
+> **Note v3.0 (2026-12-12).** The target scope is M1–M5. The 40–60 h figures in D-01,
+> D-09 and D-11 describe the M1 core only and are no longer the project budget
+> (~84–90 h estimated, see `docs/ROADMAP.md`). D-10 (local HOG/LBP patches) is
+> mandatory, not a fallback. The revision sections of ADR-0001, ADR-0002, ADR-0004,
+> ADR-0007 and ADR-0017 supersede the corresponding clauses here.
 
 | ID | Decision | Rationale | Consequence / revisit condition |
 |---|---|---|---|

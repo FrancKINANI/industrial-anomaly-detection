@@ -115,9 +115,11 @@ négatif assumé. Voir [ADR-0008](adr/ADR-0008-quantification-kmeans.md).
 | Segmentation (seuillage, couleur, régions) | M2, M3, M4 | c'est l'objet même des modules |
 
 **Métriques M2 :** qualité de sur-segmentation (ASA, compactness, undersegmentation
-error), stabilité de la fusion (nombre de régions vs $\lambda$), capacité de
-localisation par région (AUROC région si utilisé comme détecteur), perte de contraste
-LAB due à la quantification K-Means. Voir `EVALUATION.md`.
+error) — ASA et UE uniquement sur un jeu synthétique géométrique à frontières
+connues, car MVTec ne fournit pas de vérité terrain objet/part ; compacité et
+stabilité sur les images normales ; stabilité de la fusion (nombre de régions vs
+$\lambda$) ; localisation par région (AUROC/AP pixel de la carte de régions contre
+des masques de défauts **synthétiques**). Voir `EVALUATION.md` §4 et ADR-0007.
 
 **Piège à expliquer à l'oral :** une segmentation « propre » n'est pas une preuve de
 détection. On peut obtenir de belles régions et rater un défaut de 30 pixels.
@@ -130,8 +132,8 @@ détection. On peut obtenir de belles régions et rater un défaut de 30 pixels.
 
 **Idée.** Reconnaître un chiffre en le comparant à une banque de modèles.
 
-**Pipeline.** Rendu des chiffres 0–9 avec plusieurs polices système, plusieurs
-échelles (0,5–1,5) et rotations ($-15°$ à $+15°$) ; recadrage sur la boîte englobante
+**Pipeline.** Rendu des chiffres 0–9 avec plusieurs polices système, des tailles de
+24–48 px et des rotations ($-15°$ à $+15°$) ; recadrage sur la boîte englobante
 de l'encre ; redimensionnement en conservant le ratio ; centrage dans une tuile
 $40\times40$ avec marge fixe. La normalisation est ce qui rend la comparaison pixel à
 pixel possible : sans elle, la distance mesure l'alignement, pas la forme.
@@ -183,7 +185,9 @@ chiffre, matrice de confusion 10×10, robustesse au bruit et à la rotation).
 l'évaluation se fait sur un jeu synthétique dédié, clairement identifié comme tel.
 
 **Métriques M3 :** accuracy globale et par classe, matrice de confusion, accuracy en
-fonction du niveau de bruit et de rotation, top-3, latence par caractère.
+fonction du niveau de bruit et de rotation, top-3, taux de rejet, couverture, accuracy
+conditionnelle aux acceptés, latence par caractère. Périmètre : chiffres 0–9
+uniquement, polices de test disjointes, données synthétiques. Voir `EVALUATION.md` §5.
 
 ---
 
@@ -318,8 +322,9 @@ X=\frac{(u-c_x)\,Z}{f_x},\qquad Y=\frac{(v-c_y)\,Z}{f_y},\qquad Z=Z .
 $$
 
 Les erreurs dominantes sont le bruit de mesure (croît avec $Z$), les pixels mixtes
-aux bords et les trajets multiples. Le module doit donc simuler un bruit réaliste
-proportionnel à $Z^2$ pour que l'erreur du nuage ait un sens.
+aux bords et les trajets multiples. Le module simule un bruit dont l'**écart-type**
+suit $\sigma_Z(Z)=\sigma_0+\alpha Z^2$ (unités : mm et mm/m²), et non un « bruit
+proportionnel à $Z^2$ » sans préciser s'il s'agit de la variance ou de l'écart-type.
 
 **Métriques M5 :** taux de pixels erronés en disparité (seuils 1 et 3 px), RMSE de
 profondeur ; erreur de rotation/translation et erreur de reprojection pour le SfM ;

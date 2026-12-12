@@ -1,150 +1,356 @@
 # Project Specification: Industrial Visual Anomaly Detection
 
-**Version:** 2.0  
-**Status:** Two-phase specification. The scientific core (Phase A) is unchanged from v1.2; v2.0 adds isolated course-coverage modules (M2–M5) for the four Computer Vision chapters. See `docs/COURSE_MAPPING.md` and `docs/adr/` for the French project documentation.  
-**Owner:** Solo final-year AI-track project for examination and professional portfolio  
-**Timebox:** 4 weeks, 10–15 hours/week (40–60 hours total)  
-**Dataset scope:** MVTec AD, `bottle` category only
+**Version:** 3.0
+**Status:** Documentation baseline. Target scope is M1–M5. **No code, no dataset, no measured result.** Every module is `not_started`.
+**Owner:** Solo final-year AI-track project for examination and professional portfolio
+**Timebox:** see §12 — estimates are planning inputs, not a delivery commitment
+**Dataset scope:** MVTec AD `bottle` for M1/M2; synthetic and optional light public datasets for M3–M5
+
+---
+
+## 0. How to read this document
+
+This specification is the **normative technical reference** (English). The French
+documentation under `docs/` is the pedagogical and operational layer: it explains,
+illustrates and indexes, but it must not contradict this file. When the two disagree,
+the newest ADR in `docs/adr/` decides, and this file is corrected.
+
+Three words are never interchangeable:
+
+| Term | Meaning | Evidence required |
+|---|---|---|
+| **specified** | decided and written down | this file or an ADR |
+| **implemented** | code exists and runs | runnable command + tests |
+| **measured** | a number was produced by a recorded run | run directory, config, per-item outputs |
+
+A claim that mixes them is a defect in the documentation. No performance number may
+appear without a `run_id`.
+
+### 0.1 Module status vocabulary
+
+Used identically in `README.md`, `docs/STATUS.md`, `docs/ROADMAP.md`, the ADRs and
+this file:
+
+| Status | Meaning |
+|---|---|
+| `not_started` | no experimental work done |
+| `in_progress` | work started, exit criteria not met |
+| `partially_completed` | some experiments validated, others missing |
+| `completed` | exit criteria verified, evidence available |
+| `blocked` | a dependency prevents progress |
+
+A status is only valid with evidence: command, configuration, results or figure. At
+the deadline, every module is reported at its real status; an unfinished module is
+never presented as finished.
+
+### 0.2 Experiment classes
+
+Every run declares one class:
+
+- **exploratory** — free exploration; may inform design but cannot be reported as a
+  result.
+- **validation** — used for pre-declared choices and threshold calibration on normal
+  data only.
+- **final** — frozen configuration, sealed test, reported numbers. Run once.
+- **reproduction** — re-execution of a final run to measure variability.
+
+A post-freeze change motivated by test results creates a new **exploratory** run. It
+does not replace the original final result.
+
+---
 
 ## 1. Problem and motivation
 
-Design and evaluate a reproducible visual inspection prototype that learns the appearance of normal bottles and identifies unseen defects at both image and pixel level. The project focuses on the industrial anomaly-detection setting: model fitting uses normal examples only, while defective examples are reserved for evaluation. This reflects the practical difficulty of collecting examples of every possible failure.
+Design and evaluate a reproducible visual inspection prototype that learns the
+appearance of normal bottles and identifies unseen defects at both image and pixel
+level. Fitting uses normal examples only; defective examples are reserved for
+evaluation. This mirrors the practical difficulty of collecting examples of every
+possible failure.
 
-MVTec AD provides defect-free training images and test images containing both normal and anomalous products, with pixel-accurate masks for defects. The bottle category has a manageable official split (209 normal training images, 20 normal test images, 63 defective test images, 3 defect groups), making it suitable for a focused semester project. See the [official dataset page](https://www.mvtec.com/research-teaching/datasets/mvtec-ad) and [dataset paper](https://www.mvtec.com/fileadmin/Redaktion/mvtec.com/company/research/datasets/mvtec_ad.pdf).
+MVTec AD provides defect-free training images and test images containing both normal
+and anomalous products, with pixel-accurate masks. The `bottle` category has a
+manageable official split (209 normal training images, 20 normal test images, 63
+defective test images, 3 defect groups). See the
+[official dataset page](https://www.mvtec.com/research-teaching/datasets/mvtec-ad) and
+[dataset paper](https://www.mvtec.com/fileadmin/Redaktion/mvtec.com/company/research/datasets/mvtec_ad.pdf).
 
 ## 2. Objectives
 
-The system learns the visual appearance of normal bottles, flags potentially unseen anomalies, localizes suspicious regions, and produces interpretable scores and visualizations. It must be reproducible, testable at a scope appropriate to each phase, and demonstrable.
+The system learns the appearance of normal bottles, flags potentially unseen
+anomalies, localizes suspicious regions, and produces interpretable scores and
+visualizations. Target scope is M1–M5; the depth actually reached is reported per
+module.
 
-1. Explain anomaly detection and enforce a normal-only fitting protocol.
-2. Build a transparent HOG/LBP + One-Class SVM baseline.
-3. Extract frozen pretrained ResNet18 features for anomaly scoring and localization.
-4. Implement or integrate PatchCore in a controlled, documented way.
-5. Compare image-level detection and pixel-level localization with a common split and metrics.
-6. Analyze errors and limitations; save experiment configurations and outputs.
-7. Complete the Academic MVP in four weeks, then evolve it through a separate post-exam engineering roadmap.
+1. Explain anomaly detection and enforce a normal-only fitting protocol (M1).
+2. Build a transparent local HOG/LBP + One-Class SVM baseline (M1).
+3. Extract frozen pretrained ResNet18 features for anomaly scoring and localization (M1).
+4. Implement or integrate PatchCore in a controlled, documented way (M1).
+5. Cover the four course chapters through isolated modules M2–M5.
+6. Compare image-level detection and pixel-level localization with a common split and metrics (M1).
+7. Analyze errors, limitations and failure modes; save configurations and outputs.
+8. Report each module at its real status, with measured evidence only.
 
-## 3. Phase A — Academic MVP (4 weeks)
+## 3. Target scope, execution order and progression
 
-Priority: deliver a working, scientifically defensible solution within 40–60 hours. Understanding and experimental quality take precedence over feature count.
+**Target scope:** M1, M2, M3, M4, M5. The ambition is not reduced in advance.
 
-Required work: explore the dataset; justify OpenCV image operations; build HOG/LBP + One-Class SVM; extract frozen ResNet18 features; implement or carefully integrate PatchCore; compare the approaches; evaluate image-level and pixel-level results; analyze errors; record environment/configuration details; and provide a minimal offline demonstration.
+**Execution order:** M1 first (scientific core), then M2, M3, M4, M5. Modules have no
+software dependency on each other, so the order is a priority decision, not a
+technical constraint. Each module is time-boxed; remaining time determines depth, not
+the scope definition.
 
-The MVP may use a compact script or notebook for orchestration, but model/scoring logic should be callable as ordinary functions where practical. A full service architecture is not a four-week requirement.
+**Progression rule:** a module may be left `not_started`, `in_progress` or
+`partially_completed`. At the deadline, the report presents the real state. No
+unfinished experiment is written up as a result.
 
-### Phase A success criteria
+### 3.1 M1 — required core
 
-All three methods run on the same normal-only fitting split and sealed official test set; agreed metrics and latency are reported; test masks are only opened by evaluation code; configurations and per-image results are saved; the repository has setup/run instructions, a concise result summary, example heatmaps, and limitations; and a reviewer can reproduce the main comparison and inspect a minimal local demonstration. Results are measured, never invented.
+- One category: `bottle`.
+- Three methods: local HOG/LBP + One-Class SVM; frozen ResNet18 patch features;
+  PatchCore (fidelity level declared, see §3.2).
+- Normal-only fitting. No defect labels, images or masks influence fitting, feature
+  selection, hyperparameter selection or threshold selection.
+- Image-level and pixel-level scores, evaluated separately.
+- Official test evaluated once, after configuration freeze.
+- Error analysis, runtime/memory notes, reproducibility record.
+- Minimal offline demonstration.
 
-### Required MVP scope
+### 3.2 Naming fidelity for PatchCore
 
-- One product category: `bottle`.
-- Three approaches: HOG/LBP + One-Class SVM; frozen ImageNet ResNet18 features; PatchCore.
-- Normal-only fitting. No defect labels, defect images, or defect masks may influence model fitting, feature selection, hyperparameter selection, or threshold selection.
-- Image-level and pixel-level anomaly scores.
-- Evaluation on the official test set after choices are frozen.
-- Appropriate image and pixel metrics, qualitative overlays, error analysis, runtime/memory notes, and reproducibility record.
-- A small, explainable hyperparameter comparison with a predeclared search space.
-- A clear project README, installation/run instructions, saved results and configurations, representative heatmaps, and explicit limitations.
-- A minimal offline demonstration that accepts or displays an image and its score/heatmap. It may be a simple script or notebook; no REST API or modern frontend is required in Phase A.
+The report must distinguish:
+
+- **PatchCore (reproduction)** — reference architecture and selection procedure
+  reproduced as published, deviations listed.
+- **PatchCore-lite** — a documented simplification (different backbone, reduced
+  coreset, no re-weighting). It must not be presented as the published method.
+
+The planned default is PatchCore-lite on ResNet18, named as such. Promotion to
+reproduction requires measured equivalence checks.
+
+### 3.3 M2–M5 — course modules
+
+Scope and exit criteria per module are in §7. Each module has its own dataset,
+protocol, metrics and output directory. Synthetic experiments are labelled
+`synthetic_dataset` and their conclusions are limited to what the simulation
+supports.
 
 ## 4. Phase B — Portfolio Engineering Edition (after the exam)
 
-Phase B is a progressive roadmap, not a condition for completing the four-week MVP. Add these capabilities in small increments based on time and portfolio value:
+Phase B is a progressive roadmap, not a condition for the academic deliverable:
 
-1. Modular architecture separating data, preprocessing, models, training, inference, and evaluation; keep inference callable independently from notebooks.
-2. Central configuration, input validation, explicit errors, structured logging, and versioned experiment artifacts.
-3. Automated unit and integration tests, including data-split and leakage safeguards.
-4. REST API around the standalone inference pipeline.
-5. A modern demonstration interface that calls the API; do not use Streamlit.
-6. Latency and memory benchmarks with documented hardware and measurement procedure; consider ONNX optimization only after a correct baseline exists.
-7. Progressively support other MVTec categories and then another suitable dataset, documenting each protocol.
-8. Technical documentation, architecture/data-flow diagrams, screenshots or a short demo video, and release notes.
-
-Not Phase A requirements: REST API, frontend, cloud deployment, authentication, Docker, ONNX, real-time guarantees, multiple categories/datasets, or a large hyperparameter sweep. Do not claim production readiness or industrial certification.
+1. Modular architecture separating data, preprocessing, models, training, inference
+   and evaluation; inference independent from notebooks.
+2. Central configuration, input validation, explicit errors, structured logging,
+   versioned artifacts.
+3. Automated unit/integration tests, including data-split and leakage safeguards.
+4. REST API around standalone inference.
+5. Modern demonstration interface calling the API; no Streamlit.
+6. Latency/memory benchmarks with documented hardware; ONNX only after a correct
+   baseline.
+7. Progressive support for other MVTec categories, then another dataset.
+8. Technical documentation, diagrams, screenshots or demo video, release notes.
 
 ## 5. Data and leakage protocol
 
-Expected MVTec layout for this category:
+### 5.1 Access levels for the M1 test split
 
-```text
-bottle/
-  train/good/                 # normal images only
-  test/good/                  # normal evaluation images
-  test/<defect_type>/         # anomalous evaluation images
-  ground_truth/<defect_type>/ # masks for localization evaluation
-```
+| Level | Phase | Allowed |
+|---|---|---|
+| **L0 — pre-freeze** | before configuration freeze | No inspection of defective test images or masks. Dataset integrity checks and file counts only. |
+| **L1 — freeze** | configurations and thresholds written and hashed | Test remains unopened. |
+| **L2 — final evaluation** | after freeze, once | Read all test images and masks; compute metrics; produce overlays and error analysis. |
 
-- Use only `train/good` for fitting model parameters, feature statistics, and memory banks.
-- Before model comparisons, create a deterministic train/validation partition from `train/good`. Use the training partition for fitting and the normal-only validation partition for unsupervised choices such as normal-score threshold calibration and limited parameter selection. Record the seed and file lists. Do not treat validation as an independent test set.
-- Keep the official test set sealed until preprocessing, configurations, and thresholds are fixed. Evaluate on all `test/good` and all defect subfolders once for the final comparison.
-- Never read test masks during fitting, feature selection, or threshold tuning. Join masks only in the evaluation stage for pixel-level metrics and visual overlays.
-- Do not use filename, directory name, defect type, or mask-derived information as model input.
-- Fit all normalization, scaling, and dimensionality-reduction steps on the fitting normals only. Apply the saved transforms unchanged to validation and test data.
-- If a method cannot produce a meaningful localization map, report that limitation rather than inventing a mask predictor.
+After L2, any change motivated by test outcomes is a new **exploratory** run. The
+original final result stays the reported one; the exploratory run is labelled as
+such.
+
+Normal test images (`test/good`) are part of L2. Their pixel maps are evaluated as
+all-zero masks.
+
+### 5.2 Fitting and calibration data
+
+- Fit only on `train/good`.
+- Deterministic internal split of `train/good`: 80 % fit, 20 % normal validation.
+- Validation is used for the pre-declared choices and threshold calibration only.
+  It is not an independent test set.
+- All normalization/scaling/dimensionality reduction is fit on the fitting normals
+  and applied unchanged to validation and test.
+
+### 5.3 Per-module datasets
+
+| Module | Dataset | Label | Ground truth |
+|---|---|---|---|
+| M1 | MVTec `bottle` official split | `real_dataset` | official masks, evaluation only |
+| M2 | MVTec normal images + synthetic region perturbations generated from them | `real_dataset` for images, `synthetic_dataset` for annotations | synthetic masks, never M1 test masks |
+| M3 | synthetic glyphs rendered from system fonts | `synthetic_dataset` | class, rotation, noise level |
+| M4 | synthetic conveyor sequences built from MVTec normal images | `synthetic_dataset` | object mask per frame, known flow |
+| M5 | synthetic stereo pairs, fringe images, ToF depth maps | `synthetic_dataset` | disparity, pose, height, point cloud |
+
+Rules:
+
+- A module never reads another module's test split or annotations.
+- Two modules may use the same **source images** only if their protocols are
+  independent and the sharing is declared in `docs/DATA_PROTOCOL.md`.
+- M2 must not use M1's official test masks: its region metrics rely on synthetic
+  annotations. This is stated in every M2 result table.
 
 ## 6. Evaluation requirements
 
-Report **image-level** AUROC and average precision (AP), plus a confusion matrix, precision, recall, and F1 at a threshold selected without test anomalies. Report the thresholding rule and acknowledge that the normal-only calibration cannot guarantee an operational false-alarm rate.
+### 6.1 Image level (M1)
 
-Report **pixel-level** AUROC and average precision using ground-truth masks only during evaluation. Also report a thresholded overlap metric (IoU or Dice) at a threshold chosen from normal validation maps, and explain sensitivity to this threshold. Aggregate pixel metrics can be dominated by background pixels, so include per-image or defect-type summaries where practical and show overlays for representative cases. Define handling of normal images (all-zero mask) and resize masks with nearest-neighbor interpolation.
+AUROC and average precision (AP); confusion matrix, precision, recall and F1 at a
+threshold calibrated on normal validation data; recall per defect type. The image
+threshold is the 95th percentile of the 42 normal validation scores, with linear
+interpolation between order statistics and `score >= tau` as the positive rule. Its
+bootstrap interval and the number of validation images at or above it are reported.
+Threshold rule, percentile, interpolation convention and tie handling are recorded
+in the frozen config.
 
-Include per-defect-type image results for the three bottle defect groups if the test loader can identify them. Include a confusion matrix across good/defective images and a short qualitative review of false positives, missed defects, and localization quality.
+### 6.2 Pixel level (M1)
 
-## 7. Success criteria
+Pixel AUROC and AP using masks only at L2; IoU/Dice at a pixel threshold calibrated
+on normal validation maps. The pixel threshold is **not** the pooled 95th percentile
+of all pixels: for each normal validation map at native resolution, take the 99.5th
+percentile of its pixels, then the median across the 42 images; report the measured
+false-positive area per normal image and a sensitivity curve at 99th/99.9th
+percentiles. Masks resized with nearest-neighbour only; score maps returned to native
+resolution before comparison. All-zero masks contribute to AUROC/AP as negatives;
+Dice/IoU are undefined for them and are excluded, with false-positive area reported
+separately.
 
-Phase A is complete when its success criteria above are met and a fresh run reproduces the comparison. Phase B is completed incrementally: each added service, interface, or optimization has documented inputs/outputs, tests, configuration, error handling, and benchmark evidence appropriate to the feature. Never represent the Academic MVP as a production inspection system.
+AUROC, AP and Dice measure different things: global pixel ranking, performance under
+class imbalance, and boundary overlap. No single one is presented as proof of good
+localization.
+
+### 6.3 Module level (M2–M5)
+
+Each module has its own operational metric definitions in `docs/EVALUATION.md`:
+evaluation unit, formula, aggregation, missing-ground-truth handling, threshold and
+interpretation limits. M1 metrics do not apply to modules and vice versa.
+
+## 7. Success criteria and definition of done
+
+A module is `completed` only when **all** of the following hold:
+
+1. its experiments run from a documented command;
+2. its results are saved under `outputs/runs/<module>/<run_id>/`;
+3. its metrics are computed by code, not by hand;
+4. its limitations are written where the result is shown;
+5. its conclusions are supported by the measured values, with intervals where the
+   sample allows.
+
+### M1 — anomaly detection
+
+- Data manifest, counts and deterministic split verified.
+- Three methods share `fit`/`score`/`metadata` contracts.
+- Test opened once after freeze; image and pixel metrics reported with confidence
+  intervals.
+- Per-defect-type results reported when counts allow.
+- At least one false positive, one missed defect and one good localization analyzed.
+- Runtime and memory measured on declared hardware.
+- Offline demo produces a score and a heatmap.
+
+### M2 — segmentation
+
+- SLIC → RAG → cut-threshold pipeline with the merge curve $N_{regions}(\lambda)$.
+- Segmentation quality (ASA, undersegmentation error) measured on a synthetic
+  geometric set with known boundaries; compactness and stability reported on normal
+  images. Localization measured on synthetic defect annotations, never on M1 masks.
+- Region anomaly score defined, normalized on normal regions, aggregated explicitly.
+- K-Means quantization ablation reports the contrast loss on defect pixels.
+- Conclusion states the relation between region size and defect size, including
+  defects lost by merging.
+
+### M3 — shapes and OCR
+
+- Templates from fonts disjoint between fit and test; seeds and volumes fixed.
+- Median filter, morphology and 1-NN pipeline documented with parameters.
+- Accuracy, 10×10 confusion, robustness curves (noise, rotation) and rejection rate.
+- Output scope stated: digits only, synthetic; not an industrial OCR validation.
+
+### M4 — video and motion
+
+- Three background methods compared on identical sequences and cleaning.
+- Lucas–Kanade with forward–backward check; EPE against known synthetic flow.
+- MeanShift tracking with initialization and update rules; tracking IoU.
+- Failure scenarios covered: immobile object, lighting change, fast motion,
+  occlusion, similar colours.
+- FPS measured with a declared protocol.
+
+### M5 — 3D vision
+
+- Stereo: calibration, baseline, focal length and units declared; invalid pixels and
+  occlusions handled; bad-pixel rate, depth RMSE and valid-pixel coverage.
+- SfM: two views, known intrinsics; rotation error, translation-direction error and
+  reprojection error; no metric scale claimed.
+- Structured light: number of fringes, period, phase shift, unwrapping and
+  phase-to-height calibration declared; height RMSE in mm.
+- ToF: noise model written as an equation ($\sigma_Z$ or variance, not "proportional
+  to $Z^2$"); mixed pixels and invalid pixels handled; cloud RMSE in mm.
+- Every result labelled `synthetic_dataset`.
 
 ## 8. Resource and reproducibility constraints
 
-Target a standard laptop, preferably CPU-first. Use frozen pretrained weights, deterministic seeds where supported, small batch sizes, and bounded feature-bank sizes. Avoid training from scratch or GPU-dependent steps. Keep image resizing and feature extraction consistent across deep methods and record any deviation. Record software versions, hardware, pretrained weight identifier, seeds, image size, transforms, layer choices, hyperparameters, and run commands. Save score outputs and summary tables separately from source data; do not modify the dataset.
+Target a standard laptop, CPU-first. Frozen pretrained weights, deterministic seeds
+where supported, small batches, bounded feature banks. No training from scratch, no
+GPU-dependent step. Record versions, hardware, weight identifiers, seeds, image size,
+transforms, layers, hyperparameters and commands. Save score outputs separately from
+source data; never modify the dataset.
 
-## 9. Deliverables by phase
+## 9. Deliverables
 
-### Phase A — Academic MVP
-
-- Working implementations/adaptations of the three approaches and a shared evaluation protocol.
-- Experiment configs, split manifest, per-image score outputs, metric tables, latency notes, representative heatmaps, and concise error analysis.
-- Installation/run instructions, a short README, limitations, and a minimal offline demo.
-- No dataset images, masks, checkpoints, secrets, or machine-specific paths committed to Git.
-
-### Phase B — Portfolio Engineering Edition
-
-- Professional README with problem framing, architecture, installation, experiment reproduction guide, measured comparative results, example detections/heatmaps, tests/quality status, known limitations, and roadmap.
-- Modular implementation with notebook-independent inference, REST API, modern non-Streamlit UI, automated unit/integration tests, centralized config, validation/logging/error handling, and traceable experiment outputs.
-- Reproducible latency/memory benchmark; optional ONNX result with before/after measurements; gradual category/dataset support.
-- Architecture/data-flow diagrams and screenshots or a short demo video.
-- Resume-ready summary written only after outcomes have been measured; claims remain specific to evaluated data and setup.
+- Implementations/adaptations of the methods actually completed, with shared
+  evaluation where applicable.
+- Run directories, metric tables, per-item outputs, latency notes, heatmaps, error
+  analysis — for completed or partially completed modules only.
+- `docs/STATUS.md` stating the real state of M1–M5 at the deadline, and
+  `docs/EXPERIMENT_TRACKER.md` indexing the executed runs.
+- Installation/run instructions, limitations, minimal offline demo.
+- No dataset images, masks, checkpoints, secrets or machine-specific paths in Git.
 
 ## 10. Portfolio and hiring-readiness standard
 
-The repository should tell a truthful engineering story in two stages. Phase A proves the scientific core with reproducible experiments and a minimal demonstration. Phase B makes the result easier to integrate and evaluate through modular inference, an API, a dedicated UI, tests, operational visibility, benchmarks, and technical documentation. A reviewer should distinguish implemented features from roadmap items and measured results from intended goals. Do not claim safety certification, factory deployment, production readiness, or generalization beyond evaluated data.
+The repository tells a truthful two-stage story. Phase A proves the scientific core
+with reproducible experiments and a minimal demonstration. Phase B makes the result
+easier to integrate and evaluate. A reviewer must be able to distinguish implemented
+features from roadmap items, measured results from intended goals, and completed
+modules from partial ones. No safety certification, factory deployment, production
+readiness or generalization beyond evaluated data is claimed.
 
-## 11. Course coverage modules (v2.0)
+## 11. Course coverage modules
 
-The academic deliverable also covers the four Computer Vision chapters. These modules
-are **not** part of the anomaly-detection protocol and must never influence it:
-
-| Module | Chapter | Techniques | Own data and metrics |
-|---|---|---|---|
-| M2 SEG | 1 — Segmentation | SLIC, RAG, cut-threshold fusion, K-Means quantization ablation | MVTec normal images; region quality, localization AUROC, contrast loss |
-| M3 OCR | 2 — Shapes and OCR | synthetic 40×40 templates, median filter, morphology, 1-NN | synthetic glyphs; accuracy, 10×10 confusion |
-| M4 VID | 3 — Video and motion | temporal difference, MOG2, KNN, Lucas-Kanade, MeanShift | synthetic conveyor; mask IoU, EPE, tracking IoU |
-| M5 3D | 4 — 3D vision | StereoSGBM, SfM (SIFT/Lowe/E/RANSAC), structured light, ToF | synthetic scenes with ground truth; bad-pixel rate, angular pose error, mm RMSE |
+| Module | Chapter | Techniques | Own data | Metrics |
+|---|---|---|---|---|
+| M2 SEG | 1 — Segmentation | SLIC, RAG, cut-threshold fusion, K-Means ablation | MVTec normals + synthetic annotations | region quality, localization AUROC, contrast loss |
+| M3 OCR | 2 — Shapes and OCR | synthetic 40×40 templates, median, morphology, 1-NN | synthetic glyphs | accuracy, 10×10 confusion, rejection rate |
+| M4 VID | 3 — Video and motion | temporal difference, MOG2, KNN, Lucas–Kanade, MeanShift | synthetic conveyor | mask IoU, EPE, tracking IoU, FPS |
+| M5 3D | 4 — 3D vision | StereoSGBM, SfM, structured light, ToF | synthetic scenes | bad-pixel rate, angular pose error, mm RMSE |
 
 Non-interference rules (enforced by tests, see `docs/ARCHITECTURE.md` §5):
 
-- No module reads the sealed `test/` split or the ground-truth masks of any other
-  module.
+- No module reads another module's sealed test split or annotations.
 - No module imports another module; only `shared/` and `data/` are common.
-- Thresholds, features and scores are never shared across modules.
-- A module that cannot produce a meaningful metric reports that limitation instead of
+- Thresholds, features and results are never shared across modules.
+- Shared **source images** are allowed when declared and protocol-independent.
+- A module that cannot produce a meaningful metric reports the limitation instead of
   inventing one.
-- Synthetic results are labelled as simulations; they are not presented as real
-  industrial validation.
 
-The four-week core budget (40–60 h) does not include these modules. The realistic
-budget and the sacrifice order are specified in `docs/ROADMAP.md`.
+## 12. Budget: estimate, available time, commitment
+
+The hour figures in `docs/ROADMAP.md` are a **planning estimate** (~84–90 h for the
+full M1–M5 target at minimum depth). They are neither a guarantee that every module
+will be completed nor a condition for a valid deliverable.
+
+Three quantities are kept distinct:
+
+| Quantity | Nature |
+|---|---|
+| estimated effort | planning input, revisable |
+| available time | measured in calendar weeks × weekly hours |
+| commitment | deliver what is completed, at its real status, with evidence |
+
+If available time is below the estimate, the project delivers fewer modules or lower
+depth and says so. It does not claim results it does not have.
 
 ## References
 

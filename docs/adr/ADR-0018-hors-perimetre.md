@@ -68,4 +68,4 @@ Sont **hors périmètre** de la phase académique :
 
 ## Références
 
-- `specs/PROJECT_SPEC.md` §4, `docs/ROADMAP.md` §7
+- `specs/PROJECT_SPEC.md` §4, `docs/ROADMAP.md` §9

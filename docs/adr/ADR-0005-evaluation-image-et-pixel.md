@@ -1,6 +1,6 @@
 # ADR-0005 — Double évaluation image et pixel
 
-- **Statut :** Accepté
+- **Statut :** Accepté — révisé le 2026-12-12 (voir §Révision)
 - **Date :** 2026-12-10
 - **Portée :** M1
 - **Lié à :** ADR-0004, `docs/EVALUATION.md`
@@ -52,6 +52,19 @@ fond : un AUROC pixel élevé peut cacher une localisation médiocre.
 - Risque de surinterprétation des petites différences : les IC bootstrap sont
   obligatoires.
 
+## Révision — 2026-12-12
+
+Le seuil pixel est précisé dans la section « Révision » de l'ADR-0004 : seuil par
+image ($Q_{0{,}995}$ de chaque carte normale), puis médiane sur les 42 images, avec
+surface de faux positifs mesurée et courbe de sensibilité. Cette définition remplace
+le « seuil calibré » non spécifié et le critère de révision ci-dessous est amendé :
+tout changement futur de cette définition est tracé dans l'ADR-0004 (propriétaire du
+seuil), avec une section datée.
+
+Le traitement du masque vide est également précisé : il contribue aux AUROC/AP pixel
+comme négatifs, mais Dice/IoU sont indéfinis et exclus ; la surface de faux positifs
+est rapportée séparément (`docs/EVALUATION.md` §3.2).
+
 ## Critères de révision
 
 - Si une méthode ne produit pas de carte, le dire et la classer « image seul » :
@@ -61,5 +74,5 @@ fond : un AUROC pixel élevé peut cacher une localisation médiocre.
 
 ## Références
 
-- `docs/EVALUATION.md` §2
-- `specs/EXPERIMENT_PLAN.md` §6
+- `docs/EVALUATION.md` §3
+- `specs/EXPERIMENT_PLAN.md` §5

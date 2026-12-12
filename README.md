@@ -2,7 +2,9 @@
 
 **Projet de fin de semestre — Computer Vision, parcours IA**
 **Auteur :** Julius · **Dépôt :** `industrial-anomaly-detection`
-**Statut :** spécification v2.0 — aucun code, aucune donnée, aucun résultat mesuré à ce stade (cf. D-12).
+**Statut :** **spécification v3.0 — aucun code, aucune donnée, aucun résultat mesuré.**
+Tous les modules sont `not_started` ; l'état réel est tenu dans
+[docs/STATUS.md](docs/STATUS.md).
 
 ---
 
@@ -19,61 +21,92 @@ catégorie `bottle`) puis signale et localise ce qui s'en écarte sur 83 images 
 
 Contrainte structurante : **aucune image, étiquette ou masque de défaut n'entre dans
 l'ajustement** (features, seuils, choix d'hyperparamètres, banque de mémoire). Le test
-officiel reste scellé jusqu'au gel des configurations.
+officiel reste scellé jusqu'au gel des configurations, puis est ouvert une seule fois
+(niveaux L0/L1/L2, ADR-0002).
 
-## 2. Deux plans, une règle d'isolation
+## 2. Périmètre, ordre et état
+
+| Notion | Décision |
+|---|---|
+| **Objectif** | couvrir M1 à M5 ; le périmètre n'est pas réduit à l'avance |
+| **Ordre** | M1 (cœur scientifique), puis M2, M3, M4, M5, chacun time-boxé |
+| **Profondeur** | déterminée par le temps disponible, pas par une réduction silencieuse |
+| **État** | statut réel par module, avec preuves, dans `docs/STATUS.md` |
+
+Les 84–90 h de la feuille de route sont une **estimation de planification**, pas une
+garantie de livraison. Un module non terminé est déclaré `not_started`,
+`in_progress` ou `partially_completed` ; il n'est jamais présenté comme livré.
+
+## 3. Deux plans, une règle d'isolation
 
 | Plan | Objet | Preuve attendue |
 |---|---|---|
-| **Cœur scientifique** | comparer trois méthodes de détection d'anomalies : HOG/LBP + One-Class SVM, features ResNet18 gelées, PatchCore | AUROC/AP image et pixel sur le test officiel |
+| **Cœur scientifique** | comparer trois méthodes : HOG/LBP local + One-Class SVM, features ResNet18 gelées, PatchCore-lite | AUROC/AP image et pixel sur le test officiel |
 | **Modules pédagogiques** | couvrir les quatre chapitres du cours sur le même fil industriel | métriques propres à chaque module, sur des données dédiées |
 
-**Règle de non-interférence :** un module ne lit jamais le test scellé du cœur, ne
-partage ni seuil ni feature, et possède son propre jeu de données et son propre
-protocole. Les résultats du cœur ne dépendent donc jamais de l'état d'avancement des
-modules. Voir [ADR-0017](docs/adr/ADR-0017-isolation-des-modules.md).
+**Règle d'isolation :** les protocoles, seuils, annotations et résultats ne circulent
+jamais entre modules. Les utilitaires génériques sont partagés via `shared/` ; une
+même image source peut être utilisée par deux modules si le partage est déclaré et
+les protocoles indépendants. M2 ne lit jamais les masques de test de M1. Voir
+[ADR-0017](docs/adr/ADR-0017-isolation-des-modules.md).
 
-## 3. Modules
+## 4. Modules
 
 ![Station d'inspection visuelle : un projet, cinq briques](docs/figures/station-inspection.svg)
 
 [Version interactive](docs/figures/station-inspection.html) (zoom, traçage de
 chemins, thème clair/sombre). Le SVG est une vue statique pour le README.
 
-| Module | Chapitre | Techniques | Sortie principale |
-|---|---|---|---|
-| **M1 — DET** | — (cœur) | HOG/LBP + OC-SVM, ResNet18 gelé, PatchCore | score image + carte d'anomalie |
-| **M2 — SEG** | 1. Segmentation | SLIC, RAG, fusion par seuil, K-Means | régions, score par région, ablation quantification |
-| **M3 — OCR** | 2. Formes et OCR | templates 40×40, filtre médian, morphologie, 1-NN | chaîne de caractères + confiance |
-| **M4 — VID** | 3. Vidéo et mouvement | différence temporelle, MOG2, KNN, Lucas-Kanade, MeanShift | masque de mouvement, flot, trajectoire |
-| **M5 — 3D** | 4. Vision 3D | StereoSGBM, SfM (SIFT/RANSAC), lumière structurée, ToF | profondeur / nuage de points, erreur en mm |
+| Module | Chapitre | Techniques | Sortie principale | Statut |
+|---|---|---|---|---|
+| **M1 — DET** | — (cœur) | HOG/LBP local + OC-SVM, ResNet18 gelé, PatchCore-lite | score image + carte d'anomalie | `not_started` |
+| **M2 — SEG** | 1. Segmentation | SLIC, RAG, fusion par seuil, K-Means | régions, score par région, ablation | `not_started` |
+| **M3 — OCR** | 2. Formes et OCR | templates 40×40, filtre médian, morphologie, 1-NN | caractères + confusion + rejet | `not_started` |
+| **M4 — VID** | 3. Vidéo et mouvement | différence temporelle, MOG2, KNN, Lucas-Kanade, MeanShift | masque, flot, suivi, FPS | `not_started` |
+| **M5 — 3D** | 4. Vision 3D | StereoSGBM, SfM (SIFT/RANSAC), lumière structurée, ToF | profondeur / nuage, erreur en mm | `not_started` |
 
 Ancrage industriel des modules : segmentation pour des propositions de défauts
 interprétables et la mesure de taille ; OCR pour vérifier un code lot/date imprimé ;
 vidéo pour l'inspection sur convoyeur et le suivi ; 3D pour les défauts géométriques
 (bombement, affaissement, hauteur de bouchon) que la 2D ne mesure pas.
 
-## 4. Documentation
+## 5. Comment lire ce dépôt
+
+Deux couches, deux rôles :
+
+| Couche | Langue | Rôle |
+|---|---|---|
+| [`specs/`](specs/) | anglais | **référence technique normative** : périmètre, protocole expérimental, plan d'implémentation |
+| [`docs/`](docs/) | français | **documentation pédagogique et opérationnelle** : explications, protocoles de données, évaluation, reproductibilité, rapport |
+
+En cas de contradiction, la spécification anglaise et l'ADR le plus récent
+tranchent ; la documentation française est corrigée. Ce README est une **porte
+d'entrée**, pas une seconde feuille de route.
 
 | Document | Question à laquelle il répond |
 |---|---|
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Comment le code est-il organisé, et quels contrats séparent les modules ? |
-| [docs/COURSE_MAPPING.md](docs/COURSE_MAPPING.md) | Où chaque notion des chapitres 1–4 est-elle utilisée, et pourquoi ? |
+| [docs/STATUS.md](docs/STATUS.md) | Où en est réellement chaque module ? |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Dans quel ordre, avec quel budget, et que signifie « terminé » ? |
 | [docs/DATA_PROTOCOL.md](docs/DATA_PROTOCOL.md) | Quelles données, d'où, sous quelle licence, avec quel manifeste ? |
-| [docs/EVALUATION.md](docs/EVALUATION.md) | Comment mesure-t-on chaque module, avec quelles limites statistiques ? |
-| [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) | Comment reproduire un run à l'identique ? |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | Qu'est-ce qui est livré quand, et qu'est-ce qu'on sacrifie si le temps manque ? |
-| [docs/REPORT_OUTLINE.md](docs/REPORT_OUTLINE.md) | Comment structurer le rapport et la soutenance, avec quelles figures ? |
+| [docs/EVALUATION.md](docs/EVALUATION.md) | Comment mesure-t-on chaque module, avec quelles limites ? |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Quels contrats séparent les modules, et comment un run est-il structuré ? |
+| [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) | Comment reproduire un run, et avec quelles métadonnées ? |
+| [docs/REPORT_OUTLINE.md](docs/REPORT_OUTLINE.md) | Comment structurer le rapport et la soutenance ? |
+| [docs/EXPERIMENT_TRACKER.md](docs/EXPERIMENT_TRACKER.md) | Quels runs ont été exécutés, et qu'ont-ils conclu ? |
+| [docs/COURSE_MAPPING.md](docs/COURSE_MAPPING.md) | Où chaque notion des chapitres 1–4 est-elle utilisée ? |
 | [docs/adr/](docs/adr/README.md) | Pourquoi chaque décision structurante a-t-elle été prise ? |
-| [specs/](specs/) | Spécification scientifique d'origine (anglais) : périmètre, protocole, plan d'expériences |
+| [specs/PROJECT_SPEC.md](specs/PROJECT_SPEC.md) | Quel est le périmètre normatif et les critères de sortie ? |
+| [specs/EXPERIMENT_PLAN.md](specs/EXPERIMENT_PLAN.md) | Quel protocole exact pour chaque expérience ? |
+| [specs/IMPLEMENTATION_PLAN.md](specs/IMPLEMENTATION_PLAN.md) | Dans quel ordre implémenter, avec quels tests ? |
 
-## 5. Arborescence cible
+## 6. Arborescence cible
 
 ```text
 industrial-anomaly-detection/
   specs/                 # spécification scientifique (référence, anglais)
   docs/                  # documentation projet (français, ce dossier)
     adr/                 # décisions d'architecture
+    figures/             # schéma d'architecture
   configs/               # un YAML par module et par run
   src/
     shared/              # io, config, seeds, logging, visualisation, métriques
@@ -84,43 +117,43 @@ industrial-anomaly-detection/
     vid/                 # M4
     three_d/             # M5
     evaluation/          # loaders scellés, métriques, rapports
-  outputs/               # runs générés (jamais versionnés)
-  tests/                 # contrôles d'intégrité, de non-fuite et de contrats
+  outputs/runs/M1..M5/   # runs générés (jamais versionnés)
+  tests/                 # intégrité, non-fuite, contrats, métriques
   README.md
 ```
 
 Les dossiers `configs/`, `src/`, `outputs/` et `tests/` **n'existent pas encore** :
 la présente version est documentaire. Leur contenu est spécifié, pas implémenté.
 
-## 6. Démarrage
+## 7. Démarrage (quand l'implémentation commencera)
 
-Rien n'est exécutable à ce stade. La séquence prévue, après validation de cette
-spécification, est :
+Rien n'est exécutable à ce stade. La séquence est décrite une seule fois, dans
+[docs/ROADMAP.md](docs/ROADMAP.md) §5 (semaine 1), et les commandes prévues dans
+[docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) §6. En résumé : environnement,
+placement licite de MVTec, manifeste + split, puis M1.
 
-1. créer l'environnement et vérifier les versions (voir `REPRODUCIBILITY.md`) ;
-2. télécharger MVTec AD `bottle` conformément à sa licence et le placer hors du dépôt ;
-3. construire le manifeste et le split déterministe ;
-4. dérouler le plan de la semaine 1 de `ROADMAP.md`.
-
-## 7. Règles de données
+## 8. Règles de données
 
 - Aucune image, aucun masque, aucun checkpoint, aucun secret dans Git.
 - Aucun chemin absolu dépendant de la machine dans les configurations.
-- Chaque jeu de données est identifié par un `dataset_id` versionné, un manifeste
-  SHA-256 et une licence vérifiée avant usage.
+- Chaque jeu est identifié par un `dataset_id` versionné, un manifeste SHA-256 et une
+  licence vérifiée avant usage.
 - Le test officiel n'est lu que par le module d'évaluation, après gel des réglages.
+- Chaque résultat déclare `real_dataset` ou `synthetic_dataset`.
 
-## 8. Limites assumées
+## 9. Limites assumées
 
 - Une seule catégorie (`bottle`) ; aucune généralisation revendiquée.
 - 63 images défectueuses : les métriques ont des intervalles de confiance larges.
-- Les modules M3, M4 et M5 s'appuient sur des données synthétiques ou des jeux
-  publics ; leur lien avec la ligne d'inspection est un **cas d'usage**, pas une
-  validation industrielle.
-- Le projet est un prototype pédagogique. Il n'est ni certifié, ni déployé, ni
-  temps réel.
+- M3, M4 et M5 s'appuient sur des données synthétiques ; leur lien avec la ligne
+  d'inspection est un **cas d'usage**, pas une validation industrielle.
+- M2 mesure la localisation sur des défauts synthétiques, pas sur les défauts MVTec.
+- PatchCore est visé comme **PatchCore-lite (ResNet18)**, pas comme une reproduction
+  fidèle de l'article.
+- Le projet est un prototype pédagogique. Il n'est ni certifié, ni déployé, ni temps
+  réel.
 
-## 9. Références
+## 10. Références
 
 - MVTec AD — [page officielle](https://www.mvtec.com/research-teaching/datasets/mvtec-ad),
   [article](https://www.mvtec.com/fileadmin/Redaktion/mvtec.com/company/research/datasets/mvtec_ad.pdf)

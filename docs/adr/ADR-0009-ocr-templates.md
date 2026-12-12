@@ -63,4 +63,4 @@ contient pas de texte étiqueté : il faut une source de vérité terrain.
 
 ## Références
 
-- `docs/COURSE_MAPPING.md` §3, `docs/EVALUATION.md` §4
+- `docs/COURSE_MAPPING.md` §3, `docs/EVALUATION.md` §5

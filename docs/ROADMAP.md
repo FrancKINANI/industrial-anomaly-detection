@@ -1,146 +1,203 @@
 # Feuille de route
 
-**Version :** 1.0 · **Statut :** planifié, non exécuté
-**Hypothèse de départ :** 13–15 h/semaine, soutenance vers la fin janvier.
+**Version :** 3.0 · **Statut :** planifié, non exécuté
+**Périmètre cible :** M1–M5 · **État réel à ce jour :** tous les modules `not_started`
+**Hypothèse de calendrier :** 13–15 h/semaine, soutenance fin janvier — hypothèse, pas engagement
 
 ---
 
-## 1. Contrainte honnête
+## 1. Politique de périmètre et de progression
 
-Le cahier des charges initial prévoyait 40–60 h pour le seul cœur M1 (trois
-méthodes, évaluation, analyse d'erreurs, démonstration). Ajouter quatre modules de
-cours **ne rentre pas** dans ce budget : le total réaliste est de l'ordre de 80–90 h.
+Trois choses distinctes, à ne jamais confondre :
 
-Trois scénarios, à trancher maintenant :
+| Notion | Définition |
+|---|---|
+| **Objectif global** | couvrir M1 à M5, sans réduction préalable du périmètre |
+| **Ordre d'exécution** | M1 d'abord, puis M2, M3, M4, M5, chacun time-boxé |
+| **État réel** | statut de chaque module, avec preuves, à la date de rendu |
 
-| Scénario | Durée | Contenu | Verdict |
-|---|---|---|---|
-| A — 4 semaines, 15 h/sem | 60 h | M1 complet + M2 et M4 en version courte | défendable mais deux chapitres seulement |
-| **B — 6 semaines, 14 h/sem** | **84 h** | **M1 complet + M2–M5 en profondeur minimale** | **recommandé** |
-| C — 8 semaines et plus | 110 h | tout en profondeur nominale, SfM et lumière structurée complets | si la date de soutenance le permet |
+Le temps disponible détermine la **profondeur** et le **niveau d'achèvement**, pas la
+liste des modules. Si le calendrier se resserre, les modules non commencés restent
+`not_started` et sont présentés comme tels ; ils ne sont ni supprimés de la
+documentation, ni maquillés en livrables. Aucun résultat non obtenu n'est revendiqué.
 
-Le reste de ce document décrit le scénario B.
+Vocabulaire partagé (identique dans `PROJECT_SPEC.md`, `STATUS.md` et les ADR) :
 
-## 2. Budget horaire
+| Statut | Signification |
+|---|---|
+| `not_started` | aucun travail expérimental |
+| `in_progress` | travail commencé, critères de sortie non atteints |
+| `partially_completed` | certaines expériences validées, d'autres manquantes |
+| `completed` | critères de sortie vérifiés, preuves disponibles |
+| `blocked` | une dépendance empêche la progression |
+
+Un statut n'est valide qu'avec une preuve : commande exécutable, configuration,
+résultat enregistré ou figure régénérable.
+
+## 2. Estimation, temps disponible, engagement
+
+| Quantité | Nature |
+|---|---|
+| **Estimation** (~84–90 h) | entrée de planification, révisable, pas une garantie |
+| **Temps disponible** | semaines de calendrier × heures réelles par semaine |
+| **Engagement** | livrer ce qui est terminé, à son statut réel, avec preuves |
+
+Les 84–90 h ne sont ni une promesse de livraison des cinq modules, ni une condition
+de validité du rendu. Un projet qui livre M1 complet et M2 `partially_completed`, en
+le disant, est valide. Un projet qui annonce cinq modules et n'en prouve aucun ne
+l'est pas.
+
+## 3. Budget estimé
 
 | Bloc | Détail | Heures |
 |---|---|---|
 | M1 données | registre, manifeste, split, contrôles, exploration | 5 |
-| M1 HOG/LBP + OC-SVM | features, tuning borné, cartes de score | 7 |
+| M1 HOG/LBP + OC-SVM | features locales, tuning borné, cartes de score | 7 |
 | M1 ResNet18 gelé | extraction, banque de patches, scoring | 8 |
-| M1 PatchCore | mémoire, coreset, scoring, comparaison | 11 |
+| M1 PatchCore-lite | mémoire, coreset, scoring, comparaison | 11 |
 | M1 évaluation | seuils, métriques, overlays, analyse d'erreurs | 5 |
-| M2 segmentation | SLIC, RAG, fusion, ablation K-Means, métriques | 6 |
+| M2 segmentation | SLIC, RAG, fusion, score de région, ablation K-Means, métriques | 6 |
 | M3 OCR | templates, médian, morphologie, 1-NN, métriques | 6 |
 | M4 vidéo | 3 fonds, morphologie, LK, MeanShift, métriques | 10 |
 | M5 3D | SGBM, ToF, SfM, lumière structurée | 12 |
 | Rapport et soutenance | rédaction, figures, répétition, nettoyage | 14 |
-| **Total** | | **84** |
+| **Total estimé** | | **84** |
 
-## 3. Plan semaine par semaine
+Fourchette honnête : **84–90 h** selon les aléas (téléchargement, debug OpenCV,
+reproduction). Le budget du rapport n'est pas compressible : il inclut l'analyse
+d'erreurs et la vérification de reproductibilité.
 
-### Semaine 1 — socle et segmentation (14 h)
+## 4. Ordre et time-boxes
+
+| Ordre | Module | Time-box | Condition d'entrée | Condition de sortie (résumé) |
+|---|---|---|---|---|
+| 1 | **M1 — DET** | 36 h | données contrôlées, split gelé | 3 méthodes, métriques image/pixel, test ouvert une fois, erreurs analysées |
+| 2 | **M2 — SEG** | 6 h | M1 évaluation finale enregistrée | SLIC/RAG/fusion, score de région, GT synthétique, ablation K-Means |
+| 3 | **M3 — OCR** | 6 h | M2 livré ou `blocked` documenté | polices disjointes, 1-NN, robustesse bruit/rotation, taux de rejet |
+| 4 | **M4 — VID** | 10 h | M3 livré ou `blocked` documenté | 3 fonds, LK + FB, MeanShift, scénarios d'échec, FPS |
+| 5 | **M5 — 3D** | 12 h | M4 livré ou `blocked` documenté | SGBM, SfM, lumière structurée, ToF, erreurs en unités déclarées |
+
+Les modules n'ont pas de dépendance logicielle entre eux : l'ordre est une priorité,
+pas une contrainte technique. On ne commence pas M2 avant que M1 ait produit son
+évaluation finale, pour ne pas déplacer le temps du cœur scientifique.
+
+## 5. Calendrier indicatif (6 semaines de production + 1 semaine tampon)
+
+Le calendrier est indicatif : une semaine peut glisser. Ce qui ne glisse pas : M1 est
+clos avant le démarrage des modules, et le gel précède l'ouverture du test. La
+semaine tampon n'est pas comptée dans l'estimation de 84–90 h ; elle absorbe les
+aléas ou prolonge le rapport.
+
+### Semaine 1 — M1 données et baseline (14 h)
 
 - Environnement, versions, `pyproject.toml`, structure `src/`.
 - Téléchargement MVTec, placement hors dépôt, manifeste + compteurs + SHA-256.
-- Split déterministe, test de régénération, `test_no_leakage.py` vide mais branché.
-- Exploration : luminance, histogrammes, dimensions, lecture des masques **sans
-  modèle**.
-- M2 : SLIC + RAG + fusion, courbe $N(\lambda)$ sur images normales.
-
-**Sortie :** manifeste validé, split gelé, premières figures SLIC/RAG.
-
-### Semaine 2 — baseline classique et OCR (14 h)
-
-- M1 : HOG + LBP sur tuiles, scaler, One-Class SVM, cartes de score.
+- Split déterministe 167/42, test de régénération, garde-fou anti-fuite.
+- Exploration : luminance, histogrammes, dimensions ; **aucun accès aux défauts de test**.
+- M1 : HOG/LBP locaux, scaler, One-Class SVM, carte de patches.
 - M1 : distribution des scores sur la validation normale (sans test).
-- M3 : générateur de templates, normalisation 40×40, médian, morphologie, 1-NN.
-- M3 : matrice de confusion sur polices disjointes.
 
-**Sortie :** première méthode M1 complète, OCR fonctionnel avec métriques.
+**Preuve :** manifeste validé, split régénéré à l'identique, baseline M1 enregistrée.
 
-### Semaine 3 — représentation profonde et mouvement (14 h)
+### Semaine 2 — M1 features profondes (14 h)
 
-- M1 : ResNet18 gelé, extraction par lots, banque de patches normaux, scoring NN.
-- M4 : générateur de séquence convoyeur à vérité terrain.
-- M4 : différence temporelle, MOG2, KNN + morphologie ; IoU par frame.
+- M1 : ResNet18 gelé, banque de patches normaux, scoring NN.
+- M1 : mémoire PatchCore-lite, coreset déterministe, scoring, coût mémoire.
+- Profilage temps et mémoire sur le matériel déclaré.
 
-**Sortie :** deux méthodes M1, comparaison des trois fonds M4.
+**Preuve :** trois méthodes M1 exécutables, runs `exploratory`/`validation`.
 
-### Semaine 4 — PatchCore et flot optique (14 h)
+### Semaine 3 — M1 gel et évaluation scellée (14 h)
 
-- M1 : mémoire PatchCore, coreset déterministe, scoring, coût mémoire.
-- M4 : Shi-Tomasi + Lucas-Kanade + validation aller-retour, EPE.
-- M4 : MeanShift sur histogramme HSV, IoU de suivi.
+- Gel des configs, des seuils image et pixel, hash et date.
+- **Une** évaluation sur le test officiel (L2) : métriques, IC bootstrap, overlays.
+- Analyse d'erreurs : faux positif, défaut manqué, bonne localisation.
+- `STATUS.md` : M1 `completed` ou `partially_completed` avec manques nommés.
 
-**Sortie :** trois méthodes M1, M4 complet.
+**Preuve :** run `final` M1, `metrics.json`, `per_item.csv`, figures, analyse.
 
-### Semaine 5 — 3D et ablation (14 h)
+### Semaine 4 — M2 et M3 (14 h)
 
-- M2 : ablation K-Means (perte de contraste LAB), score par région.
+- M2 : SLIC + RAG + fusion, courbe $N(\lambda)$ sur images normales, score de région,
+  GT synthétique, métriques, ablation K-Means.
+- M3 : templates, médian, morphologie, 1-NN, robustesse, rejet.
+
+**Preuve :** runs M2 et M3 enregistrés, figures et tableaux.
+
+### Semaine 5 — M4 et début M5 (14 h)
+
+- M4 : générateur convoyeur, différence temporelle, MOG2, KNN, IoU, LK + EPE,
+  MeanShift, scénarios d'échec, FPS.
 - M5 : paires stéréo synthétiques, StereoSGBM, bad-pixel rate.
-- M5 : ToF simulé, rétroprojection, RMSE du nuage.
-- M5 : SfM (SIFT, ratio de Lowe, $E$, RANSAC, triangulation), erreurs angulaires.
 
-**Sortie :** M5 stéréo + ToF + SfM, M2 complet.
+**Preuve :** M4 complet ; M5 stéréo mesuré.
 
-### Semaine 6 — gel, évaluation scellée, livraison (14 h)
+### Semaine 6 — fin M5 et rapport (14 h)
 
-- Gel des configs et des seuils (validation normale uniquement).
-- **Une** évaluation sur le test officiel ; métriques, IC bootstrap, overlays.
-- M5 : lumière structurée (franges, déroulement, RMSE mm) — dégradée si retard.
-- Analyse d'erreurs, rapport, README, répétition de soutenance.
-- Reproduction en environnement propre.
+- M5 : ToF, SfM, lumière structurée ; erreurs dans les unités déclarées.
+- Rapport : sections mesurées, figures, limites.
+- Mise à jour finale de `STATUS.md` et `EXPERIMENT_TRACKER.md`.
 
-**Sortie :** dépôt livrable, rapport, démonstration hors ligne.
+**Preuve :** dépôt avec tous les runs disponibles, rapport en cours de relecture.
 
-## 4. Ordre de sacrifice (à appliquer sans négocier)
+### Semaine 7 — tampon, reproduction, soutenance
 
-Si le temps manque, on retire dans cet ordre — jamais l'évaluation scellée.
+- Absorber le retard d'un module, sans déplacer le gel M1 déjà effectué.
+- Reproduction en environnement propre, checklist `REPRODUCIBILITY.md`.
+- Relecture du rapport, répétition de la soutenance, démonstration hors ligne.
+- `STATUS.md` final : chaque module à son état réel.
 
-1. **SfM complet** → démonstration analytique sur 2 vues, sans ajustement de
-   faisceaux (déjà hors périmètre).
-2. **Lumière structurée** → une seule fréquence, déroulement par code de Gray
-   simplifié, une carte de hauteur.
-3. **PatchCore** → sous-échantillonnage aléatoire documenté au lieu du coreset
-   k-center, avec écart explicite à la référence.
-4. **M2 fusion** → SLIC + RAG sans courbe $\lambda$ complète.
-5. **M3 polices** → 4 polices au lieu de 8, matrice de confusion conservée.
-6. **M4 MeanShift** → suivi par barycentre de masque, documenté comme simplification.
-7. **Tuning** → suppression de toute comparaison d'hyperparamètres non indispensable.
+**Preuve :** dépôt livrable, rapport, soutenance répétée.
 
-**Jamais retiré :** split déterministe, non-fuite, évaluation sur test scellé,
-intervalles de confiance, analyse d'erreurs.
+## 6. Niveaux de profondeur (au lieu d'un ordre de sacrifice)
 
-## 5. Jalons de vérification
+Il n'y a **pas** de liste de modules à supprimer. Si le temps manque, on réduit
+d'abord les variantes optionnelles **à l'intérieur** du module courant, puis on laisse
+les modules suivants `not_started`.
 
-| Jalon | Critère de passage |
-|---|---|
-| J1 — données | compteurs conformes, split régénéré à l'identique |
-| J2 — M1 baseline | scores normaux stables, aucun accès test |
-| J3 — M1 complet | trois méthodes, contrats identiques, coûts mesurés |
-| J4 — modules | chaque module produit métriques + figure |
-| J5 — gel | configs hashées, seuils figés, test non lu |
-| J6 — livraison | reproduction propre, rapport relu, soutenance répétée |
+| Module | Noyau non compressible (statut `partially_completed` possible) | Extensions qui font passer à `completed` |
+|---|---|---|
+| M1 | 3 méthodes, split, seuils, métriques image/pixel, 1 évaluation scellée | IC bootstrap, résultats par type de défaut, ablations, coûts complets |
+| M2 | SLIC + RAG + fusion, score de région, GT synthétique, 1 métrique de localisation | courbe $\lambda$ complète, ASA/UE sur GT géométrique, ablation K-Means |
+| M3 | templates disjoints, 1-NN, accuracy + matrice de confusion | robustesse bruit/rotation, top-3, taux de rejet |
+| M4 | 3 fonds comparés, IoU, 1 scénario d'échec | LK + EPE, MeanShift + IoU suivi, 5 scénarios, FPS |
+| M5 | SGBM + une autre modalité (ToF ou lumière structurée) | les quatre modalités, erreurs par distance, SfM complet |
 
-## 6. Risques
+**Jamais retiré, quel que soit le temps :** split déterministe, non-fuite, évaluation
+scellée, seuils gelés, analyse d'erreurs, distinction réel/synthétique, run enregistré.
+
+## 7. Jalons de vérification
+
+| Jalon | Critère de passage | Preuve attendue |
+|---|---|---|
+| J1 — données | compteurs conformes, split régénéré à l'identique | `manifest.json`, `split.json`, test vert |
+| J2 — M1 baseline | scores normaux calculés sans accès test | run `M1/` avec `metrics.json` partiel |
+| J3 — M1 complet | trois méthodes, contrats identiques, coûts mesurés | 3 runs + tableau comparatif |
+| J4 — gel | configs hashées, seuils figés, test non lu | `frozen: true`, hash, date |
+| J5 — évaluation | test ouvert une fois, métriques + IC | `metrics.json`, `per_item.csv`, figures |
+| J6 — modules | chaque module livré a métriques + figure + commande | `STATUS.md` + runs M2–M5 |
+| J7 — livraison | reproduction propre, rapport relu, soutenance répétée | checklist `REPRODUCIBILITY.md` |
+
+## 8. Risques
 
 | Risque | Probabilité | Impact | Réponse |
 |---|---|---|---|
-| Téléchargement/licence MVTec | moyenne | élevé | vérifier la page officielle avant toute planification fine |
+| Licence/téléchargement MVTec | moyenne | élevé | vérifier la page officielle avant de planifier finement |
 | SGBM instable sur surfaces sans texture | haute | moyen | inclure une zone non texturée et documenter l'échec |
-| SfM sensible au choix des vues | haute | moyen | 2 vues contrôlées, rapport d'erreur angulaire, pas de mètres |
-| Déroulement de phase fragile | moyenne | moyen | commencer par une seule fréquence, bruit contrôlé |
-| Dérive du périmètre | haute | élevé | ordre de sacrifice §4 appliqué sans discussion |
+| SfM sensible au choix des vues | haute | moyen | 2 vues contrôlées, erreurs angulaires, pas de mètres |
+| Déroulement de phase fragile | moyenne | moyen | commencer par 3 fréquences contrôlées, bruit déclaré |
+| Dérive du périmètre | moyenne | élevé | statut réel par module ; aucune réduction silencieuse |
 | Résultats M1 décevants | moyenne | faible | un résultat honnête et analysé vaut mieux qu'un chiffre gonflé |
+| Temps insuffisant | haute | moyen | profondeur réduite, modules non commencés déclarés `not_started` |
 
-## 7. Après la soutenance (phase B)
+## 9. Après la soutenance (phase B)
 
 Non conditionné à la note : modularisation complète, API REST, interface moderne
 (hors Streamlit), tests étendus, benchmarks latence/mémoire, ONNX mesuré, support
 progressif d'autres catégories. Voir `specs/PROJECT_SPEC.md` §4.
 
-## 8. Règle de vérité
+## 10. Règle de vérité
 
 Aucun jalon ne se valide sur une impression visuelle. Un jalon est atteint quand un
-fichier de sortie le prouve et qu'une commande le régénère.
+fichier de sortie le prouve et qu'une commande le régénère. Un module est `completed`
+quand ses critères de sortie sont vérifiés, pas quand son code « tourne ».

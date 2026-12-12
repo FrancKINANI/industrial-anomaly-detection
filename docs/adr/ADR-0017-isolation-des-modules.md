@@ -1,6 +1,6 @@
 # ADR-0017 — Isolation des modules et registre de données
 
-- **Statut :** Accepté
+- **Statut :** Accepté — révisé le 2026-12-12 (voir §Révision)
 - **Date :** 2026-12-10
 - **Portée :** dépôt entier
 - **Lié à :** ADR-0001, ADR-0002, `docs/ARCHITECTURE.md`
@@ -52,6 +52,60 @@ rend un résultat inattribuable.
 - Duplication assumée de petits utilitaires (chargement d'image, affichage).
 - Les tests de garde-fou doivent être écrits tôt, avant que la tentation n'apparaisse.
 - Un peu plus de fichiers de configuration.
+
+## Révision — 2026-12-12
+
+« Aucun import croisé » et « aucun partage » étaient trop larges : ils interdisaient
+aussi des choses sans danger et rendaient la règle difficile à tenir. La règle est
+scindée en trois niveaux.
+
+### 1. Isolation des protocoles (stricte)
+
+Chaque module possède son protocole, ses données d'évaluation, ses seuils, ses
+annotations et ses résultats. Sont **jamais partagés** entre modules :
+
+- les seuils et les paramètres calibrés ;
+- les annotations ou masques de vérité terrain d'un autre module ;
+- les scores, métriques ou features ajustées d'un autre module ;
+- le test scellé M1, y compris pour « vérifier » une idée.
+
+Un module peut être supprimé ou laissé incomplet sans modifier les résultats d'un
+autre.
+
+### 2. Partage d'utilitaires (autorisé, `shared/` uniquement)
+
+Les fonctions génériques et sans état — chargement d'image, conversions colorimétriques,
+métriques mathématiques (AUROC, IoU, EPE, RMSE), journalisation de run, seeds,
+visualisation — vivent dans `shared/` et peuvent être importées par tous. Un
+utilitaire partagé ne contient **aucun** paramètre, seuil ou résultat propre à un
+module.
+
+Un composant non trivial (extracteur de features, par exemple) ne migre dans
+`shared/` que par un ADR explicite, jamais par un import croisé opportuniste.
+
+### 3. Partage d'images sources (autorisé sous conditions)
+
+Deux modules peuvent exploiter la **même image source** si les trois conditions
+suivantes sont réunies :
+
+1. le partage est déclaré dans `docs/DATA_PROTOCOL.md` (dataset_id et modules
+   concernés) ;
+2. chaque module applique son propre protocole, ses propres annotations et ses
+   propres seuils ;
+3. aucun module ne lit les annotations, masques ou résultats produits par l'autre.
+
+Exemple autorisé : M2 et M4 utilisent tous deux des images **normales** de
+`train/good` comme matière première, mais M2 génère ses défauts synthétiques et M4
+ses séquences ; aucun ne lit les masques officiels de M1.
+
+### 4. Garde-fous outillés
+
+- test d'import : `src/det` ne peut pas importer `src/seg`, etc. ;
+- test d'accès : hors `evaluation/`, aucun accès à `test/` ni `ground_truth/` de M1 ;
+- test de contrat : `fit()` refuse un chemin hors partition d'ajustement ;
+- test de registre : un module ne référence un `dataset_id` que si le registre le
+  déclare pour lui ;
+- test de résultats : `outputs/runs/<module>/` n'est jamais lu par un autre module.
 
 ## Critères de révision
 

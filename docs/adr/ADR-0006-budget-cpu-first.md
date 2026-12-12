@@ -59,5 +59,5 @@ améliorer la question scientifique.
 
 ## Références
 
-- `docs/REPRODUCIBILITY.md`, `docs/EVALUATION.md` §2.3
+- `docs/REPRODUCIBILITY.md`, `docs/EVALUATION.md` §3.3
 - `specs/PROJECT_SPEC.md` §8

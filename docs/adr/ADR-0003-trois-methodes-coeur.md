@@ -1,6 +1,6 @@
 # ADR-0003 — Trois méthodes de référence pour le cœur
 
-- **Statut :** Accepté
+- **Statut :** Accepté — révisé le 2026-12-12 (voir §Révision)
 - **Date :** 2026-12-10
 - **Portée :** M1
 - **Lié à :** ADR-0002, ADR-0006
@@ -57,6 +57,17 @@ Le seuillage reste externe.
 - PatchCore : comparer la version coreset à un sous-échantillonnage aléatoire pour
   mesurer le coût de la simplification.
 - Toute déviation à la référence publiée est consignée dans le run.
+
+## Révision — 2026-12-12
+
+La troisième méthode est nommée **PatchCore-lite (ResNet18)** tant que les trois
+écarts suivants subsistent : backbone ResNet18 au lieu de WideResNet50, absence de
+re-pondération locale du score, et coreset plafonné à 20 000 patches. Ces écarts sont
+écrits dans `metadata()` et dans chaque tableau de résultats.
+
+Une **reproduction fidèle de PatchCore** exige le backbone de référence, la
+re-pondération et une vérification d'équivalence mesurée ; elle ne peut être déclarée
+qu'après ces mesures. Le nom `PatchCore` seul est réservé à cette reproduction.
 
 ## Critères de révision
 

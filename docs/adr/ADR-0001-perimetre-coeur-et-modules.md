@@ -1,6 +1,6 @@
 # ADR-0001 — Périmètre v2 : cœur scientifique et modules de couverture du cours
 
-- **Statut :** Accepté
+- **Statut :** Accepté — révisé le 2026-12-12 (voir §Révision)
 - **Date :** 2026-12-10
 - **Portée :** dépôt entier
 - **Lié à :** ADR-0017, ADR-0018, `specs/PROJECT_SPEC.md`
@@ -60,16 +60,49 @@ Le cœur reste évaluable même si un module est incomplet.
 
 **Mitigation**
 
-- Ordre de sacrifice explicite dans `ROADMAP.md` §4.
+- Ordre de sacrifice explicite dans `ROADMAP.md` §4 → **remplacé** par les niveaux
+  de profondeur de `ROADMAP.md` §6 (voir §Révision du présent ADR).
 - Contrats stricts (`ARCHITECTURE.md` §3) pour qu'un module ne puisse pas déborder.
 - Un module n'est déclaré « livré » que s'il produit métriques + figure + commande.
 
+## Révision — 2026-12-12
+
+La règle de révision initiale (« si le temps tombe sous 8 semaines, revenir à deux
+modules ») est **abrogée** : elle transformait une contrainte de calendrier en
+réduction automatique du périmètre, ce qui contredit la stratégie retenue.
+
+**Décision révisée.** Le périmètre cible reste **M1–M5**. Le temps disponible
+détermine la **profondeur** et le **niveau d'achèvement** de chaque module, jamais la
+définition du périmètre. À la date de rendu, chaque module est présenté à son état
+réel, avec le vocabulaire partagé suivant :
+
+| Statut | Signification |
+|---|---|
+| `not_started` | aucun travail expérimental |
+| `in_progress` | travail commencé, critères de sortie non atteints |
+| `partially_completed` | certaines expériences validées, d'autres manquantes |
+| `completed` | critères de sortie vérifiés, preuves disponibles |
+| `blocked` | une dépendance empêche la progression |
+
+L'ordre d'exécution est M1 → M2 → M3 → M4 → M5, chaque module étant time-boxé. Un
+module non commencé est déclaré comme tel ; il n'est ni supprimé de la documentation,
+ni présenté comme livré. Aucun résultat non obtenu n'est revendiqué.
+
+Les 84–90 h de `ROADMAP.md` sont une **estimation de planification**, pas un
+engagement de livraison ni une condition de validité du rendu. L'estimation, le temps
+disponible et l'engagement sont trois notions distinctes (`PROJECT_SPEC.md` §12).
+
+**Conséquence sur ce document.** L'alternative « cœur seul » reste rejetée. La
+mitigation « ordre de sacrifice » de `ROADMAP.md` est supprimée et remplacée par une
+règle de profondeur : on réduit le raffinement d'un module, pas la liste des modules.
+
 ## Critères de révision
 
-- Le temps disponible tombe sous 8 semaines à 10 h/semaine : repasser au scénario A
-  (deux modules seulement).
-- Un module exige une dépendance lourde (GPU, dataset volumineux) : le sortir du
-  périmètre plutôt que d'affaiblir le cœur.
+- Un abandon durable d'un module (matériel indisponible, dataset inaccessible) est
+  documenté dans `docs/STATUS.md` avec la raison et le statut `blocked`, puis fait
+  l'objet d'un nouvel ADR. Il ne s'agit pas d'une réduction silencieuse du périmètre.
+- Une baisse de profondeur n'exige pas d'ADR : elle est visible dans le statut et
+  dans les preuves manquantes.
 - Après la soutenance, la phase B peut absorber les modules comme démonstrateurs,
   mais le protocole normal-only reste la référence.
 

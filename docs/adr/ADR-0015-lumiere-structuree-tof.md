@@ -1,6 +1,6 @@
 # ADR-0015 — Lumière structurée et ToF simulés avec vérité terrain
 
-- **Statut :** Accepté
+- **Statut :** Accepté — révisé le 2026-12-12 (voir §Révision)
 - **Date :** 2026-12-10
 - **Portée :** M5 (chapitre 4)
 - **Lié à :** ADR-0013, ADR-0018
@@ -65,6 +65,30 @@ valident l'implémentation et la compréhension, pas la performance d'un capteur
   numérique.
 - Le déroulement de phase est la partie la plus fragile : il doit être testé sur des
   sauts de hauteur supérieurs à $2\pi$.
+
+## Révision — 2026-12-12
+
+Les deux simulateurs sont spécifiés numériquement pour être reproductibles et pour
+éviter les énoncés ambigus.
+
+### Lumière structurée
+
+- $N=4$ pas de déphasage, franges sinusoïdales, **3 fréquences** de période 64, 16 et
+  4 px. Le déroulement est **multi-fréquences grossier → fin** ; le code de Gray
+  initialement évoqué est abandonné pour garder une seule chaîne.
+- Hauteur simulée 0–30 mm, calibration phase → hauteur $h=a+b\,\Delta\varphi$ avec
+  $a,b$ connus et enregistrés.
+- Bruit gaussien $\sigma=2$ niveaux de gris ; la sensibilité au SNR et au nombre de
+  fréquences est rapportée comme une courbe.
+
+### Temps de vol
+
+- Le bruit est un **écart-type**, pas une variance :
+  $\sigma_Z(Z)=\sigma_0+\alpha Z^2$, avec $\sigma_0=5$ mm et $\alpha=1{,}0$ mm/m²,
+  $Z\in[0{,}5;5]$ m.
+- Pixels invalides 2 %, pixels mixtes 1 % aux discontinuités, trajets multiples 0,5 %.
+- L'unité de $\sigma_0$ et de $\alpha Z^2$ est le millimètre ; le rapport écrit
+  l'équation, pas « bruit proportionnel à $Z^2$ ».
 
 ## Critères de révision
 
