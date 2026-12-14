@@ -59,3 +59,32 @@ def test_bootstrap_interval_contains_point_estimate():
     point = image_metrics(scores, labels, ["normal"] * 20 + ["broken_small"] * 63, tau=1.0)
     interval = bootstrap_image_ci(scores, labels, tau=1.0, iterations=50)
     assert interval["auroc95"][0] <= point["auroc"] <= interval["auroc95"][1]
+
+
+def test_evaluate_pipeline_structure():
+    from types import SimpleNamespace
+
+    from evaluation.sealed_eval import _evaluate
+
+    rng = np.random.default_rng(0)
+    maps = [rng.random((8, 8)).astype(np.float32) for _ in range(5)]
+    results = [SimpleNamespace(score=float(m.max()), map=m) for m in maps]
+    test = [
+        {"path": "test/good/a.png", "label": 0, "type": "normal", "mask_path": None},
+        {"path": "test/good/b.png", "label": 0, "type": "normal", "mask_path": None},
+        {"path": "test/broken_large/c.png", "label": 1, "type": "broken_large", "mask_path": "m1"},
+        {"path": "test/broken_large/d.png", "label": 1, "type": "broken_large", "mask_path": "m2"},
+        {"path": "test/contamination/e.png", "label": 1, "type": "contamination", "mask_path": "m3"},
+    ]
+    masks = {
+        "test/broken_large/c.png": np.ones((8, 8), dtype=bool),
+        "test/broken_large/d.png": np.zeros((8, 8), dtype=bool),
+        "test/contamination/e.png": np.ones((8, 8), dtype=bool),
+    }
+    spec = {"tau_img": 0.5, "tau_pix": 0.5, "tau_pix_q99": 0.6, "tau_pix_q999": 0.7,
+            "config": {"method": "fake"}}
+    metrics = _evaluate(results, test, masks, spec)
+    assert metrics["n_test"] == {"normal": 2, "defect": 3}
+    assert metrics["pixel"]["dice_at_tau_pix"]["n"] == 3
+    assert "broken_large" in metrics["pixel"]["per_type"]
+    assert metrics["image"]["bootstrap"]["iterations"] == 1000

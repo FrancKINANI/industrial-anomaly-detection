@@ -53,10 +53,10 @@ class RunRecord:
     def write_per_item(self, rows: list[dict]) -> None:
         if not rows:
             return
-        columns = list(rows[0])
+        columns = list(dict.fromkeys(key for row in rows for key in row))
         lines = [",".join(columns)]
         for row in rows:
-            lines.append(",".join(str(row[col]) for col in columns))
+            lines.append(",".join(str(row.get(column, "")) for column in columns))
         (self.path / "per_item.csv").write_text("\n".join(lines) + "\n")
 
     def write_summary(self, text: str) -> None:
