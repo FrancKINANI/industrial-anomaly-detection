@@ -1,7 +1,7 @@
 # Feuille de route
 
 **Version :** 3.0 · **Statut :** planifié, non exécuté
-**Périmètre cible :** M1–M5 · **État réel à ce jour :** tous les modules `not_started`
+**Périmètre cible :** M1–M5 · **État réel à ce jour :** M1 `in_progress` (couche données), M2–M5 `not_started`
 **Hypothèse de calendrier :** 13–15 h/semaine, soutenance fin janvier — hypothèse, pas engagement
 
 ---

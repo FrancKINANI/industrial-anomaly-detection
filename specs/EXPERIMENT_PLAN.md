@@ -1,7 +1,7 @@
 # Experiment Plan
 
 **Version:** 3.0
-**Status:** specification only. No code, no dataset, no measured result. Every module is `not_started`.
+**Status:** specification. M1 data layer implemented and tested; no dataset, no run, no measured result. M1 `in_progress`; M2–M5 `not_started`.
 **Normative role:** this file is the English technical reference for experiments. It must not contradict `PROJECT_SPEC.md`; the French documents explain and operate it.
 **Companion documents:** `DATA_PROTOCOL.md` (data), `EVALUATION.md` (metric conventions), `REPRODUCIBILITY.md` (run record).
 

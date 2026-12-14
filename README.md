@@ -2,8 +2,9 @@
 
 **Projet de fin de semestre — Computer Vision, parcours IA**
 **Auteur :** Julius · **Dépôt :** `industrial-anomaly-detection`
-**Statut :** **spécification v3.0 — aucun code, aucune donnée, aucun résultat mesuré.**
-Tous les modules sont `not_started` ; l'état réel est tenu dans
+**Statut :** **M1 en cours — couche données implémentée et testée ; aucun jeu de
+données téléchargé, aucun modèle entraîné, aucun résultat mesuré.** M1 est
+`in_progress`, M2–M5 sont `not_started` ; l'état réel est tenu dans
 [docs/STATUS.md](docs/STATUS.md).
 
 ---
@@ -122,15 +123,16 @@ industrial-anomaly-detection/
   README.md
 ```
 
-Les dossiers `configs/`, `src/`, `outputs/` et `tests/` **n'existent pas encore** :
-la présente version est documentaire. Leur contenu est spécifié, pas implémenté.
+`src/data/` et `tests/` existent (registre, manifeste, split, garde-fous). `configs/`,
+`outputs/` et les dossiers de méthodes n'existent pas encore : leur contenu est
+spécifié, pas implémenté.
 
 ## 7. Démarrage (quand l'implémentation commencera)
 
-Rien n'est exécutable à ce stade. La séquence est décrite une seule fois, dans
-[docs/ROADMAP.md](docs/ROADMAP.md) §5 (semaine 1), et les commandes prévues dans
-[docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) §6. En résumé : environnement,
-placement licite de MVTec, manifeste + split, puis M1.
+Seule la couche données est exécutable : `python -m data.build_manifest` construit le
+manifeste SHA-256 et le split 167/42, et refuse tout dossier non conforme. Le reste
+est décrit dans [docs/ROADMAP.md](docs/ROADMAP.md) §5 (semaine 1) et
+[docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) §6.
 
 ## 8. Règles de données
 

@@ -34,6 +34,8 @@ datasets:
     license: CC-BY-NC-SA-4.0
     root: ${DATA_ROOT}/mvtec/bottle
     counts: {train_good: 209, test_good: 20, test_defect: 63}
+    defect_dirs: {broken_large: 20, broken_small: 22, contamination: 21}
+    seed: 20260110
     manifest: data/manifests/mvtec-bottle-v1.sha256.json
     modules: [M1]
     access: sealed_test          # L0/L1/L2 pour M1

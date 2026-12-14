@@ -1,0 +1,32 @@
+datasets:
+  mvtec-bottle-v1:
+    source: mvtec_ad
+    version: "1.0"
+    license: CC-BY-NC-SA-4.0
+    root: ${DATA_ROOT}/mvtec/bottle
+    counts: {train_good: 209, test_good: 20, test_defect: 63}
+    defect_dirs: {broken_large: 20, broken_small: 22, contamination: 21}
+    seed: 20260110
+    manifest: data/manifests/mvtec-bottle-v1.sha256.json
+    modules: [M1]
+    access: sealed_test
+
+  mvtec-bottle-m2-v1:
+    source: mvtec_ad + generated
+    version: "1.0"
+    license: CC-BY-NC-SA-4.0
+    root: ${DATA_ROOT}/mvtec/bottle
+    generator: src/data/synthetic/m2_defects.py
+    seed: 20260112
+    manifest: data/manifests/mvtec-bottle-m2-v1.sha256.json
+    modules: [M2]
+    access: module_eval
+
+  synth-glyphs-v1:
+    source: generated
+    license: internal
+    root: data/synthetic/glyphs
+    generator: src/data/synthetic/glyphs.py
+    seed: 20260114
+    modules: [M3]
+    access: module_eval

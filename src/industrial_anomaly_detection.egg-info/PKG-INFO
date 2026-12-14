@@ -1,0 +1,13 @@
+Metadata-Version: 2.4
+Name: industrial-anomaly-detection
+Version: 0.1.0
+Summary: Normal-only visual anomaly detection on MVTec AD bottle (M1) plus four course modules (M2-M5)
+Requires-Python: >=3.12
+Requires-Dist: numpy>=1.26
+Requires-Dist: pyyaml>=6
+Requires-Dist: pillow>=10
+Provides-Extra: dev
+Requires-Dist: pytest>=8; extra == "dev"
+Provides-Extra: ml
+Requires-Dist: scikit-learn>=1.4; extra == "ml"
+Requires-Dist: opencv-python-headless>=4.9; extra == "ml"

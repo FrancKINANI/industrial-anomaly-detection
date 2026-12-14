@@ -1,6 +1,6 @@
 # Architecture
 
-**Version :** 3.0 · **Statut :** cible documentaire (aucun code écrit)
+**Version :** 3.0 · **Statut :** M1 en cours (couche données implémentée, aucun modèle)
 **Décisions liées :** [ADR-0001](adr/ADR-0001-perimetre-coeur-et-modules.md),
 [ADR-0017](adr/ADR-0017-isolation-des-modules.md)
 

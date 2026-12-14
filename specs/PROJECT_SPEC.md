@@ -1,7 +1,7 @@
 # Project Specification: Industrial Visual Anomaly Detection
 
 **Version:** 3.0
-**Status:** Documentation baseline. Target scope is M1–M5. **No code, no dataset, no measured result.** Every module is `not_started`.
+**Status:** Documentation baseline (v3.0). **M1 data layer implemented and tested; no dataset downloaded, no model fitted, no measured result.** M1 is `in_progress`; M2–M5 are `not_started`.
 **Owner:** Solo final-year AI-track project for examination and professional portfolio
 **Timebox:** see §12 — estimates are planning inputs, not a delivery commitment
 **Dataset scope:** MVTec AD `bottle` for M1/M2; synthetic and optional light public datasets for M3–M5
