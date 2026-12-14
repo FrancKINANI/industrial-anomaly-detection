@@ -77,7 +77,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         results, elapsed = [], []
         for item in test:
             start = time.perf_counter()
-            result = detector.score([item["path"]])[0]
+            result = detector.score([root / item["path"]])[0]
             elapsed.append((time.perf_counter() - start) * 1000.0)
             results.append(result)
         latencies[method] = elapsed
