@@ -1,7 +1,7 @@
 # Implementation Plan
 
 **Version:** 3.0
-**Status:** M1 steps 1–2 done: manifest and split frozen, HOG/LBP + OC-SVM fitted, exploratory validation runs recorded. No sealed test evaluation. M1 `in_progress`; M2–M5 `not_started`.
+**Status:** M1 steps 1–3 done: manifest and split frozen, three detectors fitted, validation runs recorded, thresholds frozen. Sealed evaluation pending. M1 `in_progress`; M2–M5 `not_started`.
 **Target scope:** M1–M5. The order is a priority, not a dependency chain; available time determines depth, not the scope definition.
 **Companion documents:** `PROJECT_SPEC.md` (normative scope), `EXPERIMENT_PLAN.md` (protocols), `docs/ARCHITECTURE.md` (contracts), `docs/REPRODUCIBILITY.md` (run record).
 

@@ -1,10 +1,10 @@
-"""Run one M1 HOG/LBP detector on fit + normal validation only.
+"""Run one M1 detector on fit + normal validation only.
 
 The test split is never touched: paths are built from the frozen split file and
 only ``train/good`` names can reach the detector.
 
 Usage:
-    DATA_ROOT=/path/to/data python -m det.run_m1 --nu 0.1 --run-class exploratory
+    DATA_ROOT=/path/to/data python -m det.run_m1 --method resnet-nn --run-class exploratory
 """
 
 from __future__ import annotations
@@ -24,14 +24,21 @@ from data.manifest import sha256_file
 from data.registry import get_dataset
 from shared.run import RunRecord, make_run_id
 
+from .factory import build_detector
 from .hog_lbp import HogLbpDetector
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+CONFIGS = {
+    "hog-lbp": REPO_ROOT / "configs" / "det" / "m1_hog_lbp.yaml",
+    "resnet-nn": REPO_ROOT / "configs" / "det" / "m1_deep.yaml",
+    "patchcore-lite": REPO_ROOT / "configs" / "det" / "m1_deep.yaml",
+}
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", default=str(REPO_ROOT / "configs" / "det" / "m1_hog_lbp.yaml"))
+    parser.add_argument("--method", choices=sorted(CONFIGS), default="hog-lbp")
+    parser.add_argument("--config", default=None, help="defaults to the method's config")
     parser.add_argument("--nu", type=float, default=0.1)
     parser.add_argument("--features", choices=["full", "hog", "lbp"], default="full")
     parser.add_argument("--run-class", choices=["exploratory", "validation"], default="exploratory")
@@ -40,7 +47,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--data-root", default=os.environ.get("DATA_ROOT"))
     args = parser.parse_args(argv)
 
-    config = yaml.safe_load(Path(args.config).read_text())
+    config_path = Path(args.config) if args.config else CONFIGS[args.method]
+    config = yaml.safe_load(config_path.read_text())
     entry = get_dataset(args.registry, config["dataset"], args.data_root)
     root = Path(entry["root"])
 
@@ -53,25 +61,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     fit_paths = [root / "train" / "good" / name for name in split["fit"]]
     val_paths = [root / "train" / "good" / name for name in split["normal_val"]]
 
-    detector = HogLbpDetector(
-        nu=args.nu,
-        use_hog=args.features in ("full", "hog"),
-        use_lbp=args.features in ("full", "lbp"),
-        sigma=float(config["map_sigma_px"]),
-    )
-
+    detector = build_detector(args.method, config, args.nu, args.features)
     payload = {
         "config": config,
-        "method": "hog_lbp_ocsvm",
-        "nu": args.nu,
-        "features": args.features,
+        "method": args.method,
         "run_class": args.run_class,
+        "nu": args.nu if args.method == "hog-lbp" else None,
+        "features": args.features if args.method == "hog-lbp" else None,
     }
     run = RunRecord(
         args.out_root,
         module="M1",
         run_id=make_run_id("M1", payload),
-        config={**config, "method": "hog_lbp_ocsvm", "nu": args.nu, "features": args.features},
+        config={**config, "method": args.method, "nu": payload["nu"], "features": payload["features"]},
         run_class=args.run_class,
     )
 
@@ -144,7 +146,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     run.write_metrics(metrics)
     run.write_per_item(rows)
-    run.write_summary(_summary(detector, metrics, args.run_class))
+    run.write_summary(_summary(detector.metadata(), metrics, args.run_class))
     print(json.dumps({"run_id": run.run_id, "path": str(run.path), "metrics": metrics}, indent=2))
     return 0
 
@@ -152,15 +154,14 @@ def main(argv: Sequence[str] | None = None) -> int:
 def _versions() -> dict:
     from importlib.metadata import version
 
-    names = ["numpy", "scikit-learn", "scikit-image", "opencv-python-headless", "pillow"]
+    names = ["numpy", "scikit-learn", "scikit-image", "opencv-python-headless", "pillow", "torch", "torchvision"]
     return {name: version(name) for name in names}
 
 
-def _summary(detector: HogLbpDetector, metrics: dict, run_class: str) -> str:
-    meta = detector.metadata()
-    return f"""# M1 HOG/LBP — {run_class}
+def _summary(meta: dict, metrics: dict, run_class: str) -> str:
+    return f"""# M1 {meta['name']} — {run_class}
 
-- Method: {meta['name']} ({meta['features']}, {meta['dimensions']} dims, nu={meta['nu']})
+- Method: {meta['name']}
 - Data: fit 167 normal images, scored on 42 normal validation images only; test closed.
 - Image score (mean ± std): {metrics['image_score']['mean']:.4f} ± {metrics['image_score']['std']:.4f}
 - Q95 candidate threshold: {metrics['image_score']['q95_candidate']:.4f}
@@ -168,7 +169,7 @@ def _summary(detector: HogLbpDetector, metrics: dict, run_class: str) -> str:
 - Latency: {metrics['latency_ms_per_image']['median']:.1f} ms/image (median), fit {metrics['fit_seconds']:.1f} s
 
 Limit: normal-validation run only. No image/pixel test metric, no AUROC/AP.
-Score maps are low-resolution interpolations from a 7x7 grid.
+Score maps are interpolations from the patch grid; they are not pixel-accurate segmentations.
 """
 
 

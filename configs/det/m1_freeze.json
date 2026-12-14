@@ -1,0 +1,125 @@
+{
+  "module": "M1",
+  "freeze_version": "1.0",
+  "created_utc": "2026-12-14T17:37:38+00:00",
+  "dataset_id": "mvtec-bottle-v1",
+  "manifest_sha256": "d892325a9d10b267112ec34612d85a56d57608d2b6e934b521efa68ede0d2be3",
+  "split_sha256": {
+    "fit": "540721e0c10987b8eb9671f99b16bfb9f7831c8456052b23ad51bc1d2bf72552",
+    "normal_val": "7e340e2b20417c7c76fe2fcab42c43ce4a321414b1a44a86d0f395bc793c5bc5"
+  },
+  "conventions": {
+    "image_threshold": "Q0.95 of the 42 normal validation image scores, linear interpolation, score >= tau",
+    "pixel_threshold": "median over 42 normal validation maps of each map's Q0.995, native resolution",
+    "bootstrap": {
+      "iterations": 1000,
+      "seed": 20260120
+    }
+  },
+  "methods": {
+    "hog-lbp": {
+      "run_id": "M1-20261214-b74e4576",
+      "run_class": "exploratory",
+      "config": {
+        "module": "M1",
+        "dataset": "mvtec-bottle-v1",
+        "image_size": 256,
+        "patch": 64,
+        "stride": 32,
+        "hog": {
+          "cells": 8,
+          "block_cells": 2,
+          "orientations": 9,
+          "block_norm": "L2-Hys"
+        },
+        "lbp": {
+          "P": 8,
+          "R": 1,
+          "cells": 8,
+          "bins": 10
+        },
+        "nu_candidates": [
+          0.05,
+          0.1
+        ],
+        "gamma": "scale",
+        "aggregation": "max",
+        "map_sigma_px": 4,
+        "method": "hog_lbp_ocsvm",
+        "nu": 0.1,
+        "features": "full"
+      },
+      "tau_img": 4.258672749999998,
+      "tau_img95": [
+        2.875542,
+        4.595057549999999
+      ],
+      "n_validation_at_or_above_tau_img": 3,
+      "tau_pix": -0.7446435,
+      "tau_pix_q99": -0.8605160000000001,
+      "tau_pix_q999": -0.7054199999999999
+    },
+    "resnet-nn": {
+      "run_id": "M1-20261214-e58eca85",
+      "run_class": "exploratory",
+      "config": {
+        "module": "M1",
+        "dataset": "mvtec-bottle-v1",
+        "image_size": 256,
+        "layers": [
+          "layer2",
+          "layer3"
+        ],
+        "grid": 32,
+        "bank_seed": 20260110,
+        "bank_cap": 20000,
+        "coreset_ratio": 0.01,
+        "coreset_cap": 20000,
+        "map_sigma_px": 4,
+        "method": "resnet-nn",
+        "nu": null,
+        "features": null
+      },
+      "tau_img": 0.08149524999999996,
+      "tau_img95": [
+        0.05770279999999999,
+        0.12388619999999993
+      ],
+      "n_validation_at_or_above_tau_img": 3,
+      "tau_pix": 0.033669500000000005,
+      "tau_pix_q99": 0.0320725,
+      "tau_pix_q999": 0.035358
+    },
+    "patchcore-lite": {
+      "run_id": "M1-20261214-32c8f3cf",
+      "run_class": "exploratory",
+      "config": {
+        "module": "M1",
+        "dataset": "mvtec-bottle-v1",
+        "image_size": 256,
+        "layers": [
+          "layer2",
+          "layer3"
+        ],
+        "grid": 32,
+        "bank_seed": 20260110,
+        "bank_cap": 20000,
+        "coreset_ratio": 0.01,
+        "coreset_cap": 20000,
+        "map_sigma_px": 4,
+        "method": "patchcore-lite",
+        "nu": null,
+        "features": null
+      },
+      "tau_img": 0.06863099999999998,
+      "tau_img95": [
+        0.06586955,
+        0.11973014999999981
+      ],
+      "n_validation_at_or_above_tau_img": 3,
+      "tau_pix": 0.0428375,
+      "tau_pix_q99": 0.041437,
+      "tau_pix_q999": 0.044413999999999995
+    }
+  }
+}

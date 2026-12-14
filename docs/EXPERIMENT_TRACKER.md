@@ -1,6 +1,6 @@
 # Registre des expériences
 
-**Version :** 1.1 · **Statut :** 4 runs `exploratory` (validation normale) ; aucun run `final`
+**Version :** 1.2 · **Statut :** 6 runs `exploratory` (validation normale) ; seuils gelés ; aucun run `final`
 **Rôle :** registre léger, lisible par un humain, de toutes les expériences. La source
 de vérité détaillée reste `outputs/runs/<module>/<run_id>/` ; ce fichier en est
 l'index.
@@ -43,6 +43,8 @@ l'index.
 | `M1-20261214-595447c6` | 2026-12-14 | M1 | `exploratory` | HOG+LBP + OC-SVM, nu=0,05 | `mvtec-bottle-v1` | 20260110 | `595447c6` | score image validation : moyenne 0,589, Q0,95 = 1,674 (n = 42) | distribution normale seulement ; aucun résultat de test | `ok` |
 | `M1-20261214-8cd03da9` | 2026-12-14 | M1 | `exploratory` | HOG seul + OC-SVM, nu=0,1 | `mvtec-bottle-v1` | 20260110 | `8cd03da9` | score image validation : moyenne 1,577, Q0,95 = 3,402 (n = 42) | ablation : distribution normale seulement ; aucun résultat de test | `ok` |
 | `M1-20261214-18398413` | 2026-12-14 | M1 | `exploratory` | LBP seul + OC-SVM, nu=0,1 | `mvtec-bottle-v1` | 20260110 | `18398413` | score image validation : moyenne 5,508, Q0,95 = 13,726 (n = 42) | ablation : distribution normale seulement ; aucun résultat de test | `ok` |
+| `M1-20261214-e58eca85` | 2026-12-14 | M1 | `exploratory` | ResNet18 gelé + banque 1-NN (20 000 patches) | `mvtec-bottle-v1` | 20260110 | `e58eca85` | score image validation : moyenne 0,0505, Q0,95 = 0,0815 (n = 42) | distribution normale seulement ; aucun résultat de test | `ok` |
+| `M1-20261214-32c8f3cf` | 2026-12-14 | M1 | `exploratory` | PatchCore-lite (ResNet18), coreset 1 % = 1 710 patches | `mvtec-bottle-v1` | 20260110 | `32c8f3cf` | score image validation : moyenne 0,0586, Q0,95 = 0,0686 (n = 42) | distribution normale seulement ; aucun résultat de test | `ok` |
 
 ## 4. Exemple de ligne (fictive, à ne pas citer)
 

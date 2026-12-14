@@ -1,0 +1,10 @@
+module: M1
+dataset: mvtec-bottle-v1
+image_size: 256
+layers: [layer2, layer3]
+grid: 32
+bank_seed: 20260110
+bank_cap: 20000
+coreset_ratio: 0.01
+coreset_cap: 20000
+map_sigma_px: 4

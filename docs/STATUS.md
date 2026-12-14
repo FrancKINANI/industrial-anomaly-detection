@@ -26,7 +26,7 @@ doivent raconter la même chose que ce tableau.
 
 | Module | Périmètre | Statut | Runs | Preuves disponibles | Manques principaux |
 |---|---|---|---|---|---|
-| **M1 — DET** | 3 méthodes, image/pixel, test scellé | `in_progress` | 4 `exploratory` | 43 tests verts ; manifeste + split gelés ; HOG/LBP + OC-SVM entraîné et scoré sur validation | ResNet18, PatchCore-lite, gel des seuils, run `final` |
+| **M1 — DET** | 3 méthodes, image/pixel, test scellé | `in_progress` | 6 `exploratory` | 54 tests verts ; 3 méthodes entraînées sur validation ; seuils image/pixel gelés et hashés | évaluation scellée unique (L2), analyse d'erreurs, run `final` |
 | **M2 — SEG** | SLIC/RAG/fusion, score de région, GT synthétique | `not_started` | aucun | aucune | tout |
 | **M3 — OCR** | templates, morphologie, 1-NN | `not_started` | aucun | aucune | tout |
 | **M4 — VID** | 3 fonds, LK, MeanShift | `not_started` | aucun | aucune | tout |
@@ -82,6 +82,7 @@ Le détail par module est dans `specs/PROJECT_SPEC.md` §7 et `docs/ROADMAP.md` 
 | 2026-12-14 | M1 passe `in_progress` : registre, scan d'intégrité, manifeste SHA-256, split 167/42, garde-fou anti-fuite, CLI ; 34 tests unitaires verts | `pytest` (34 passed), commit |
 | 2026-12-14 | MVTec `bottle` placé hors dépôt ; audit L0 (292 images, 63 masques, compteurs conformes) ; manifeste et split générés et validés | `build_manifest`, `build_split` ; split `fit=167 normal_val=42` |
 | 2026-12-14 | méthode 1 (HOG/LBP + OC-SVM) implémentée ; 4 runs exploratory sur validation normale (nu 0,05/0,1, ablations HOG/LBP) | `outputs/runs/M1/` ; 43 tests |
+| 2026-12-14 | méthodes 2 et 3 (ResNet18 1-NN, PatchCore-lite) ; 2 runs exploratory ; seuils image/pixel gelés (`m1_freeze.json`, sha256 `23603f59…`) | `outputs/runs/M1/` ; 54 tests |
 
 ## 7. Règle d'honnêteté
 

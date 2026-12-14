@@ -12,6 +12,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8"]
 ml = ["scikit-learn>=1.4", "scikit-image>=0.22", "opencv-python-headless>=4.9"]
+deep = ["torch>=2.5", "torchvision>=0.20"]
 
 [build-system]
 requires = ["setuptools>=68"]
