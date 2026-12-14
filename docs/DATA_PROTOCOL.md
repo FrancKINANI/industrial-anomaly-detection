@@ -122,7 +122,7 @@ bottle/
   ground_truth/<type>/        # masques binaires des défauts
 ```
 
-- Compteurs officiels : 209 / 20 / 20 / 22 / 21, soit 293 images et 63 défauts.
+- Compteurs officiels : 209 / 20 / 20 / 22 / 21, soit 292 images et 63 défauts.
 - Dimensions et format vérifiés au chargement (PNG, RGB) ; toute image illisible
   bloque le run.
 
