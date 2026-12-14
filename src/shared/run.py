@@ -4,11 +4,29 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import platform
+import resource
+import subprocess
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
 import yaml
+
+
+def _git(*args: str) -> str:
+    try:
+        return subprocess.run(
+            ["git", *args], capture_output=True, text=True, timeout=5, check=False
+        ).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def _threads() -> dict:
+    names = ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS")
+    return {name: os.environ.get(name, "unset") for name in names}
 
 
 def config_hash(payload: dict) -> str:
@@ -42,7 +60,12 @@ class RunRecord:
             "created_utc": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
             "python": platform.python_version(),
             "platform": platform.platform(),
-            "cpu_count": __import__("os").cpu_count(),
+            "cpu_count": os.cpu_count(),
+            "command": " ".join(sys.argv),
+            "git_commit": _git("rev-parse", "HEAD"),
+            "git_dirty": bool(_git("status", "--porcelain")),
+            "threads": _threads(),
+            "peak_rss_kb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
             **metadata,
         }
         self._write_json("metadata.json", payload)

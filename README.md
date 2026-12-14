@@ -2,9 +2,9 @@
 
 **Projet de fin de semestre — Computer Vision, parcours IA**
 **Auteur :** Julius · **Dépôt :** `industrial-anomaly-detection`
-**Statut :** **M1 en cours — trois méthodes entraînées, seuils image/pixel gelés ;
-le test reste scellé, aucun résultat de test.** M1 est `in_progress`, M2–M5 sont
-`not_started` ; l'état réel est tenu dans [docs/STATUS.md](docs/STATUS.md).
+**Statut :** **M1 terminé — trois méthodes mesurées sur le test scellé, résultats et
+limites dans [docs/M1_RESULTS.md](docs/M1_RESULTS.md).** M2–M5 sont `not_started` ;
+l'état réel est tenu dans [docs/STATUS.md](docs/STATUS.md).
 
 ---
 
@@ -21,8 +21,9 @@ catégorie `bottle`) puis signale et localise ce qui s'en écarte sur 83 images 
 
 Contrainte structurante : **aucune image, étiquette ou masque de défaut n'entre dans
 l'ajustement** (features, seuils, choix d'hyperparamètres, banque de mémoire). Le test
-officiel reste scellé jusqu'au gel des configurations, puis est ouvert une seule fois
-(niveaux L0/L1/L2, ADR-0002).
+officiel reste scellé jusqu'au gel des configurations, puis est ouvert après ce gel
+(niveaux L0/L1/L2, ADR-0002). L'ouverture effective, ses écarts et ses réserves sont
+consignés dans [docs/M1_RESULTS.md](docs/M1_RESULTS.md) §7.
 
 ## 2. Périmètre, ordre et état
 
@@ -86,6 +87,7 @@ d'entrée**, pas une seconde feuille de route.
 | Document | Question à laquelle il répond |
 |---|---|
 | [docs/STATUS.md](docs/STATUS.md) | Où en est réellement chaque module ? |
+| [docs/M1_RESULTS.md](docs/M1_RESULTS.md) | Qu'a réellement mesuré M1, avec quelles erreurs et quelles limites ? |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Dans quel ordre, avec quel budget, et que signifie « terminé » ? |
 | [docs/DATA_PROTOCOL.md](docs/DATA_PROTOCOL.md) | Quelles données, d'où, sous quelle licence, avec quel manifeste ? |
 | [docs/EVALUATION.md](docs/EVALUATION.md) | Comment mesure-t-on chaque module, avec quelles limites ? |

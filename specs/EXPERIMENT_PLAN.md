@@ -1,7 +1,7 @@
 # Experiment Plan
 
 **Version:** 3.0
-**Status:** specification (v3.0). M1 data layer implemented, three methods fitted, thresholds frozen. No sealed test evaluation yet. M1 `in_progress`; M2–M5 `not_started`.
+**Status:** specification (v3.0). M1 executed: three methods, frozen thresholds, one sealed L2 evaluation recorded. Measured values are in `docs/M1_RESULTS.md`; this plan stays normative. M2–M5 `not_started`.
 **Normative role:** this file is the English technical reference for experiments. It must not contradict `PROJECT_SPEC.md`; the French documents explain and operate it.
 **Companion documents:** `DATA_PROTOCOL.md` (data), `EVALUATION.md` (metric conventions), `REPRODUCIBILITY.md` (run record).
 

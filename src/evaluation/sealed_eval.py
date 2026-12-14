@@ -36,6 +36,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--registry", default=str(REPO_ROOT / "data" / "registry.yaml"))
     parser.add_argument("--out-root", default=str(REPO_ROOT / "outputs" / "runs"))
     parser.add_argument("--data-root", default=os.environ.get("DATA_ROOT"))
+    parser.add_argument("--methods", nargs="+", choices=METHOD_ORDER, default=METHOD_ORDER)
     args = parser.parse_args(argv)
 
     freeze_path = Path(args.freeze)
@@ -59,14 +60,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     masks = _load_masks(root, test)
     latencies: dict[str, list[float]] = {}
 
-    for method in METHOD_ORDER:
+    for method in args.methods:
         spec = freeze["methods"][method]
         config = spec["config"]
+        nu_value = config.get("nu")
+        features_value = config.get("features")
         detector = build_detector(
             method,
             config,
-            nu=float(config.get("nu", 0.1)),
-            features=str(config.get("features", "full")),
+            nu=float(nu_value) if nu_value is not None else 0.1,
+            features=str(features_value) if features_value else "full",
         )
 
         t0 = time.perf_counter()

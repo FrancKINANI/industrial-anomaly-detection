@@ -1,6 +1,6 @@
 # Registre des expériences
 
-**Version :** 1.2 · **Statut :** 6 runs `exploratory` (validation normale) ; seuils gelés ; aucun run `final`
+**Version :** 1.3 · **Statut :** 6 runs `exploratory` (validation normale) + 3 runs `final` (L2) ; seuils gelés avant L2
 **Rôle :** registre léger, lisible par un humain, de toutes les expériences. La source
 de vérité détaillée reste `outputs/runs/<module>/<run_id>/` ; ce fichier en est
 l'index.
@@ -44,7 +44,10 @@ l'index.
 | `M1-20261214-8cd03da9` | 2026-12-14 | M1 | `exploratory` | HOG seul + OC-SVM, nu=0,1 | `mvtec-bottle-v1` | 20260110 | `8cd03da9` | score image validation : moyenne 1,577, Q0,95 = 3,402 (n = 42) | ablation : distribution normale seulement ; aucun résultat de test | `ok` |
 | `M1-20261214-18398413` | 2026-12-14 | M1 | `exploratory` | LBP seul + OC-SVM, nu=0,1 | `mvtec-bottle-v1` | 20260110 | `18398413` | score image validation : moyenne 5,508, Q0,95 = 13,726 (n = 42) | ablation : distribution normale seulement ; aucun résultat de test | `ok` |
 | `M1-20261214-e58eca85` | 2026-12-14 | M1 | `exploratory` | ResNet18 gelé + banque 1-NN (20 000 patches) | `mvtec-bottle-v1` | 20260110 | `e58eca85` | score image validation : moyenne 0,0505, Q0,95 = 0,0815 (n = 42) | distribution normale seulement ; aucun résultat de test | `ok` |
-| `M1-20261214-32c8f3cf` | 2026-12-14 | M1 | `exploratory` | PatchCore-lite (ResNet18), coreset 1 % = 1 710 patches | `mvtec-bottle-v1` | 20260110 | `32c8f3cf` | score image validation : moyenne 0,0586, Q0,95 = 0,0686 (n = 42) | distribution normale seulement ; aucun résultat de test | `ok` |
+| `M1-20261214-32c8f3cf` | 2026-12-14 | M1 | `exploratory` | PatchCore-lite (ResNet18), coreset 1 % = 1 710 patchs | `mvtec-bottle-v1` | 20260110 | `32c8f3cf` | score image validation : moyenne 0,0586, Q0,95 = 0,0686 (n = 42) | distribution normale seulement ; aucun résultat de test | `ok` |
+| `M1-20261214-3108dfa4` | 2026-12-14 | M1 | `final` | HOG+LBP + OC-SVM, nu=0,1, gel `23603f59` | `mvtec-bottle-v1` | 20260110 | `3108dfa4` | AUROC image 0,940 [0,872–0,984] ; AP 0,980 ; rappel 49/63 au seuil ; pixel AUROC 0,753, Dice 0,184 | features locales suffisantes pour classer, insuffisantes pour localiser ; 14 défauts manqués (8 `contamination`, 6 `broken_small`) | `ok` |
+| `M1-20261214-b7b25d6d` | 2026-12-14 | M1 | `final` | ResNet18 gelé + 1-NN, gel `23603f59` | `mvtec-bottle-v1` | 20260110 | `b7b25d6d` | AUROC image 1,000 ; AP 1,000 ; rappel 63/63 ; 1 fausse alerte ; pixel AUROC 0,980, Dice 0,399 | séparation image quasi parfaite sur `bottle` ; localisation grossière (grille 32×32 interpolée) | `ok` |
+| `M1-20261214-8a553e63` | 2026-12-14 | M1 | `final` | PatchCore-lite (ResNet18), coreset 1 %, gel `23603f59` | `mvtec-bottle-v1` | 20260110 | `8a553e63` | AUROC image 1,000 ; AP 1,000 ; rappel 63/63 ; 2 fausses alertes ; pixel AUROC 0,979, Dice 0,379 | non distinguable de la banque complète (Spearman 0,992) ; gain mesuré = latence 231 ms vs 572 ms | `ok` |
 
 ## 4. Exemple de ligne (fictive, à ne pas citer)
 

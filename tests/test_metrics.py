@@ -61,6 +61,7 @@ def test_bootstrap_interval_contains_point_estimate():
     assert interval["auroc95"][0] <= point["auroc"] <= interval["auroc95"][1]
 
 
+@pytest.mark.filterwarnings("ignore:Only one class is present:sklearn.exceptions.UndefinedMetricWarning")
 def test_evaluate_pipeline_structure():
     from types import SimpleNamespace
 
