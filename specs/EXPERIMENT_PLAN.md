@@ -1,7 +1,7 @@
 # Experiment Plan
 
 **Version:** 3.0
-**Status:** specification (v3.0). M1 data layer implemented; dataset audited at L0 and split frozen; no run, no measured result. M1 `in_progress`; M2–M5 `not_started`.
+**Status:** specification (v3.0). M1 data layer implemented and split frozen; HOG/LBP exploratory runs on normal validation recorded. No sealed test evaluation. M1 `in_progress`; M2–M5 `not_started`.
 **Normative role:** this file is the English technical reference for experiments. It must not contradict `PROJECT_SPEC.md`; the French documents explain and operate it.
 **Companion documents:** `DATA_PROTOCOL.md` (data), `EVALUATION.md` (metric conventions), `REPRODUCIBILITY.md` (run record).
 

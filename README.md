@@ -2,9 +2,10 @@
 
 **Projet de fin de semestre — Computer Vision, parcours IA**
 **Auteur :** Julius · **Dépôt :** `industrial-anomaly-detection`
-**Statut :** **M1 en cours — données auditées (L0), manifeste et split gelés ; aucun
-modèle entraîné, aucun run, aucun résultat mesuré.** M1 est `in_progress`,
-M2–M5 sont `not_started` ; l'état réel est tenu dans [docs/STATUS.md](docs/STATUS.md).
+**Statut :** **M1 en cours — données auditées, première méthode entraînée, runs de
+validation normaux enregistrés ; aucun résultat de test, le test reste scellé.**
+M1 est `in_progress`, M2–M5 sont `not_started` ; l'état réel est tenu dans
+[docs/STATUS.md](docs/STATUS.md).
 
 ---
 
