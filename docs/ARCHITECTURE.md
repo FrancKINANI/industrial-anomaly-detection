@@ -197,9 +197,14 @@ tests/
 
 Les tests de non-fuite et de contrats sont écrits **avant** les méthodes, pas après.
 
-## 7. Ce qui n'est pas implémenté
+## 7. Ce qui est implémenté, ce qui ne l'est pas
 
-Aucun de ces dossiers n'existe encore. Toute affirmation de résultat, de latence ou
-de performance serait inventée, ce que le projet s'interdit. La construction suit
-`ROADMAP.md`, dans l'ordre des dépendances, et `STATUS.md` dit ce qui existe
-réellement.
+Existent aujourd'hui : `src/shared/` (`RunRecord`), `src/data/` (registre, manifeste,
+split, accès normal-only), `src/det/` (M1 : HOG/LBP, ResNet18 1-NN, PatchCore-lite),
+`src/evaluation/` (métriques, gel, évaluation scellée), `src/demo/` (démo hors ligne),
+`configs/det/` (configs et gel), `tests/` (60 tests) et `data/manifests/`.
+
+Restent spécifiés, non créés : `src/seg/`, `src/ocr/`, `src/vid/`, `src/three_d/` et
+leurs configurations. Toute performance concernant ces modules serait inventée, ce
+que le projet s'interdit. La construction suit `ROADMAP.md`, et `STATUS.md` dit ce
+qui existe réellement.

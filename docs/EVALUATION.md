@@ -1,6 +1,6 @@
 # Protocole d'évaluation
 
-**Version :** 3.0 · **Statut :** spécifié, aucune métrique calculée
+**Version :** 3.0 · **Statut :** spécifié ; conventions appliquées à M1 (métriques calculées et publiées dans `docs/M1_RESULTS.md`), M2–M5 non mesurés
 **Décisions liées :** [ADR-0004](adr/ADR-0004-split-et-seuil.md),
 [ADR-0005](adr/ADR-0005-evaluation-image-et-pixel.md)
 

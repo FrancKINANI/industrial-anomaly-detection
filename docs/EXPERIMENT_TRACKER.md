@@ -1,9 +1,10 @@
 # Registre des expériences
 
-**Version :** 1.3 · **Statut :** 6 runs `exploratory` (validation normale) + 3 runs `final` (L2) ; seuils gelés avant L2
+**Version :** 1.4 · **Statut :** 6 runs `exploratory` (validation normale) + 3 runs `final` (L2) ; seuils gelés avant L2
 **Rôle :** registre léger, lisible par un humain, de toutes les expériences. La source
 de vérité détaillée reste `outputs/runs/<module>/<run_id>/` ; ce fichier en est
-l'index.
+l'index. Ce registre est versionné ; les dossiers de runs ne le sont pas — voir §3.1
+pour distinguer une ligne du registre de la disponibilité des preuves.
 
 ---
 
@@ -48,6 +49,26 @@ l'index.
 | `M1-20261214-3108dfa4` | 2026-12-14 | M1 | `final` | HOG+LBP + OC-SVM, nu=0,1, gel `23603f59` | `mvtec-bottle-v1` | 20260110 | `3108dfa4` | AUROC image 0,940 [0,872–0,984] ; AP 0,980 ; rappel 49/63 au seuil ; pixel AUROC 0,753, Dice 0,184 | features locales suffisantes pour classer, insuffisantes pour localiser ; 14 défauts manqués (8 `contamination`, 6 `broken_small`) | `ok` |
 | `M1-20261214-b7b25d6d` | 2026-12-14 | M1 | `final` | ResNet18 gelé + 1-NN, gel `23603f59` | `mvtec-bottle-v1` | 20260110 | `b7b25d6d` | AUROC image 1,000 ; AP 1,000 ; rappel 63/63 ; 1 fausse alerte ; pixel AUROC 0,980, Dice 0,399 | séparation image quasi parfaite sur `bottle` ; localisation grossière (grille 32×32 interpolée) | `ok` |
 | `M1-20261214-8a553e63` | 2026-12-14 | M1 | `final` | PatchCore-lite (ResNet18), coreset 1 %, gel `23603f59` | `mvtec-bottle-v1` | 20260110 | `8a553e63` | AUROC image 1,000 ; AP 1,000 ; rappel 63/63 ; 2 fausses alertes ; pixel AUROC 0,979, Dice 0,379 | non distinguable de la banque complète (Spearman 0,992) ; gain mesuré = latence 231 ms vs 572 ms | `ok` |
+
+### 3.1 Registre et disponibilité des preuves
+
+Une ligne de ce tableau est une **déclaration versionnée** : `run_id`, hash court de
+config, métrique principale, conclusion. Elle ne garantit pas que le dossier détaillé
+du run est présent dans le dépôt.
+
+| Élément | Versionné dans Git | Présent localement (sortie de run) | Régénérable par |
+|---|---|---|---|
+| ligne du registre (ce fichier) | oui | — | — |
+| `configs/`, `configs/det/m1_freeze.json` + `.sha256` | oui | — | — |
+| `docs/M1_RESULTS.md` (tableaux, analyse d'erreurs) | oui | — | — |
+| `outputs/runs/M1/<run_id>/` : `config.yaml`, `metadata.json`, `metrics.json`, `per_item.csv`, `summary.md`, `log.txt`, `figures/` | **non** (`outputs/` est ignoré) | oui pour les 9 runs M1, sur la machine de l'auteur | commandes de `docs/M1_RESULTS.md` §9 |
+| figures d'overlays citées dans `M1_RESULTS.md` §5 | **non** | oui, sous `outputs/runs/M1/<run_id>/figures/` | `python -m evaluation.sealed_eval` |
+
+Conséquence à écrire partout où un chiffre est cité : le **registre** atteste qu'un
+run a été exécuté et ce qu'il a conclu ; la **preuve détaillée** (métriques brutes,
+`per_item.csv`, overlays) existe localement et se régénère par le code versionné,
+mais n'est pas transportée par le dépôt. Un lecteur du dépôt seul peut rejouer les
+commandes pour l'obtenir ; il ne peut pas la consulter sans les rejouer.
 
 ## 4. Exemple de ligne (fictive, à ne pas citer)
 

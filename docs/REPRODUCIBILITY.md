@@ -1,6 +1,6 @@
 # Reproductibilité
 
-**Version :** 3.0 · **Statut :** spécifié, aucune expérience exécutée
+**Version :** 3.0 · **Statut :** spécifié ; commandes M1 en service (§6), M2–M5 prévues
 **Décisions liées :** [ADR-0004](adr/ADR-0004-split-et-seuil.md),
 [ADR-0006](adr/ADR-0006-budget-cpu-first.md)
 
@@ -89,32 +89,36 @@ outputs/runs/<module>/<run_id>/
 - Test automatisé : deux constructions successives donnent des listes identiques.
 - Toute modification du split crée une nouvelle version de manifeste.
 
-## 6. Commandes prévues
+## 6. Commandes
+
+Commandes réelles pour M1 (exécutées le 2026-12-14) ; M2–M5 n'ont pas encore de
+commande.
 
 ```bash
-# une fois
-python -m src.data.manifest build mvtec-bottle-v1
-python -m src.data.splits build mvtec-bottle-v1 --seed 20260110
+# dépendances
+uv pip install --python .venv/bin/python -e ".[dev,ml,deep]"
 
-# M1
-python -m src.det.run --config configs/det/hog_lbp_ocsvm.yaml
-python -m src.det.run --config configs/det/resnet18_nn.yaml
-python -m src.det.run --config configs/det/patchcore_lite.yaml
+# données (déjà gelées pour M1)
+DATA_ROOT=/chemin/data python -m data.build_manifest
+DATA_ROOT=/chemin/data python -m data.build_split
 
-# évaluation scellée (une seule fois par config gelée)
-python -m src.evaluation.evaluate_det --run outputs/runs/M1/<run_id>
+# M1 — validation normale (écrit outputs/runs/M1/<run_id>/)
+DATA_ROOT=/chemin/data python -m det.run_m1 --method hog-lbp --nu 0.1 --run-class exploratory
+DATA_ROOT=/chemin/data python -m det.run_m1 --method resnet-nn --run-class exploratory
+DATA_ROOT=/chemin/data python -m det.run_m1 --method patchcore-lite --run-class exploratory
 
-# modules
-python -m src.seg.run   --config configs/seg/slic_rag.yaml
-python -m src.ocr.run   --config configs/ocr/templates_1nn.yaml
-python -m src.vid.run   --config configs/vid/background_compare.yaml
-python -m src.three_d.run --config configs/three_d/stereo_sgbm.yaml
+# gel des seuils (écrit configs/det/m1_freeze.json et son .sha256)
+python -m evaluation.freeze
 
-# reproduction d'un run final
-python -m src.det.run --config outputs/runs/M1/<run_id>/config.yaml --class reproduction
+# évaluation scellée (vérifie le hash du gel avant de lire le test)
+DATA_ROOT=/chemin/data python -m evaluation.sealed_eval
+
+# démonstration hors ligne
+DATA_ROOT=/chemin/data python -m demo.detect \
+  --image /chemin/data/mvtec/bottle/test/broken_large/000.png --method resnet-nn
 ```
 
-Ces commandes n'existent pas encore ; elles définissent le contrat d'usage.
+Le détail, les runs cités et l'écart de protocole sont dans `docs/M1_RESULTS.md` §7–§9.
 
 ## 7. Checklist avant évaluation finale
 

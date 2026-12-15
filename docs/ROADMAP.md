@@ -1,6 +1,6 @@
 # Feuille de route
 
-**Version :** 3.0 · **Statut :** planifié, non exécuté
+**Version :** 3.0 · **Statut :** planifié ; M1 exécuté (semaines 1–3), M2–M5 non commencés
 **Périmètre cible :** M1–M5 · **État réel à ce jour :** M1 `completed` (évaluation scellée mesurée, réserve déclarée), M2–M5 `not_started`
 **Hypothèse de calendrier :** 13–15 h/semaine, soutenance fin janvier — hypothèse, pas engagement
 

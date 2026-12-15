@@ -187,7 +187,17 @@ approximativement **où**, pas **quel contour**.
   hash du gel a été vérifié par le code dans les deux cas, et aucun seuil,
   hyperparamètre ou choix de méthode n'a été modifié entre les deux : la sélection
   était gelée avant la première lecture. Cela reste un écart au critère « test ouvert
-  une seule fois », et il est déclaré comme tel plutôt que corrigé après coup.
+  une seule fois ». Pourquoi l'écart subsiste même si les résultats sont valides : la
+  garantie « aucune information du test n'a influencé les réglages » repose sur deux
+  pièces — un contrôle procédural (une seule lecture, après gel) et un contrôle par
+  hash (le fichier de gel n'a pas bougé). Ici le second tient, mais le premier a
+  échoué : entre la lecture de HOG/LBP et celle des deux autres méthodes, du code a
+  été modifié (corriger `nu=None`, sans lien avec un score). Un tiers ne peut pas
+  déduire du seul dépôt que cette modification était indépendante du résultat
+  observé ; il doit nous croire. On déclare donc l'écart et on ne prétend pas que le
+  test a été ouvert une seule fois. Le corriger après coup — par exemple en
+  réécrivant l'historique — détruirait la traçabilité au lieu de restaurer la
+  garantie.
 - **Champs manquants dans les runs finaux** : `peak_rss_kb` et `git_commit` ne sont pas
   dans leur `metadata.json` (le writer ne les capturait pas encore). Le pic RSS est
   donc celui des runs `exploratory`, et le code exécuté est le commit `822048e` plus

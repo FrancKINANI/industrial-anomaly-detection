@@ -1,6 +1,6 @@
 # Plan du rapport et de la soutenance
 
-**Version :** 3.0 · **Statut :** planifié, aucun résultat à ce jour
+**Version :** 3.0 · **Statut :** planifié, rapport non rédigé ; M1 mesuré (`docs/M1_RESULTS.md`), M2–M5 non commencés
 **But :** garantir que le rapport et l'oral couvrent le cahier des charges et les
 quatre chapitres, sans jamais affirmer un résultat non mesuré.
 
