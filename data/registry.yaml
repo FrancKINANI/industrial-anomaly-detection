@@ -52,3 +52,14 @@ datasets:
     manifest: data/manifests/synth-bottle-robust-v1.sha256.json
     modules: [M1, M2]
     access: module_eval
+
+  synth-bottle-robust-v1.1:
+    source: mvtec_ad + generated
+    version: "1.1"
+    license: CC-BY-NC-SA-4.0
+    root: outputs/datasets/synth-bottle-robust-v1.1
+    generator: src/data/synthetic/robustness.py
+    seed: 20260131
+    manifest: data/manifests/synth-bottle-robust-v1.1.sha256.json
+    modules: [M1, M2]
+    access: module_eval

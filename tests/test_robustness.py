@@ -1,3 +1,4 @@
+import copy
 import json
 from pathlib import Path
 
@@ -18,7 +19,12 @@ from data.synthetic.robustness import (
     select_fit_augmentation,
     validate_dataset,
 )
-from evaluation.run_robust import _aggregate_tables, _bootstrap_auroc, _proposal_stats
+from evaluation.run_robust import (
+    _aggregate_tables,
+    _bootstrap_auroc,
+    _calibration_bases,
+    _proposal_stats,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -128,6 +134,67 @@ def test_versioned_robust_manifest_matches_frozen_protocol():
     for entry in augmented:
         per_condition[entry["condition"]] += 1
     assert per_condition == {condition: 14 for condition in PERTURBATIONS}
+
+
+def test_r11_manifest_has_disjoint_calibration_split_and_same_images():
+    old_manifest = json.loads(
+        (ROOT / "data" / "manifests" / "synth-bottle-robust-v1.sha256.json").read_text()
+    )
+    manifest = json.loads(
+        (ROOT / "data" / "manifests" / "synth-bottle-robust-v1.1.sha256.json").read_text()
+    )
+    split = json.loads((ROOT / "data" / "manifests" / "mvtec-bottle-m2-v1-split.json").read_text())
+    config = yaml.safe_load((ROOT / "configs" / "robust" / "r1_1_config.yaml").read_text())
+    assert manifest["dataset_id"] == config["datasets"]["robust"] == "synth-bottle-robust-v1.1"
+    assert manifest["version"] == config["version"] == "1.1"
+    assert manifest["seed"] == config["seeds"]["condition"] == 20260131
+    assert manifest["counts"] == old_manifest["counts"] == {
+        "fit_augmented": 84,
+        "eval_normal": 98,
+        "eval_defect": 294,
+        "total_images": 476,
+        "masks": 294,
+    }
+    assert len(manifest["files"]) == len(old_manifest["files"]) == 770
+    assert manifest["eval_bases"] == old_manifest["eval_bases"]
+    calibration = manifest["calibration_bases"]
+    assert len(calibration) == config["eval"]["n_calibration_bases"] == 28
+    assert len(set(calibration)) == 28
+    assert set(calibration).isdisjoint(manifest["eval_bases"])
+    assert set(calibration) | set(manifest["eval_bases"]) == set(split["normal_val"])
+    assert set(calibration).isdisjoint(split["fit"])
+    # R1.1 changes the calibration split, not the generated images/masks.
+    old_files = {item["path"]: item["sha256"] for item in old_manifest["files"]}
+    new_files = {item["path"]: item["sha256"] for item in manifest["files"]}
+    assert new_files == old_files
+
+
+def test_calibration_bases_reject_missing_or_overlapping_split():
+    split = json.loads((ROOT / "data" / "manifests" / "mvtec-bottle-m2-v1-split.json").read_text())
+    old_manifest = json.loads(
+        (ROOT / "data" / "manifests" / "synth-bottle-robust-v1.sha256.json").read_text()
+    )
+    old_config = yaml.safe_load((ROOT / "configs" / "robust" / "r1_config.yaml").read_text())
+    manifest = json.loads(
+        (ROOT / "data" / "manifests" / "synth-bottle-robust-v1.1.sha256.json").read_text()
+    )
+    config = yaml.safe_load((ROOT / "configs" / "robust" / "r1_1_config.yaml").read_text())
+    with pytest.raises(ValueError, match="no calibration_bases"):
+        _calibration_bases(old_manifest, split, old_config)
+    bases = _calibration_bases(manifest, split, config)
+    assert bases == sorted(manifest["calibration_bases"])
+    assert len(bases) == 28
+    overlapping = dict(manifest)
+    overlapping["calibration_bases"] = [
+        *manifest["calibration_bases"],
+        manifest["eval_bases"][0],
+    ]
+    with pytest.raises(ValueError, match="overlap"):
+        _calibration_bases(overlapping, split, config)
+    wrong_count = copy.deepcopy(manifest)
+    wrong_count["calibration_bases"] = wrong_count["calibration_bases"][:-1]
+    with pytest.raises(ValueError, match="expected 28 calibration bases"):
+        _calibration_bases(wrong_count, split, config)
 
 
 def test_selection_helpers_are_deterministic_and_balanced():

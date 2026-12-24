@@ -5,6 +5,10 @@ from the M2 split (launch seed 20260111) and the M2 synthetic defects with exact
 masks (seed 20260112). Base images are MVTec ``train/good`` normals; all
 perturbed images and annotations are declared ``synthetic_dataset``.
 
+Protocol R1.1 adds an explicit calibration split made of the ``normal_val``
+images not selected as evaluation bases. That calibration list is stored in the
+manifest and must be disjoint from ``eval_bases``.
+
 Usage:
     DATA_ROOT=/path/to/data python -m data.synthetic.robustness
 """
@@ -31,9 +35,9 @@ from data.split import names_sha256
 from data.synthetic.m2_defects import validate_manifest as validate_defect_manifest
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_CONFIG = REPO_ROOT / "configs" / "robust" / "r1_config.yaml"
-DEFAULT_OUT = REPO_ROOT / "outputs" / "datasets" / "synth-bottle-robust-v1"
-DEFAULT_MANIFEST = REPO_ROOT / "data" / "manifests" / "synth-bottle-robust-v1.sha256.json"
+DEFAULT_CONFIG = REPO_ROOT / "configs" / "robust" / "r1_1_config.yaml"
+DEFAULT_OUT = REPO_ROOT / "outputs" / "datasets" / "synth-bottle-robust-v1.1"
+DEFAULT_MANIFEST = REPO_ROOT / "data" / "manifests" / "synth-bottle-robust-v1.1.sha256.json"
 M2_SPLIT = REPO_ROOT / "data" / "manifests" / "mvtec-bottle-m2-v1-split.json"
 M2_DEFECT_MANIFEST = REPO_ROOT / "data" / "manifests" / "mvtec-bottle-m2-v1.sha256.json"
 CONDITIONS = (
@@ -202,6 +206,19 @@ def build_dataset(
     fit_cfg = config["fit_augmentation"]
 
     bases = select_bases(split["normal_val"], int(eval_cfg["n_bases"]), int(config["seeds"]["eval_bases"]))
+    calibration_bases = None
+    if "n_calibration_bases" in eval_cfg:
+        calibration_bases = sorted(set(split["normal_val"]) - set(bases))
+        expected = int(eval_cfg["n_calibration_bases"])
+        if len(calibration_bases) != expected:
+            raise ValueError(
+                f"asked {expected} calibration bases, got {len(calibration_bases)} "
+                f"remaining after {len(bases)} evaluation bases"
+            )
+        if set(calibration_bases) & set(bases):
+            raise AssertionError("calibration and evaluation bases must be disjoint")
+    dataset_id = str(config.get("datasets", {}).get("robust", "synth-bottle-robust-v1"))
+    version = str(config.get("version", "1.0"))
     defect_entries = {
         entry["source"]: [] for entry in defect_manifest.get("entries", [])
     }
@@ -335,8 +352,8 @@ def build_dataset(
             entries.append(entry)
 
     manifest = {
-        "dataset_id": "synth-bottle-robust-v1",
-        "version": "1.0",
+        "dataset_id": dataset_id,
+        "version": version,
         "source": "mvtec_ad + generated",
         "license": "CC-BY-NC-SA-4.0",
         "generator": "src/data/synthetic/robustness.py",
@@ -357,6 +374,11 @@ def build_dataset(
             "median3_size": int(config["treatments"]["median3"]["size"]),
         },
         "eval_bases": bases,
+        **(
+            {"calibration_bases": calibration_bases}
+            if calibration_bases is not None
+            else {}
+        ),
         "fit_augmented_sources": [f"train/good/{name}" for name, _ in augmented],
         "counts": {
             "fit_augmented": len(augmented),
@@ -405,9 +427,30 @@ def validate_dataset(out_dir: str | Path, manifest: dict) -> None:
     for relative, digest in listed.items():
         if sha256_file(out_dir / relative) != digest:
             raise ValueError(f"hash mismatch: {relative}")
+    eval_bases = manifest.get("eval_bases", [])
+    if len(eval_bases) != len(set(eval_bases)):
+        raise ValueError("duplicate eval_bases in manifest")
+    observed_eval_bases = {
+        entry["source"].removeprefix("train/good/")
+        for entry in entries
+        if entry["kind"] == "eval_normal"
+    }
+    if observed_eval_bases != set(eval_bases):
+        raise ValueError("eval_normal sources do not match manifest eval_bases")
+    if "calibration_bases" in manifest:
+        calibration_bases = manifest["calibration_bases"]
+        if not calibration_bases:
+            raise ValueError("calibration_bases must not be empty")
+        if len(calibration_bases) != len(set(calibration_bases)):
+            raise ValueError("duplicate calibration_bases in manifest")
+        overlap = sorted(set(calibration_bases) & set(eval_bases))
+        if overlap:
+            raise ValueError(f"calibration/evaluation base overlap: {overlap}")
     for entry in entries:
-        if not entry.get("source", "").startswith("train/good/"):
-            raise ValueError(f"non-normal source: {entry.get('source')}")
+        if entry.get("source", "").startswith("train/good/"):
+            continue
+        raise ValueError(f"non-normal source: {entry.get('source')}")
+    for entry in entries:
         if entry["condition"] not in CONDITIONS:
             raise ValueError(f"unknown condition: {entry['condition']}")
         if entry["kind"] == "eval_defect":
@@ -437,7 +480,7 @@ def main(argv: list[str] | None = None) -> int:
     validate_defect_manifest(defect_root, defect_manifest)
     if split["dataset_id"] != config["datasets"]["base"]:
         raise ValueError("M2 split file does not belong to the declared base dataset")
-    if Path(robust_entry["root"]) != Path(args.out):
+    if Path(robust_entry["root"]).resolve() != Path(args.out).resolve():
         raise ValueError("registry robust root does not match --out")
     manifest = build_dataset(
         args.out,

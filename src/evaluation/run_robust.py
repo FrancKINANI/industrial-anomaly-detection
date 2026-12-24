@@ -1,9 +1,12 @@
 """R1 robustness benchmark for M1 detectors and the M2 region model.
 
 The benchmark evaluates clean-trained and augmented-bank models on the frozen
-synthetic perturbation dataset ``synth-bottle-robust-v1``. It never reads the
-M1 official test split or its masks; all annotations are synthetic masks on
-MVTec normal images (declared ``synthetic_dataset``).
+synthetic perturbation dataset selected by the config (``synth-bottle-robust-v1.1``
+for R1.1). It never reads the M1 official test split or its masks; all annotations
+are synthetic masks on MVTec normal images (declared ``synthetic_dataset``).
+
+R1.1 requires the manifest to declare a calibration split disjoint from the
+evaluation bases; M2 calibrates ``tau_N3`` only on those calibration images.
 
 Usage:
     DATA_ROOT=/path/to/data python -m evaluation.run_robust --method hog-lbp
@@ -55,14 +58,61 @@ from seg.quantize import load_mask, load_rgb
 from shared.run import RunRecord, make_run_id
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_CONFIG = REPO_ROOT / "configs" / "robust" / "r1_config.yaml"
-ROBUST_ROOT_DEFAULT = REPO_ROOT / "outputs" / "datasets" / "synth-bottle-robust-v1"
-ROBUST_MANIFEST = REPO_ROOT / "data" / "manifests" / "synth-bottle-robust-v1.sha256.json"
+DEFAULT_CONFIG = REPO_ROOT / "configs" / "robust" / "r1_1_config.yaml"
 M2_SPLIT = REPO_ROOT / "data" / "manifests" / "mvtec-bottle-m2-v1-split.json"
 TREATED_CACHE = REPO_ROOT / "outputs" / "cache" / "robust_treated"
 M1_METHODS = ("hog-lbp", "resnet-nn", "patchcore-lite")
 
 _GLOBAL_DETECTOR = None
+
+
+def _load_robust_dataset(args, cfg: dict) -> tuple[Path, Path, dict]:
+    """Resolve the configured dataset from the registry and validate it on disk."""
+    robust_entry = get_dataset(args.registry, cfg["datasets"]["robust"], args.data_root)
+    robust_root = Path(robust_entry["root"])
+    if args.robust_root is not None:
+        robust_root = Path(args.robust_root)
+    manifest_path = Path(robust_entry["manifest"])
+    if not manifest_path.is_absolute():
+        manifest_path = REPO_ROOT / manifest_path
+    manifest = json.loads(manifest_path.read_text())
+    if manifest.get("dataset_id") != cfg["datasets"]["robust"]:
+        raise ValueError(
+            f"manifest dataset_id {manifest.get('dataset_id')!r} does not match config "
+            f"{cfg['datasets']['robust']!r}"
+        )
+    validate_dataset(robust_root, manifest)
+    return robust_root, manifest_path, manifest
+
+
+def _calibration_bases(manifest: dict, split: dict, cfg: dict) -> list[str]:
+    """Return the declared calibration bases, strictly disjoint from evaluation."""
+    raw = manifest.get("calibration_bases")
+    if not raw:
+        raise ValueError(
+            "manifest has no calibration_bases; R1 v1.0 is archived without a "
+            "disjoint calibration split (use R1.1 manifest for corrected runs)"
+        )
+    calibration_bases = sorted(str(name) for name in raw)
+    if len(calibration_bases) != len(set(calibration_bases)):
+        raise ValueError("duplicate calibration_bases in manifest")
+    eval_bases = set(manifest.get("eval_bases", []))
+    overlap = sorted(set(calibration_bases) & eval_bases)
+    if overlap:
+        raise ValueError(f"calibration/evaluation base overlap: {overlap}")
+    unknown = sorted(set(calibration_bases) - set(split["normal_val"]))
+    if unknown:
+        raise ValueError(f"calibration bases outside M2 normal_val: {unknown}")
+    fit_overlap = sorted(set(calibration_bases) & set(split["fit"]))
+    if fit_overlap:
+        raise ValueError(f"calibration/fit base overlap: {fit_overlap}")
+    expected = cfg.get("eval", {}).get("n_calibration_bases")
+    if expected is not None and len(calibration_bases) != int(expected):
+        raise ValueError(
+            f"expected {int(expected)} calibration bases, manifest has "
+            f"{len(calibration_bases)}"
+        )
+    return calibration_bases
 
 
 # ---------------------------------------------------------------------------
@@ -257,13 +307,9 @@ def _build_m1_detector(method: str, cfg: dict):
 
 def _run_m1(args, cfg: dict, method: str) -> int:
     base_entry = get_dataset(args.registry, cfg["datasets"]["base"], args.data_root)
-    robust_entry = get_dataset(args.registry, cfg["datasets"]["robust"], args.data_root)
     base_root = Path(base_entry["root"])
-    robust_root = Path(robust_entry["root"])
-    if Path(args.robust_root) != robust_root:
-        robust_root = Path(args.robust_root)
-    manifest = json.loads(ROBUST_MANIFEST.read_text())
-    validate_dataset(robust_root, manifest)
+    robust_root, manifest_path, manifest = _load_robust_dataset(args, cfg)
+    manifest_sha = sha256_file(manifest_path)
     split = json.loads(M2_SPLIT.read_text())
     clean_fit = normal_image_paths(
         base_root, [f"train/good/{name}" for name in sorted(split["fit"])]
@@ -275,12 +321,19 @@ def _run_m1(args, cfg: dict, method: str) -> int:
     ]
     eval_entries = [entry for entry in manifest["entries"] if entry["kind"] != "fit_augmented"]
 
-    payload = {"experiment": "R1-M1", "method": method, "config": cfg}
+    protocol_version = str(cfg.get("version", "1.0"))
+    experiment = f"{cfg.get('experiment', 'R1')}-M1"
+    payload = {
+        "experiment": experiment,
+        "protocol_version": protocol_version,
+        "method": method,
+        "config": cfg,
+    }
     run = RunRecord(
         args.out_root,
         module="R1",
         run_id=make_run_id("R1", payload),
-        config={"experiment": "R1-M1", "method": method, "parameters": cfg},
+        config={"experiment": experiment, "method": method, "parameters": cfg},
         run_class="final",
     )
     n_jobs = int(cfg.get("n_jobs", 4))
@@ -432,7 +485,7 @@ def _run_m1(args, cfg: dict, method: str) -> int:
     figures.mkdir(parents=True, exist_ok=True)
     _grouped_bar_chart(
         figures / "image_auroc_clean_vs_augmented.png",
-        title=f"R1 {method}: image AUROC by condition (raw input)",
+        title=f"{cfg.get('experiment', 'R1')} {method}: image AUROC by condition (raw input)",
         labels=list(CONDITIONS),
         series=[
             (
@@ -449,7 +502,7 @@ def _run_m1(args, cfg: dict, method: str) -> int:
     )
     _grouped_bar_chart(
         figures / "pixel_auroc_clean_vs_augmented.png",
-        title=f"R1 {method}: pixel AUROC on synthetic defects (raw input)",
+        title=f"{cfg.get('experiment', 'R1')} {method}: pixel AUROC on synthetic defects (raw input)",
         labels=list(CONDITIONS),
         series=[
             (
@@ -472,7 +525,8 @@ def _run_m1(args, cfg: dict, method: str) -> int:
     )
     metrics = {
         "module": "R1",
-        "experiment": "R1-M1",
+        "experiment": experiment,
+        "protocol_version": protocol_version,
         "target_module": "M1",
         "method": method,
         "dataset_id": cfg["datasets"]["robust"],
@@ -486,16 +540,17 @@ def _run_m1(args, cfg: dict, method: str) -> int:
         "conditions": list(CONDITIONS),
         "treatments": treatments,
         "seed": int(cfg["seeds"]["condition"]),
-        "manifest_sha256": sha256_file(ROBUST_MANIFEST),
+        "manifest_sha256": manifest_sha,
         "results": results,
         "cost_seconds": time.perf_counter() - t0,
     }
     run.write_metadata(
         {
             "dataset_id": cfg["datasets"]["robust"],
+            "protocol_version": protocol_version,
             "dataset_label": "synthetic_dataset",
             "base_images_label": "real_dataset",
-            "manifest_sha256": sha256_file(ROBUST_MANIFEST),
+            "manifest_sha256": manifest_sha,
             "split_sha256": manifest["split_sha256"],
             "dataset_counts": manifest["counts"],
             "dataset_files": len(manifest["files"]),
@@ -514,7 +569,7 @@ def _run_m1(args, cfg: dict, method: str) -> int:
     run.write_metrics(_clean(metrics))
     run.write_per_item(per_item_rows)
     run.write_summary(_summary_m1(method, metrics))
-    run.log(f"done {method} R1 in {time.perf_counter() - t0:.1f}s")
+    run.log(f"done {method} {experiment} in {time.perf_counter() - t0:.1f}s")
     print(json.dumps({"run_id": run.run_id, "path": str(run.path)}, indent=2))
     return 0
 
@@ -619,15 +674,14 @@ def _proposal_stats(
 
 
 def _run_m2(args, cfg: dict) -> int:
-    robust_entry = get_dataset(args.registry, cfg["datasets"]["robust"], args.data_root)
-    robust_root = Path(robust_entry["root"])
-    if Path(args.robust_root) != robust_root:
-        robust_root = Path(args.robust_root)
-    manifest = json.loads(ROBUST_MANIFEST.read_text())
-    validate_dataset(robust_root, manifest)
+    robust_root, manifest_path, manifest = _load_robust_dataset(args, cfg)
+    manifest_sha = sha256_file(manifest_path)
     split = json.loads(M2_SPLIT.read_text())
+    calibration_bases = _calibration_bases(manifest, split, cfg)
     base_entry = get_dataset(args.registry, cfg["datasets"]["base"], args.data_root)
     base_root = Path(base_entry["root"])
+    protocol_version = str(cfg.get("version", "1.0"))
+    experiment = f"{cfg.get('experiment', 'R1')}-M2"
 
     m2_cfg = load_config()
     freeze, freeze_sha = load_and_verify_freeze(config=m2_cfg)
@@ -643,13 +697,20 @@ def _run_m2(args, cfg: dict) -> int:
     bootstrap_iterations = int(cfg["bootstrap"]["iterations"])
     bootstrap_seed = int(cfg["seeds"]["bootstrap"])
 
-    payload = {"experiment": "R1-M2", "method": "m2", "config": cfg, "freeze_sha256": freeze_sha}
+    payload = {
+        "experiment": experiment,
+        "protocol_version": protocol_version,
+        "method": "m2",
+        "config": cfg,
+        "freeze_sha256": freeze_sha,
+    }
     run = RunRecord(
         args.out_root,
         module="R1",
         run_id=make_run_id("R1", payload),
         config={
-            "experiment": "R1-M2",
+            "experiment": experiment,
+            "protocol_version": protocol_version,
             "method": "m2",
             "parameters": cfg,
             "freeze_sha256": freeze_sha,
@@ -687,7 +748,7 @@ def _run_m2(args, cfg: dict) -> int:
             )
         )
     run.log(
-        f"M2 R1: extracted fit features for {len(clean_fit_paths)} clean + "
+        f"{experiment}: extracted fit features for {len(clean_fit_paths)} clean + "
         f"{len(augmented_paths)} augmented images in {time.perf_counter() - fit_start:.1f}s"
     )
 
@@ -706,7 +767,7 @@ def _run_m2(args, cfg: dict) -> int:
         },
     }
     run.log(
-        "M2 R1: fitted banks "
+        f"{experiment}: fitted banks "
         + ", ".join(
             f"{name} N1 {models[name]['N1'].n_fit_regions}/N2 {models[name]['N2'].n_fit_regions}"
             for name in models
@@ -714,8 +775,10 @@ def _run_m2(args, cfg: dict) -> int:
     )
 
     calib_paths = normal_image_paths(
-        base_root, [f"train/good/{name}" for name in sorted(split["normal_val"])]
+        base_root, [f"train/good/{name}" for name in calibration_bases]
     )
+    if len(calib_paths) != len(calibration_bases):
+        raise RuntimeError("calibration image count mismatch")
     calib_chunks = [calib_paths[index : index + 12] for index in range(0, len(calib_paths), 12)]
     calib_f2 = []
     for chunk in calib_chunks:
@@ -733,8 +796,14 @@ def _run_m2(args, cfg: dict) -> int:
             "tau_N3": tau,
             "n_regions": int(pooled.size),
             "n_at_or_above": int((pooled >= tau).sum()),
+            "n_calibration_images": len(calib_paths),
+            "calibration_eval_overlap": 0,
         }
-        run.log(f"M2 R1 {regime}: tau_N3={tau:.6f} from {pooled.size} clean normal regions")
+        run.log(
+            f"{experiment} {regime}: tau_N3={tau:.6f} from {pooled.size} clean normal "
+            f"regions across {len(calib_paths)} calibration images "
+            f"(0 overlap with {len(manifest['eval_bases'])} eval bases)"
+        )
 
     eval_entries = [entry for entry in manifest["entries"] if entry["kind"] != "fit_augmented"]
     entry_by_id = {entry["id"]: entry for entry in eval_entries}
@@ -846,7 +915,7 @@ def _run_m2(args, cfg: dict) -> int:
                 condition_result[treatment] = treatment_result
             results[regime]["conditions"][condition] = condition_result
             run.log(
-                f"M2 R1 {regime} {condition} raw: N2 pixel AUROC "
+                f"{experiment} {regime} {condition} raw: N2 pixel AUROC "
                 f"{condition_result['raw']['levels']['N2']['pixel']['auroc']:.4f}"
             )
 
@@ -859,7 +928,7 @@ def _run_m2(args, cfg: dict) -> int:
     figures.mkdir(parents=True, exist_ok=True)
     _grouped_bar_chart(
         figures / "N2_pixel_auroc_clean_vs_augmented.png",
-        title="R1 M2: N2 pixel AUROC on synthetic defects by condition (raw)",
+        title=f"{experiment}: N2 pixel AUROC on synthetic defects by condition (raw)",
         labels=list(CONDITIONS),
         series=[
             (
@@ -882,7 +951,7 @@ def _run_m2(args, cfg: dict) -> int:
     )
     _grouped_bar_chart(
         figures / "N2_image_auroc_clean_vs_augmented.png",
-        title="R1 M2: N2 max-region image diagnostic AUROC by condition (raw)",
+        title=f"{experiment}: N2 max-region image diagnostic AUROC by condition (raw)",
         labels=list(CONDITIONS),
         series=[
             (
@@ -909,7 +978,8 @@ def _run_m2(args, cfg: dict) -> int:
     )
     metrics = {
         "module": "R1",
-        "experiment": "R1-M2",
+        "experiment": experiment,
+        "protocol_version": protocol_version,
         "target_module": "M2",
         "method": "m2_region_score",
         "dataset_id": cfg["datasets"]["robust"],
@@ -917,13 +987,16 @@ def _run_m2(args, cfg: dict) -> int:
         "base_images_label": "real_dataset",
         "statement": "perturbed normal and synthetic-defect images; not a sealed M2 test result",
         "n_eval_bases": len(manifest["eval_bases"]),
+        "calibration_bases": calibration_bases,
+        "n_calibration_bases": len(calibration_bases),
+        "calibration_eval_disjoint": True,
         "dataset_counts": manifest["counts"],
         "dataset_files": len(manifest["files"]),
         "eval_bases": manifest["eval_bases"],
         "conditions": list(CONDITIONS),
         "treatments": list(cfg["treatments"]["m2"]),
         "seed": int(cfg["seeds"]["condition"]),
-        "manifest_sha256": sha256_file(ROBUST_MANIFEST),
+        "manifest_sha256": manifest_sha,
         "lambda_ref": lam,
         "freeze_sha256": freeze_sha,
         "results": results,
@@ -932,13 +1005,17 @@ def _run_m2(args, cfg: dict) -> int:
     run.write_metadata(
         {
             "dataset_id": cfg["datasets"]["robust"],
+            "protocol_version": protocol_version,
             "dataset_label": "synthetic_dataset",
             "base_images_label": "real_dataset",
-            "manifest_sha256": sha256_file(ROBUST_MANIFEST),
+            "manifest_sha256": manifest_sha,
             "split_sha256": manifest["split_sha256"],
             "dataset_counts": manifest["counts"],
             "dataset_files": len(manifest["files"]),
             "eval_bases": manifest["eval_bases"],
+            "calibration_bases": calibration_bases,
+            "n_calibration_bases": len(calibration_bases),
+            "calibration_eval_disjoint": True,
             "seed": int(cfg["seeds"]["condition"]),
             "freeze_sha256": freeze_sha,
             "lambda_ref": lam,
@@ -954,7 +1031,7 @@ def _run_m2(args, cfg: dict) -> int:
     run.write_metrics(_clean(metrics))
     run.write_per_item(per_item_rows)
     run.write_summary(_summary_m2(metrics))
-    run.log(f"done M2 R1 in {time.perf_counter() - t0:.1f}s")
+    run.log(f"done M2 {experiment} in {time.perf_counter() - t0:.1f}s")
     print(json.dumps({"run_id": run.run_id, "path": str(run.path)}, indent=2))
     return 0
 
@@ -993,10 +1070,13 @@ def _versions() -> dict:
 
 
 def _summary_m1(method: str, metrics: dict) -> str:
+    dataset_id = metrics.get("dataset_id", "synth-bottle-robust-v1")
+    experiment = metrics.get("experiment", "R1-M1")
     lines = [
-        f"# R1-M1 {method} — robustness diagnostic",
+        f"# {experiment} {method} — robustness diagnostic",
         "",
-        "- Data: `synth-bottle-robust-v1` (`synthetic_dataset` perturbations of MVTec `real_dataset` train/good normals; synthetic exact masks).",
+        f"- Protocol version: `{metrics.get('protocol_version', 'unknown')}`.",
+        f"- Data: `{dataset_id}` (`synthetic_dataset` perturbations of MVTec `real_dataset` train/good normals; synthetic exact masks).",
         "- Not a sealed M1 test result; the official test split and masks were never read.",
         f"- Conditions: {', '.join(metrics['conditions'])}; M1 treatments: {', '.join(metrics['treatments'])}.",
         f"- Clean-trained bank vs augmented bank (84 perturbed fit copies added); fit counts: "
@@ -1017,7 +1097,7 @@ def _summary_m1(method: str, metrics: dict) -> str:
         "",
         "Pixel AUROC pooled over 42 synthetic defect images with exact masks; no normal images in the pixel pool.",
         "",
-        "Dataset size (`synth-bottle-robust-v1`, `synthetic_dataset`): "
+        f"Dataset size (`{dataset_id}`, `synthetic_dataset`): "
         + ", ".join(f"{key}={value}" for key, value in metrics.get("dataset_counts", {}).items())
         + f"; {metrics.get('dataset_files', '?')} PNG files; eval bases={len(metrics.get('eval_bases', []))}.",
         "",
@@ -1044,13 +1124,19 @@ def _summary_m1(method: str, metrics: dict) -> str:
 
 
 def _summary_m2(metrics: dict) -> str:
+    dataset_id = metrics.get("dataset_id", "synth-bottle-robust-v1")
+    experiment = metrics.get("experiment", "R1-M2")
     lines = [
-        "# R1-M2 — region model robustness diagnostic",
+        f"# {experiment} — region model robustness diagnostic",
         "",
-        "- Data: `synth-bottle-robust-v1` (`synthetic_dataset` perturbations + synthetic exact masks); base normals from `real_dataset`.",
+        f"- Protocol version: `{metrics.get('protocol_version', 'unknown')}`.",
+        f"- Data: `{dataset_id}` (`synthetic_dataset` perturbations + synthetic exact masks); base normals from `real_dataset`.",
         "- Not a sealed M2 test result; M1 test split and masks were never read.",
         f"- Conditions: {', '.join(metrics['conditions'])}; feature treatments: {', '.join(metrics['treatments'])}.",
         f"- Fit counts: clean {metrics['results']['clean']['fit_images']} vs augmented {metrics['results']['augmented']['fit_images']}.",
+        f"- Calibration: `tau_N3` calibrated on {metrics.get('n_calibration_bases', '?')} normal_val images "
+        f"disjoint from the {metrics.get('n_eval_bases', '?')} evaluation bases "
+        f"(`calibration_eval_disjoint: {metrics.get('calibration_eval_disjoint', False)}`).",
         "",
         "| Condition | Clean N2 pixel AUROC | Augmented N2 pixel AUROC | Delta | Clean image AUROC | Augmented image AUROC |",
         "|---|---|---|---|---|---|",
@@ -1065,7 +1151,7 @@ def _summary_m2(metrics: dict) -> str:
         )
     lines += [
         "",
-        "Dataset size (`synth-bottle-robust-v1`, `synthetic_dataset`): "
+        f"Dataset size (`{dataset_id}`, `synthetic_dataset`): "
         + ", ".join(f"{key}={value}" for key, value in metrics.get("dataset_counts", {}).items())
         + f"; {metrics.get('dataset_files', '?')} PNG files; eval bases={len(metrics.get('eval_bases', []))}.",
         "",
@@ -1097,7 +1183,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--config", default=str(DEFAULT_CONFIG))
     parser.add_argument("--registry", default=str(REPO_ROOT / "data" / "registry.yaml"))
     parser.add_argument("--out-root", default=str(REPO_ROOT / "outputs" / "runs"))
-    parser.add_argument("--robust-root", default=str(ROBUST_ROOT_DEFAULT))
+    parser.add_argument("--robust-root", default=None)
     parser.add_argument("--data-root", default=os.environ.get("DATA_ROOT"))
     args = parser.parse_args(argv)
     if not args.data_root:
