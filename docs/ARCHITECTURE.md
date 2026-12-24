@@ -1,6 +1,6 @@
 # Architecture
 
-**Version :** 3.1 · **Statut :** spécifié ; M1 et M2 implémentés et mesurés (données, M1, M2, évaluation, démo), M3–M5 non créés
+**Version :** 3.2 · **Statut :** spécifié ; M1 et M2 implémentés et mesurés (données, M1, M2, évaluation, démo), R1 implémenté et mesuré (banc de robustesse), M3–M5 non créés
 **Décisions liées :** [ADR-0001](adr/ADR-0001-perimetre-coeur-et-modules.md),
 [ADR-0017](adr/ADR-0017-isolation-des-modules.md)
 
@@ -43,6 +43,12 @@ Deux plans coexistent et ne se mélangent pas :
 
 Aucune flèche ne relie M2–M5 à M1. Ce n'est pas un oubli : c'est la garantie que
 l'exploration pédagogique ne contamine jamais la mesure scientifique.
+
+**R1 — robustesse** est un banc transverse, pas un module supplémentaire :
+`src/evaluation/run_robust.py` réutilise les détecteurs M1 et les données/défauts
+synthétiques M2 (`synth-bottle-robust-v1`) sur 14 bases normales et 42 défauts
+synthétiques × 7 conditions, sans jamais ouvrir le test scellé M1. Ses runs
+(`outputs/runs/R1/`) ne modifient ni les seuils ni les résultats officiels M1/M2.
 
 Schéma livré : [station-inspection.svg](figures/station-inspection.svg) — version
 interactive [station-inspection.html](figures/station-inspection.html).
@@ -129,7 +135,12 @@ outputs/runs/<module>/<run_id>/
 Une modification motivée par les résultats de test crée un run `exploratory` ; le
 `final` d'origine reste la référence.
 
-## 4. Arborescence cible détaillée
+**Exception R1.** Les runs R1 déclarent `run_class: final` au sein du benchmark R1
+(config pré-déclarée `configs/robust/r1_config.yaml`) ; ce sont des runs finaux R1,
+jamais des runs finaux M1, et ils ne sont pas combinés aux métriques officielles
+M1/M2 (voir `specs/EXPERIMENT_PLAN.md` §11 et `docs/ROBUSTNESS_PROTOCOL.md`).
+
+## 4. Arborescence actuelle et composants prévus
 
 ```text
 src/
@@ -176,7 +187,15 @@ tests/
   test_run_record.py
   test_seg_core.py
   test_splits.py
+configs/
+  det/                 # M1 : configs et gel
+  seg/                 # M2 : configs et gel
+  robust/              # R1 : config pré-déclarée
 ```
+
+Légende : tout ce qui n'est pas marqué « non créé » existe dans le dépôt. Les seuls
+composants prévus mais absents sont `src/ocr/`, `src/vid/`, `src/three_d/` et
+`src/data/synthetic/glyphs.py` (M3–M5).
 
 ## 5. Règles de dépendance
 
@@ -212,9 +231,11 @@ l'isolation inter-modules est aujourd'hui couverte par `test_no_leakage` et
 `test_m2_data`. Les tests de non-fuite et de contrats sont écrits **avant** les
 méthodes, pas après.
 
-La suite `pytest` s'exécute localement ; le workflow GitHub Actions
-(`.github/workflows/ci.yml`, fixtures synthétiques, sans dataset MVTec) est configuré
-mais pas encore exécuté (non poussé).
+La suite `pytest` (85 tests) s'exécute localement et sur GitHub Actions : le
+workflow `.github/workflows/ci.yml` (fixtures synthétiques, sans dataset MVTec) a
+terminé avec succès le 2026-12-24 (run `51583645833`, 1 min 18 s). La CI valide le
+comportement logiciel ; elle n'exécute ni les expériences ML (M1/M2/R1) ni la
+génération des données.
 
 ## 7. Ce qui est implémenté, ce qui ne l'est pas
 
@@ -224,10 +245,28 @@ ResNet18 1-NN, PatchCore-lite), `src/seg/` (M2 : SLIC/RAG/fusion, features et sc
 de région, ablation K-Means, runner E1–E5, gel), `src/evaluation/` (métriques M1,
 `m2_metrics.py`, gel, évaluation scellée, runner R1), `src/demo/` (démo hors ligne),
 `configs/det/`, `configs/seg/` et `configs/robust/` (configs et gels), `tests/`
-(85 tests) et `data/manifests/`. L'extension R1 (robustesse) est préparée et non
-mesurée : voir `docs/ROBUSTNESS_PROTOCOL.md`.
+(85 tests) et `data/manifests/`. L'extension R1 (robustesse) est implémentée et
+mesurée : voir `docs/ROBUSTNESS_PROTOCOL.md` et `docs/STATUS.md`.
 
 Restent spécifiés, non créés : `src/ocr/`, `src/vid/`, `src/three_d/` et leurs
 configurations. Toute performance concernant ces modules serait inventée, ce que le
 projet s'interdit. La construction suit `ROADMAP.md`, et `STATUS.md` dit ce qui
 existe réellement.
+
+## 8. Choix expérimentaux et limites structurelles
+
+L'architecture ci-dessus ne doit pas être lue comme plus complète que le code. Les
+limites suivantes sont assumées et documentées dans les résultats :
+
+- **Une seule catégorie** : `bottle` (MVTec AD), avec 167 images normales `fit`,
+  42 `normal_val` et 83 images de test officielles (20 normales, 63 défauts) pour M1.
+- **M1 sans entraînement from scratch** : extracteurs pré-entraînés gelés (ResNet18
+  ImageNet) ; `PatchCore-lite` n'est pas une reproduction de PatchCore.
+- **M2 synthétique** : SLIC/RAG/fusion et localisation mesurés sur GT géométrique et
+  défauts synthétiques injectés dans des images normales MVTec, pas sur les défauts
+  MVTec réels ; M2 n'a jamais lu le test M1.
+- **R1 synthétique et limité** : perturbations photométriques/flou de 14 bases
+  sources (392 images d'évaluation, 84 copies augmentées) ; pas de position, rotation,
+  zoom, reflets ni compression ; ce ne sont pas de nouveaux échantillons
+  indépendants, et les IC par bloc restent indicatifs.
+- **M3–M5 non implémentés** : aucun résultat ne leur est attribué.

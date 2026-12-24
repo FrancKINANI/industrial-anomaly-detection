@@ -1,7 +1,7 @@
 # Feuille de route
 
-**Version :** 3.1 · **Statut :** planifié ; M1 et M2 exécutés (semaines 1–4), M3–M5 non commencés
-**Périmètre cible :** M1–M5 · **État réel à ce jour :** M1 `completed` (évaluation scellée mesurée, réserve déclarée), M2 `completed` (runs synthétiques et normaux enregistrés), M3–M5 `not_started`
+**Version :** 3.2 · **Statut :** planifié ; M1, M2 et R1 exécutés (semaines 1–4), M3–M5 non commencés
+**Périmètre cible :** M1–M5 · **État réel à ce jour :** M1 `completed` (évaluation scellée mesurée, réserve déclarée), M2 `completed` (runs synthétiques et normaux enregistrés), R1 `completed` (banc de robustesse synthétique, 4 runs), M3–M5 `not_started`
 **Hypothèse de calendrier :** 13–15 h/semaine, soutenance fin janvier — hypothèse, pas engagement
 
 ---
@@ -13,13 +13,17 @@ Trois choses distinctes, à ne jamais confondre :
 | Notion | Définition |
 |---|---|
 | **Objectif global** | couvrir M1 à M5, sans réduction préalable du périmètre |
-| **Ordre d'exécution** | M1 d'abord, puis M2, M3, M4, M5, chacun time-boxé |
+| **Ordre d'exécution** | M1 d'abord, puis M2, puis R1 (robustesse transverse M1/M2), puis M3, M4, M5, chacun time-boxé |
 | **État réel** | statut de chaque module, avec preuves, à la date de rendu |
 
 Le temps disponible détermine la **profondeur** et le **niveau d'achèvement**, pas la
 liste des modules. Si le calendrier se resserre, les modules non commencés restent
 `not_started` et sont présentés comme tels ; ils ne sont ni supprimés de la
 documentation, ni maquillés en livrables. Aucun résultat non obtenu n'est revendiqué.
+
+R1 est un banc de robustesse transverse à M1 et M2 : il réutilise leurs données et
+détecteurs sans modifier leurs configs gelées ni leurs résultats officiels. M3 ne
+démarre qu'après l'analyse des résultats M2 et R1.
 
 Vocabulaire partagé (identique dans `PROJECT_SPEC.md`, `STATUS.md` et les ADR) :
 
@@ -67,19 +71,25 @@ Fourchette honnête : **84–90 h** selon les aléas (téléchargement, debug Op
 reproduction). Le budget du rapport n'est pas compressible : il inclut l'analyse
 d'erreurs et la vérification de reproductibilité.
 
+R1 (banc de robustesse transverse M1/M2) n'est pas un module supplémentaire du
+budget initial : son exécution et son analyse sont couvertes par la marge 84–90 h.
+
 ## 4. Ordre et time-boxes
 
 | Ordre | Module | Time-box | Condition d'entrée | Condition de sortie (résumé) |
 |---|---|---|---|---|
 | 1 | **M1 — DET** | 36 h | données contrôlées, split gelé | 3 méthodes, métriques image/pixel, test ouvert une fois, erreurs analysées |
 | 2 | **M2 — SEG** | 6 h | M1 évaluation finale enregistrée | SLIC/RAG/fusion, score de région, GT synthétique, ablation K-Means |
-| 3 | **M3 — OCR** | 6 h | M2 livré ou `blocked` documenté | polices disjointes, 1-NN, robustesse bruit/rotation, taux de rejet |
-| 4 | **M4 — VID** | 10 h | M3 livré ou `blocked` documenté | 3 fonds, LK + FB, MeanShift, scénarios d'échec, FPS |
-| 5 | **M5 — 3D** | 12 h | M4 livré ou `blocked` documenté | SGBM, SfM, lumière structurée, ToF, erreurs en unités déclarées |
+| 3 | **R1 — ROBUSTESSE** | inclus dans la marge | évaluations M1 et M2 enregistrées, config R1 pré-déclarée | 3 méthodes M1 + M2, par condition, banque `clean` vs `augmented`, IC block bootstrap, limites écrites |
+| 4 | **M3 — OCR** | 6 h | M2 et R1 analysés (ou `blocked` documenté) | polices disjointes, 1-NN, robustesse bruit/rotation, taux de rejet |
+| 5 | **M4 — VID** | 10 h | M3 livré ou `blocked` documenté | 3 fonds, LK + FB, MeanShift, scénarios d'échec, FPS |
+| 6 | **M5 — 3D** | 12 h | M4 livré ou `blocked` documenté | SGBM, SfM, lumière structurée, ToF, erreurs en unités déclarées |
 
 Les modules n'ont pas de dépendance logicielle entre eux : l'ordre est une priorité,
 pas une contrainte technique. On ne commence pas M2 avant que M1 ait produit son
-évaluation finale, pour ne pas déplacer le temps du cœur scientifique.
+évaluation finale, ni M3 avant l'analyse de M2 et R1, pour ne pas déplacer le temps
+du cœur scientifique. R1 ne modifie ni les configs gelées ni les résultats officiels
+M1/M2.
 
 ## 5. Calendrier indicatif (6 semaines de production + 1 semaine tampon)
 
@@ -116,29 +126,34 @@ aléas ou prolonge le rapport.
 
 **Preuve :** run `final` M1, `metrics.json`, `per_item.csv`, figures, analyse.
 
-### Semaine 4 — M2 et M3 (14 h)
+### Semaine 4 — M2 et R1 (14 h)
 
 - M2 : SLIC + RAG + fusion, courbe $N(\lambda)$ sur images normales, score de région,
   GT synthétique, métriques, ablation K-Means.
+- R1 : exécuter le banc `synth-bottle-robust-v1` (perturbations photométriques et
+  flou), comparer banque `clean` (167 images) et `augmented` (251 images) pour les
+  3 méthodes M1 et M2, IC par block bootstrap, limites écrites.
+
+**Preuve :** runs M2 et R1 enregistrés, figures et tableaux ; analyse M2/R1 disponible
+avant le démarrage de M3.
+
+### Semaine 5 — M3 et début M4 (14 h)
+
 - M3 : templates, médian, morphologie, 1-NN, robustesse, rejet.
+- M4 : générateur convoyeur, différence temporelle, MOG2, KNN, IoU.
 
-**Preuve :** runs M2 et M3 enregistrés, figures et tableaux.
+**Preuve :** M3 complet ; M4 en cours.
 
-### Semaine 5 — M4 et début M5 (14 h)
+### Semaine 6 — fin M4, M5 et rapport (14 h)
 
-- M4 : générateur convoyeur, différence temporelle, MOG2, KNN, IoU, LK + EPE,
-  MeanShift, scénarios d'échec, FPS.
-- M5 : paires stéréo synthétiques, StereoSGBM, bad-pixel rate.
-
-**Preuve :** M4 complet ; M5 stéréo mesuré.
-
-### Semaine 6 — fin M5 et rapport (14 h)
-
-- M5 : ToF, SfM, lumière structurée ; erreurs dans les unités déclarées.
+- M4 : LK + EPE, MeanShift, scénarios d'échec, FPS.
+- M5 : paires stéréo synthétiques, StereoSGBM, ToF, SfM, lumière structurée ;
+  erreurs dans les unités déclarées.
 - Rapport : sections mesurées, figures, limites.
 - Mise à jour finale de `STATUS.md` et `EXPERIMENT_TRACKER.md`.
 
-**Preuve :** dépôt avec tous les runs disponibles, rapport en cours de relecture.
+**Preuve :** M4 complet ; M5 mesuré ou statut réel déclaré ; rapport en cours de
+relecture.
 
 ### Semaine 7 — tampon, reproduction, soutenance
 
@@ -159,6 +174,7 @@ les modules suivants `not_started`.
 |---|---|---|
 | M1 | 3 méthodes, split, seuils, métriques image/pixel, 1 évaluation scellée | IC bootstrap, résultats par type de défaut, ablations, coûts complets |
 | M2 | SLIC + RAG + fusion, score de région, GT synthétique, 1 métrique de localisation | courbe $\lambda$ complète, ASA/UE sur GT géométrique, ablation K-Means |
+| R1 (extension M1/M2) | 4 runs R1 (3 M1 + M2), métriques par condition, banque `clean` vs `augmented` | block bootstrap par source, traitements test-time déclarés, limites écrites |
 | M3 | templates disjoints, 1-NN, accuracy + matrice de confusion | robustesse bruit/rotation, top-3, taux de rejet |
 | M4 | 3 fonds comparés, IoU, 1 scénario d'échec | LK + EPE, MeanShift + IoU suivi, 5 scénarios, FPS |
 | M5 | SGBM + une autre modalité (ToF ou lumière structurée) | les quatre modalités, erreurs par distance, SfM complet |
@@ -176,6 +192,7 @@ scellée, seuils gelés, analyse d'erreurs, distinction réel/synthétique, run 
 | J4 — gel | configs hashées, seuils figés, test non lu | `frozen: true`, hash, date |
 | J5 — évaluation | test ouvert une fois, métriques + IC | `metrics.json`, `per_item.csv`, figures |
 | J6 — modules | chaque module livré a métriques + figure + commande | `STATUS.md` + runs M2–M5 |
+| J6-R1 — robustesse | 4 runs R1 enregistrés, métriques par condition, IC par bloc, limites écrites | `outputs/runs/R1/` + `STATUS.md` |
 | J7 — livraison | reproduction propre, rapport relu, soutenance répétée | checklist `REPRODUCIBILITY.md` |
 
 ## 8. Risques
@@ -188,6 +205,8 @@ scellée, seuils gelés, analyse d'erreurs, distinction réel/synthétique, run 
 | Déroulement de phase fragile | moyenne | moyen | commencer par 3 fréquences contrôlées, bruit déclaré |
 | Dérive du périmètre | moyenne | élevé | statut réel par module ; aucune réduction silencieuse |
 | Résultats M1 décevants | moyenne | faible | un résultat honnête et analysé vaut mieux qu'un chiffre gonflé |
+| Surinterprétation de R1 | moyenne | moyen | R1 = perturbations synthétiques de 14 bases, pas de nouvelles acquisitions ; IC par bloc indicatifs ; limites écrites |
+| Confusion augmentation / nouvelles données | moyenne | moyen | R1 distingue 84 variantes de sources `fit` de vrais échantillons indépendants ; aucune généralisation revendiquée |
 | Temps insuffisant | haute | moyen | profondeur réduite, modules non commencés déclarés `not_started` |
 
 ## 9. Après la soutenance (phase B)
