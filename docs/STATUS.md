@@ -106,7 +106,7 @@ Le détail par module est dans `specs/PROJECT_SPEC.md` §7 et `docs/ROADMAP.md` 
 | 2026-12-14 | L2 : 3 runs `final` (AUROC image 0,940 / 1,000 / 1,000 ; pixel 0,753 / 0,980 / 0,979), analyse d'erreurs, démo hors ligne ; M1 → `completed` avec réserve de protocole déclarée | `M1_RESULTS.md` ; 60 tests |
 | 2026-12-15 | correction des descriptions obsolètes (README, EVALUATION, STATUS §3/§5, TRACKER, REPRODUCIBILITY, ARCHITECTURE, REPORT_OUTLINE, ROADMAP) ; aucun résultat ni décision gelée modifié | ce commit |
 | 2026-12-24 | M2 implémenté : SLIC/RAG vectorisé, fusion λ, features de région 18 dims, score k-NN de région, métriques ASA/UE corrigées, ablation K-Means ; générateurs et manifestes de données M2 ; 78 tests verts | commit `bde81f8` ; `pytest` (78 passed) |
-| 2026-12-24 | M2 exécuté : E2 validation (λ_ref 6,0718), gel `m2_freeze.json` sha256 `a1657a53…`, E1/E3/E4/E5 `final` ; M2 → `completed` dans son périmètre synthétique | 5 runs `outputs/runs/M2/` ; `M2_RESULTS.md` ; 78 tests |
+| 2026-12-24 | M2 exécuté depuis le commit propre `74fd179` : E2 validation (λ_ref 6,0718), gel `m2_freeze.json` sha256 `a1657a53…`, E1/E3/E4/E5 `final` ; M2 → `completed` dans son périmètre synthétique | 5 runs `outputs/runs/M2/` (git_dirty: false) ; `M2_RESULTS.md` ; 78 tests |
 
 ## 7. Règle d'honnêteté
 

@@ -165,8 +165,9 @@ la variabilité déclarée — est l'objectif, et elle est vérifiée par un run
 ## Révision — 2026-12-24 (exécution M2)
 
 - Les 5 runs M2 (`M2-20261224-c4d0360b`, `506cea49`, `f8c86967`, `e901076c`,
-  `418ea56e`) sont exécutés depuis le commit propre `bde81f8`, avec
-  `metadata.json` enregistrant `git_dirty: false` et ce commit ; `outputs/runs/M2/`
+  `418ea56e`) sont exécutés depuis le commit propre `74fd179` (code M2 inchangé
+  depuis `bde81f8`), avec `metadata.json` enregistrant `git_dirty: false` et ce
+  commit ; `outputs/runs/M2/`
   n'est pas versionné et se régénère par les commandes du §6.
 - **Réserve déclarée** : l'ablation K-Means E4 utilise un seul seed (`20260121`) ;
   la vérification de stabilité sur 3 répétitions prévue au §3 n'a pas été exécutée
