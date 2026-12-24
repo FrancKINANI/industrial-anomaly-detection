@@ -59,3 +59,12 @@ fine qui distingue une contamination translucide d'un fond normal.
 - Lloyd, k-means, *IEEE Trans. Inf. Theory* 1982 ; Arthur & Vassilvitskii, k-means++,
   SODA 2007
 - `docs/COURSE_MAPPING.md` §2.4
+
+## Révision — 2026-12-24
+
+Exécution M2 : K-Means ajusté sur 500 pixels CIELAB tirés par image `fit` (167
+images, 83 500 pixels), $K \in \{4,8,16,32\}$, avec un **seul seed** (`20260121`).
+La stabilité multi-seeds prévue dans la décision 4 n'a pas été mesurée : c'est une
+réserve déclarée dans `docs/M2_RESULTS.md` §7, pas une preuve de stabilité. L'ablation
+reste strictement hors du détecteur et mesure $J(K)$, $\Delta E_{76}$ moyen/médian sur
+les pixels de défaut synthétique et la perte de contraste LAB.

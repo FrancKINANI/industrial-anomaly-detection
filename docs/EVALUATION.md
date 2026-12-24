@@ -1,6 +1,6 @@
 # Protocole d'évaluation
 
-**Version :** 3.0 · **Statut :** spécifié ; conventions appliquées à M1 (métriques calculées et publiées dans `docs/M1_RESULTS.md`), M2–M5 non mesurés
+**Version :** 3.1 · **Statut :** spécifié ; conventions appliquées à M1 et M2 (métriques calculées et publiées dans `docs/M1_RESULTS.md` et `docs/M2_RESULTS.md`), M3–M5 non mesurés
 **Décisions liées :** [ADR-0004](adr/ADR-0004-split-et-seuil.md),
 [ADR-0005](adr/ADR-0005-evaluation-image-et-pixel.md)
 
@@ -91,9 +91,9 @@ vitesse sans matériel et protocole identiques.
 
 | Objet | Métrique | Unité | Définition / convention | Agrégation | Sans GT |
 |---|---|---|---|---|---|
-| Qualité de segmentation | ASA | pixel (région) | pour chaque région GT $g$, on prend la région prédite $s$ de plus grande intersection ; ASA $=\sum_g \max_s \lvert g\cap s\rvert / \sum_g \lvert g\rvert$ | jeu géométrique synthétique (100 images) | non calculable sur MVTec réel : pas de GT objet/part |
+| Qualité de segmentation | ASA | pixel (région) | pour chaque région prédite $s$, on lui attribue l'étiquette GT majoritaire ; ASA $=\sum_s \max_g \lvert s\cap g\rvert / \lvert I\rvert$ (tous les pixels, fond = une étiquette GT) | jeu géométrique synthétique (100 images) | non calculable sur MVTec réel : pas de GT objet/part |
 | Qualité de segmentation | compactness | région | moyenne de $4\pi A/P^2$ (isoperimetric quotient) | synthétique + normales MVTec | calculable sans GT |
-| Qualité de segmentation | undersegmentation error | pixel | $\big(\sum_g \sum_{s: \lvert s\cap g\rvert>0.05\lvert g\rvert} \lvert s\cap g\rvert - \sum_g \lvert g\rvert\big)/\sum_g \lvert g\rvert$ | synthétique uniquement | non calculable sur MVTec réel |
+| Qualité de segmentation | undersegmentation error | pixel | $\big(\sum_g \sum_{s: \lvert s\cap g\rvert>0{,}05\lvert s\rvert} \lvert s\rvert - \sum_g \lvert g\rvert\big)/\sum_g \lvert g\rvert$ sur les régions GT premier plan ($g\ne 0$) ; le seuil 5 % porte sur la surface de la région prédite $\lvert s\rvert$ | synthétique uniquement | non calculable sur MVTec réel |
 | Stabilité | recouvrement de régions | région | meilleur IoU entre régions de deux exécutions (seeds/params voisins) | normales MVTec | — |
 | Fusion | $N_{régions}(\lambda)$ | région | nombre de régions après fusion pour 20 valeurs de $\lambda$ | normales MVTec | — |
 | Localisation | AUROC/AP pixel | pixel | score de région projeté sur ses pixels, contre masque synthétique exact | 126 images à défaut synthétique | GT toujours connue |
@@ -106,6 +106,27 @@ vitesse sans matériel et protocole identiques.
 localisation faible est un résultat instructif. Le rapport montre la relation
 taille de région / taille de défaut et les défauts perdus par la fusion. Aucune
 phrase ne transforme « belles régions » en « bonne détection ».
+
+### Révision — 2026-12-24
+
+Deux définitions de la version 3.0 étaient dégénérées ou instables et sont corrigées
+dans le code (`src/evaluation/m2_metrics.py`) avant de publier les résultats M2 :
+
+- **UE** : la somme portait sur $\lvert s\cap g\rvert$ avec un seuil sur $\lvert g\rvert$,
+  ce qui annulait presque le numérateur (formule dégénérée) et pouvait devenir négative
+  sur de petits superpixels. Elle porte désormais sur la surface entière $\lvert s\rvert$
+  de la région prédite, avec le seuil relatif à $\lvert s\rvert$ (règle standard de
+  l'undersegmentation error) pour éviter qu'une région géante à peine chevauchante soit
+  comptée en entier. Des micro-franges exclues peuvent encore donner une valeur
+  légèrement négative, ce qui est déclaré.
+- **ASA** : la version 3.0 prenait, pour chaque région GT, la meilleure région prédite
+  unique, ce qui pénalise artificiellement une sur-segmentation correcte (une forme
+  couverte par plusieurs superpixels n'en garde qu'un). Elle suit désormais la
+  définition standard : chaque région prédite reçoit l'étiquette GT majoritaire et
+  l'ASA est la fraction de pixels ainsi correctement étiquetés.
+
+Le run E1 concerné (`M2-20261224-506cea49`) a été régénéré après cette correction ;
+les valeurs publiées dans `docs/M2_RESULTS.md` sont celles du code corrigé.
 
 ## 5. M3 — OCR (`synthetic_dataset`)
 

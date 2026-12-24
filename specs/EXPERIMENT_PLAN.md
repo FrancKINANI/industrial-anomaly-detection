@@ -1,7 +1,7 @@
 # Experiment Plan
 
 **Version:** 3.0
-**Status:** specification (v3.0). M1 executed: three methods, frozen thresholds, one sealed L2 evaluation recorded. Measured values are in `docs/M1_RESULTS.md`; this plan stays normative. M2–M5 `not_started`.
+**Status:** specification (v3.0). M1 executed: three methods, frozen thresholds, one sealed L2 evaluation recorded; measured values in `docs/M1_RESULTS.md`. M2 executed: E1–E5 runs recorded; measured values in `docs/M2_RESULTS.md`. This plan stays normative. M3–M5 `not_started`.
 **Normative role:** this file is the English technical reference for experiments. It must not contradict `PROJECT_SPEC.md`; the French documents explain and operate it.
 **Companion documents:** `DATA_PROTOCOL.md` (data), `EVALUATION.md` (metric conventions), `REPRODUCIBILITY.md` (run record).
 
@@ -198,3 +198,20 @@ Record: dataset version/source and integrity check; split seed and hash; package
 ## 13. Phase B (after the exam)
 
 Formalize repeatable latency/memory benchmarks across hardware and optimization settings; compare ONNX only against the same baseline, inputs, and measurement procedure. Multi-category or multi-dataset comparisons require explicit split and protocol documentation. Phase B does not retroactively change Phase A results.
+
+## Revision — 2026-12-24 (M2 execution)
+
+Recorded deviations and operational precisions, declared in `docs/M2_RESULTS.md`:
+
+- **E2 stability** compares neighbouring SLIC compactness settings ($m=9$ and $m=11$
+  against $m=10$) by best-IoU region overlap, not different random seeds.
+- **E4 K-Means** uses a single seed (`20260121`); the three-seed stability check
+  mentioned in ADR-0008 was not run and is declared as a reserve, not claimed.
+- **E2 λ grid** is log-spaced between the smallest strictly positive and the largest
+  observed LAB RAG edge weights on the 42 M2 normal validation images (no masks);
+  `lambda_ref` is the grid value nearest in log to the pooled median edge weight.
+- **E1 ASA and UE** follow the standard definitions corrected in
+  `docs/EVALUATION.md` §4 (dated revision).
+- **Isolation** is unchanged: M2 never reads the M1 test split or masks, and its
+  synthetic defect masks are opened only after `tau_N3` is calibrated on normal
+  validation region scores.

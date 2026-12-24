@@ -1,6 +1,6 @@
 # Protocole de données
 
-**Version :** 3.0 · **Statut :** spécifié, aucun téléchargement ni génération effectués
+**Version :** 3.1 · **Statut :** spécifié ; données M1 et M2 générées, validées et utilisées par leurs runs ; M3–M5 non générées
 **Décisions liées :** [ADR-0002](adr/ADR-0002-normal-only-test-scelle.md),
 [ADR-0004](adr/ADR-0004-split-et-seuil.md),
 [ADR-0017](adr/ADR-0017-isolation-des-modules.md)
@@ -48,6 +48,17 @@ datasets:
     generator: src/data/synthetic/m2_defects.py
     seed: 20260112
     manifest: data/manifests/mvtec-bottle-m2-v1.sha256.json
+    modules: [M2]
+    access: module_eval
+
+  synth-seg-geom-v1:
+    source: generated
+    version: "1.0"
+    license: internal
+    root: data/synthetic/geom
+    generator: src/data/synthetic/geom_shapes.py
+    seed: 20260113
+    manifest: data/manifests/synth-seg-geom-v1.sha256.json
     modules: [M2]
     access: module_eval
 
@@ -169,7 +180,11 @@ elles sont générées à partir des images normales, avec un masque exact connu
 
 - Split propre, indépendant de celui de M1 : 209 images `train/good`, 167 pour le
   modèle normal de régions, 42 pour l'évaluation par défauts synthétiques.
-- `seed = 20260111` (différent de M1), noms triés, listes persistées.
+- `seed = 20260111` (différent de M1), noms triés, listes persistées dans
+  `data/manifests/mvtec-bottle-m2-v1-split.json` (hashes `fit` et `normal_val`).
+- Reproduction du split : `DATA_ROOT=/chemin/data python -m data.build_split
+  --dataset mvtec-bottle-m2-v1 --seed 20260111` (l'option `--seed` est explicite ;
+  le split M1 reste `20260110`).
 - L'évaluation M2 porte donc sur 42 images de base × 3 types de défaut = **126
   images synthétiques**. Aucune de ces annotations n'est utilisée pour ajuster le
   modèle normal.
@@ -189,6 +204,11 @@ elles sont générées à partir des images normales, avec un masque exact connu
   anticrénelage (le masque de vérité est l'ensemble des pixels modifiés).
 - `seed = 20260112` ; une image peut recevoir un seul défaut par variante.
 - Le manifeste enregistre image source, type, paramètres, hash du masque.
+- Sorties non versionnées : images et masques dans
+  `outputs/datasets/mvtec-bottle-m2-v1/` ; manifeste versionné
+  `data/manifests/mvtec-bottle-m2-v1.sha256.json` (126 entrées, compteurs par type
+  et `split_seed`). Commande :
+  `DATA_ROOT=/chemin/data python -m data.synthetic.m2_defects`.
 
 ### 5.4 Qualité de segmentation : vérité terrain limitée
 
@@ -196,7 +216,10 @@ MVTec ne fournit pas de segmentation objet/part. Le protocole distingue :
 
 1. **Jeu synthétique géométrique** (`synth-seg-geom-v1`, 100 images 512×512, formes
    et textures dont les frontières sont connues, `seed = 20260113`) : c'est le seul
-   support des métriques ASA, compactness et undersegmentation error.
+   support des métriques ASA, compactness et undersegmentation error. Fichiers
+   générés dans `data/synthetic/geom/` (ignoré par Git), manifeste versionné
+   `data/manifests/synth-seg-geom-v1.sha256.json` (200 fichiers hashés) ; commande
+   `.venv/bin/python -m data.synthetic.geom_shapes`.
 2. **Images MVTec normales** : compacité et stabilité des régions seulement. Aucune
    ASA/UE n'est revendiquée sur ces images.
 3. **Défauts synthétiques** : localisation (AUROC/AP pixel, précision/rappel des
@@ -372,7 +395,9 @@ data/
 ```
 
 - `data/raw`, `data/processed` et `data/synthetic` sont dans `.gitignore` ;
-  `data/manifests` ne l'est pas.
+  `data/manifests` ne l'est pas. `outputs/` (dont
+  `outputs/datasets/mvtec-bottle-m2-v1/`) est également ignoré et régénérable par
+  les commandes ci-dessus.
 - Toute transformation écrit un fichier de paramètres à côté de sa sortie.
 - Les chemins absolus sont interdits dans les configs et les manifestes.
 

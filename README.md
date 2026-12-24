@@ -2,8 +2,10 @@
 
 **Projet de fin de semestre — Computer Vision, parcours IA**
 **Auteur :** Julius · **Dépôt :** `industrial-anomaly-detection`
-**Statut :** **M1 terminé — trois méthodes mesurées sur le test scellé, résultats et
-limites dans [docs/M1_RESULTS.md](docs/M1_RESULTS.md).** M2–M5 sont `not_started` ;
+**Statut :** **M1 et M2 terminés — M1 : trois méthodes mesurées sur le test scellé ;
+M2 : SLIC/RAG/fusion, score de région et ablation mesurés sur données synthétiques.
+Résultats et limites dans [docs/M1_RESULTS.md](docs/M1_RESULTS.md) et
+[docs/M2_RESULTS.md](docs/M2_RESULTS.md).** M3–M5 sont `not_started` ;
 l'état réel est tenu dans [docs/STATUS.md](docs/STATUS.md).
 
 ---
@@ -61,7 +63,7 @@ chemins, thème clair/sombre). Le SVG est une vue statique pour le README.
 | Module | Chapitre | Techniques | Sortie principale | Statut |
 |---|---|---|---|---|
 | **M1 — DET** | — (cœur) | HOG/LBP local + OC-SVM, ResNet18 gelé, PatchCore-lite | score image + carte d'anomalie | `completed` * |
-| **M2 — SEG** | 1. Segmentation | SLIC, RAG, fusion par seuil, K-Means | régions, score par région, ablation | `not_started` |
+| **M2 — SEG** | 1. Segmentation | SLIC, RAG, fusion par seuil, K-Means | régions, score par région, ablation | `completed` |
 | **M3 — OCR** | 2. Formes et OCR | templates 40×40, filtre médian, morphologie, 1-NN | caractères + confusion + rejet | `not_started` |
 | **M4 — VID** | 3. Vidéo et mouvement | différence temporelle, MOG2, KNN, Lucas-Kanade, MeanShift | masque, flot, suivi, FPS | `not_started` |
 | **M5 — 3D** | 4. Vision 3D | StereoSGBM, SfM (SIFT/RANSAC), lumière structurée, ToF | profondeur / nuage, erreur en mm | `not_started` |
@@ -93,6 +95,7 @@ d'entrée**, pas une seconde feuille de route.
 |---|---|
 | [docs/STATUS.md](docs/STATUS.md) | Où en est réellement chaque module ? |
 | [docs/M1_RESULTS.md](docs/M1_RESULTS.md) | Qu'a réellement mesuré M1, avec quelles erreurs et quelles limites ? |
+| [docs/M2_RESULTS.md](docs/M2_RESULTS.md) | Qu'a réellement mesuré M2, et ce que la fusion détruit ? |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Dans quel ordre, avec quel budget, et que signifie « terminé » ? |
 | [docs/DATA_PROTOCOL.md](docs/DATA_PROTOCOL.md) | Quelles données, d'où, sous quelle licence, avec quel manifeste ? |
 | [docs/EVALUATION.md](docs/EVALUATION.md) | Comment mesure-t-on chaque module, avec quelles limites ? |
@@ -115,23 +118,26 @@ industrial-anomaly-detection/
     adr/                 # décisions d'architecture
     figures/             # schéma d'architecture
   configs/det/           # configurations M1 + gel m1_freeze.json (+ .sha256)
+  configs/seg/           # configuration M2 + gel m2_freeze.json (+ .sha256)
   src/
     shared/              # RunRecord : runs immuables, hash de config, métadonnées
-    data/                # registre, manifestes, split, accès normal-only
+    data/                # registre, manifestes, split, accès normal-only, synthétiques M2
     det/                 # M1 : HOG/LBP, ResNet18 1-NN, PatchCore-lite
-    evaluation/          # métriques, gel des seuils, évaluation scellée M1
+    seg/                 # M2 : SLIC/RAG/fusion, score de région, quantize, run_m2, gel
+    evaluation/          # métriques M1 + m2_metrics, gel, évaluation scellée M1
     demo/                # démonstration hors ligne : score, verdict, carte
-    # seg/ (M2), ocr/ (M3), vid/ (M4), three_d/ (M5) : spécifiés, pas encore créés
+    # ocr/ (M3), vid/ (M4), three_d/ (M5) : spécifiés, pas encore créés
   outputs/               # runs et cache, créés à l'exécution, ignorés par Git
-  tests/                 # intégrité, non-fuite, contrats, métriques (60 tests)
+  tests/                 # intégrité, non-fuite, contrats, métriques (78 tests)
   README.md
 ```
 
-Existent aujourd'hui : `src/{data,det,evaluation,shared,demo}`, `configs/det/`,
-`tests/`, ainsi que `data/manifests/` (manifeste et split gelés). `outputs/` est créé
-par les runs et n'est **pas versionné**. Les dossiers `src/{seg,ocr,vid,three_d}` et
-`configs/{seg,ocr,vid,three_d}` restent spécifiés, non créés : l'état réel par module
-est dans [docs/STATUS.md](docs/STATUS.md).
+Existent aujourd'hui : `src/{data,det,evaluation,shared,demo,seg}`,
+`src/data/synthetic/` (générateurs M2), `configs/{det,seg}`, `tests/` et
+`data/manifests/` (manifestes et splits M1/M2). `outputs/` est créé par les runs et
+n'est **pas versionné**. Les dossiers `src/{ocr,vid,three_d}` et
+`configs/{ocr,vid,three_d}` restent spécifiés, non créés : l'état réel par module est
+dans [docs/STATUS.md](docs/STATUS.md).
 
 ## 7. Démarrage
 
@@ -140,7 +146,7 @@ Prérequis : Python 3.12 et `uv`, dataset MVTec `bottle` placé hors dépôt
 
 ```bash
 uv pip install --python .venv/bin/python -e ".[dev,ml,deep]"
-.venv/bin/python -m pytest                   # 60 tests
+.venv/bin/python -m pytest                   # 78 tests
 
 # données — déjà gelées pour M1 : manifeste 355 fichiers, split 167/42
 DATA_ROOT=/chemin/data .venv/bin/python -m data.build_manifest
@@ -153,14 +159,26 @@ DATA_ROOT=/chemin/data .venv/bin/python -m det.run_m1 --method patchcore-lite
 .venv/bin/python -m evaluation.freeze
 DATA_ROOT=/chemin/data .venv/bin/python -m evaluation.sealed_eval
 
+# M2 — données, validation/fusion, gel λ, puis E1–E5
+DATA_ROOT=/chemin/data .venv/bin/python -m data.build_split --dataset mvtec-bottle-m2-v1 --seed 20260111
+DATA_ROOT=/chemin/data .venv/bin/python -m data.synthetic.m2_defects
+.venv/bin/python -m data.synthetic.geom_shapes
+DATA_ROOT=/chemin/data .venv/bin/python -m seg.run_m2 --experiment e2
+.venv/bin/python -m seg.freeze_m2
+DATA_ROOT=/chemin/data .venv/bin/python -m seg.run_m2 --experiment e1
+DATA_ROOT=/chemin/data .venv/bin/python -m seg.run_m2 --experiment e3
+DATA_ROOT=/chemin/data .venv/bin/python -m seg.run_m2 --experiment e4
+DATA_ROOT=/chemin/data .venv/bin/python -m seg.run_m2 --experiment e5
+
 # démonstration hors ligne : un score, un verdict, une carte
 DATA_ROOT=/chemin/data .venv/bin/python -m demo.detect \
   --image /chemin/data/mvtec/bottle/test/broken_large/000.png --method resnet-nn
 ```
 
 La reproduction détaillée de M1 est dans [docs/M1_RESULTS.md](docs/M1_RESULTS.md) §9,
-le contrat général dans [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) §6.
-M2–M5 n'ont pas encore de commande.
+celle de M2 dans [docs/M2_RESULTS.md](docs/M2_RESULTS.md) §8, le contrat général dans
+[docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) §6. M3–M5 n'ont pas encore de
+commande.
 
 ## 8. Règles de données
 

@@ -1,7 +1,7 @@
 # Project Specification: Industrial Visual Anomaly Detection
 
 **Version:** 3.0
-**Status:** Documentation baseline (v3.0). **M1 complete: data layer, three detectors, frozen thresholds and one sealed L2 evaluation measured (image and pixel). Results, error analysis and a declared protocol deviation are in `docs/M1_RESULTS.md`.** M2–M5 are `not_started`.
+**Status:** Documentation baseline (v3.0). **M1 complete: data layer, three detectors, frozen thresholds and one sealed L2 evaluation measured (image and pixel). Results, error analysis and a declared protocol deviation are in `docs/M1_RESULTS.md`.** **M2 complete: SLIC/RAG/fusion, region score, synthetic geometric and defect evaluations measured; results and limits are in `docs/M2_RESULTS.md`.** M3–M5 are `not_started`.
 **Owner:** Solo final-year AI-track project for examination and professional portfolio
 **Timebox:** see §12 — estimates are planning inputs, not a delivery commitment
 **Dataset scope:** MVTec AD `bottle` for M1/M2; synthetic and optional light public datasets for M3–M5

@@ -1,6 +1,6 @@
 # Registre des expériences
 
-**Version :** 1.4 · **Statut :** 6 runs `exploratory` (validation normale) + 3 runs `final` (L2) ; seuils gelés avant L2
+**Version :** 1.5 · **Statut :** M1 : 6 runs `exploratory` + 3 runs `final` (L2) ; M2 : 1 run `validation` (E2) + 4 runs `final` (E1/E3/E4/E5) ; gels enregistrés avant évaluation
 **Rôle :** registre léger, lisible par un humain, de toutes les expériences. La source
 de vérité détaillée reste `outputs/runs/<module>/<run_id>/` ; ce fichier en est
 l'index. Ce registre est versionné ; les dossiers de runs ne le sont pas — voir §3.1
@@ -49,6 +49,11 @@ pour distinguer une ligne du registre de la disponibilité des preuves.
 | `M1-20261214-3108dfa4` | 2026-12-14 | M1 | `final` | HOG+LBP + OC-SVM, nu=0,1, gel `23603f59` | `mvtec-bottle-v1` | 20260110 | `3108dfa4` | AUROC image 0,940 [0,872–0,984] ; AP 0,980 ; rappel 49/63 au seuil ; pixel AUROC 0,753, Dice 0,184 | features locales suffisantes pour classer, insuffisantes pour localiser ; 14 défauts manqués (8 `contamination`, 6 `broken_small`) | `ok` |
 | `M1-20261214-b7b25d6d` | 2026-12-14 | M1 | `final` | ResNet18 gelé + 1-NN, gel `23603f59` | `mvtec-bottle-v1` | 20260110 | `b7b25d6d` | AUROC image 1,000 ; AP 1,000 ; rappel 63/63 ; 1 fausse alerte ; pixel AUROC 0,980, Dice 0,399 | séparation image quasi parfaite sur `bottle` ; localisation grossière (grille 32×32 interpolée) | `ok` |
 | `M1-20261214-8a553e63` | 2026-12-14 | M1 | `final` | PatchCore-lite (ResNet18), coreset 1 %, gel `23603f59` | `mvtec-bottle-v1` | 20260110 | `8a553e63` | AUROC image 1,000 ; AP 1,000 ; rappel 63/63 ; 2 fausses alertes ; pixel AUROC 0,979, Dice 0,379 | non distinguable de la banque complète (Spearman 0,992) ; gain mesuré = latence 231 ms vs 572 ms | `ok` |
+| `M2-20261224-c4d0360b` | 2026-12-24 | M2 | `validation` | SLIC + RAG + fusion, courbe λ (42 normales) | `mvtec-bottle-m2-v1` | 20260111 | `c4d0360b` | N2 médian 23,0 régions (moyenne 23,10) ; compactness N2 0,1280 ; stabilité IoU m=9 0,4217 (aire-pondérée 0,6090) ; λ_ref 6,0718 | courbe N(λ) et stabilité sur normales seulement, aucun masque lu ; fixe λ_ref gelé | `ok` |
+| `M2-20261224-506cea49` | 2026-12-24 | M2 | `final` | SLIC + RAG + fusion (λ_ref 6,0718), GT géométrique, gel `a1657a53` | `synth-seg-geom-v1` | 20260113 | `506cea49` | ASA N1/N2 0,9999 ; UE 0,0011 ; compactness N1 0,4362 / N2 0,4345 ; 100 images synthétiques | qualité de segmentation sur GT géométrique synthétique uniquement ; aucune conclusion sur MVTec réel | `ok` |
+| `M2-20261224-f8c86967` | 2026-12-24 | M2 | `final` | SLIC/RAG/fusion + score de région 18 features k=5, gel `a1657a53` | `mvtec-bottle-m2-v1` | 20260111 / 20260112 | `f8c86967` | 126 défauts synthétiques : AUROC pixel N1 0,9326 vs N2 0,7852 ; AP 0,3785 vs 0,3115 ; N2 propositions précision 0,0546, rappel 0,1032 (13/126) | la fusion dégrade la localisation (ΔAUROC par image −0,2520) ; défauts synthétiques seulement ; τ_N3 calibré avant ouverture des masques | `ok` |
+| `M2-20261224-e901076c` | 2026-12-24 | M2 | `final` | Ablation K-Means LAB, K=4/8/16/32, gel `a1657a53` | `mvtec-bottle-m2-v1` | 20260121 | `e901076c` | K=4→32 : ΔE76 moyen 16,76→13,09 ; contraste perdu 12,85→9,10 (126 défauts synthétiques) | ablation de quantification, jamais entrée du détecteur ; perte de contraste mesurée | `ok` |
+| `M2-20261224-418ea56e` | 2026-12-24 | M2 | `final` | SLIC + RAG + fusion, coût single-thread, gel `a1657a53` | `mvtec-bottle-m2-v1` | 20260111 | `418ea56e` | 42 normales : médianes SLIC 1491,8 ms, RAG 75,1 ms, coupe 37,6 ms, total 1602,7 ms (p95 1651,1) | coût mesuré sur 4 vCPU, faisabilité seulement | `ok` |
 
 ### 3.1 Registre et disponibilité des preuves
 
@@ -59,10 +64,13 @@ du run est présent dans le dépôt.
 | Élément | Versionné dans Git | Présent localement (sortie de run) | Régénérable par |
 |---|---|---|---|
 | ligne du registre (ce fichier) | oui | — | — |
-| `configs/`, `configs/det/m1_freeze.json` + `.sha256` | oui | — | — |
+| `configs/`, `configs/det/m1_freeze.json` + `.sha256`, `configs/seg/m2_freeze.json` + `.sha256` | oui | — | — |
 | `docs/M1_RESULTS.md` (tableaux, analyse d'erreurs) | oui | — | — |
+| `docs/M2_RESULTS.md` (tableaux E1–E5, limites, commandes) | oui | — | — |
 | `outputs/runs/M1/<run_id>/` : `config.yaml`, `metadata.json`, `metrics.json`, `per_item.csv`, `summary.md`, `log.txt`, `figures/` | **non** (`outputs/` est ignoré) | oui pour les 9 runs M1, sur la machine de l'auteur | commandes de `docs/M1_RESULTS.md` §9 |
+| `outputs/runs/M2/<run_id>/` : mêmes fichiers pour E1–E5 | **non** | oui pour les 5 runs M2, sur la machine de l'auteur | commandes de `docs/M2_RESULTS.md` §8 |
 | figures d'overlays citées dans `M1_RESULTS.md` §5 | **non** | oui, sous `outputs/runs/M1/<run_id>/figures/` | `python -m evaluation.sealed_eval` |
+| figures M2 citées dans `M2_RESULTS.md` | **non** | oui, sous `outputs/runs/M2/<run_id>/figures/` et `outputs/figures_m2/<run_id>/` | `python -m seg.run_m2 --experiment e1` à `e5` |
 
 Conséquence à écrire partout où un chiffre est cité : le **registre** atteste qu'un
 run a été exécuté et ce qu'il a conclu ; la **preuve détaillée** (métriques brutes,

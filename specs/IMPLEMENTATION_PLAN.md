@@ -1,7 +1,7 @@
 # Implementation Plan
 
 **Version:** 3.0
-**Status:** M1 steps 1–4 done: manifest and split frozen, three detectors fitted, thresholds frozen, sealed L2 evaluated, offline demo working. M1 `completed` with one declared protocol reserve. M2–M5 `not_started`.
+**Status:** M1 steps 1–4 done: manifest and split frozen, three detectors fitted, thresholds frozen, sealed L2 evaluated, offline demo working. M1 `completed` with one declared protocol reserve. M2 `completed`: synthetic data, SLIC/RAG/fusion, region score, geometric and synthetic-defect metrics recorded (`docs/M2_RESULTS.md`). M3–M5 `not_started`.
 **Target scope:** M1–M5. The order is a priority, not a dependency chain; available time determines depth, not the scope definition.
 **Companion documents:** `PROJECT_SPEC.md` (normative scope), `EXPERIMENT_PLAN.md` (protocols), `docs/ARCHITECTURE.md` (contracts), `docs/REPRODUCIBILITY.md` (run record).
 

@@ -1,10 +1,12 @@
 # État réel du projet
 
-**Dernière mise à jour :** 2026-12-14
-**Version documentaire :** 3.0
-**Statut global :** **M1 terminé — trois méthodes évaluées une fois sur le test
-scellé, seuils gelés avant lecture, erreurs analysées.** M2–M5 restent `not_started`.
-Les résultats et leurs limites sont dans [M1_RESULTS.md](M1_RESULTS.md).
+**Dernière mise à jour :** 2026-12-24
+**Version documentaire :** 3.1
+**Statut global :** **M1 et M2 terminés. M1 : trois méthodes évaluées une fois sur le
+test scellé, seuils gelés avant lecture, erreurs analysées. M2 : SLIC/RAG/fusion,
+score de région et ablation K-Means mesurés sur données synthétiques.** M3–M5 restent
+`not_started`. Les résultats et leurs limites sont dans
+[M1_RESULTS.md](M1_RESULTS.md) et [M2_RESULTS.md](M2_RESULTS.md).
 
 Ce fichier est le registre de vérité de l'avancement. Il est mis à jour à chaque
 frontière de module, avant toute rédaction de résultat. Le rapport et le README
@@ -26,15 +28,17 @@ doivent raconter la même chose que ce tableau.
 
 | Module | Périmètre | Statut | Runs | Preuves disponibles | Manques principaux |
 |---|---|---|---|---|---|
-| **M1 — DET** | 3 méthodes, image/pixel, test scellé | `completed` (réserve §7 de `M1_RESULTS.md`) | 6 `exploratory` + 3 `final` | 60 tests verts ; seuils gelés (`23603f59…`) ; L2 mesuré (AUROC image 0,940 / 1,000 / 1,000), analyse d'erreurs, démo hors ligne | résultats par catégorie, IC pixel, mémoire dans les runs finaux |
-| **M2 — SEG** | SLIC/RAG/fusion, score de région, GT synthétique | `not_started` | aucun | aucune | tout |
+| **M1 — DET** | 3 méthodes, image/pixel, test scellé | `completed` (réserve §7 de `M1_RESULTS.md`) | 6 `exploratory` + 3 `final` | 78 tests verts (suite complète) ; seuils gelés (`23603f59…`) ; L2 mesuré (AUROC image 0,940 / 1,000 / 1,000), analyse d'erreurs, démo hors ligne | résultats par catégorie, IC pixel, mémoire dans les runs finaux |
+| **M2 — SEG** | SLIC/RAG/fusion, score de région, GT synthétique | `completed` | 1 `validation` (E2) + 4 `final` (E1, E3, E4, E5) | 78 tests verts (suite complète) ; gel λ `a1657a53…` ; E1 GT géométrique, E2 courbe $N(\lambda)$/stabilité, E3 défauts synthétiques et perte par fusion, E4 ablation K-Means, E5 coût ; figures et limites dans `M2_RESULTS.md` | aucune GT objet/part sur MVTec réel : localisation mesurée sur défauts synthétiques seulement |
 | **M3 — OCR** | templates, morphologie, 1-NN | `not_started` | aucun | aucune | tout |
 | **M4 — VID** | 3 fonds, LK, MeanShift | `not_started` | aucun | aucune | tout |
 | **M5 — 3D** | SGBM, SfM, lumière structurée, ToF | `not_started` | aucun | aucune | tout |
 
-**M1 est prioritaire et désormais clos** (avec sa réserve de protocole déclarée).
-M2 peut démarrer ; aucun module M3–M5 ne démarre avant que M2 ait produit son premier
-jeu de métriques, sauf décision explicite consignée ici.
+**M1 est clos** (avec sa réserve de protocole déclarée) et **M2 est clos** dans son
+périmètre déclaré : ses métriques sont mesurées sur des données synthétiques, jamais
+sur les défauts MVTec ni sur le test M1. M3 peut démarrer ; aucun module M3–M5 ne
+démarre avant que le module précédent ait produit son jeu de métriques, sauf décision
+explicite consignée ici.
 
 ## 3. Ce qui est spécifié, implémenté, mesuré
 
@@ -50,10 +54,14 @@ la référence normative ; `implémenté` = code et tests présents dans le dép
 | M1 — HOG/LBP + OC-SVM | `specs/EXPERIMENT_PLAN.md` §3 | oui | oui | oui (`M1_RESULTS.md`) |
 | M1 — ResNet18 gelé + 1-NN | `specs/EXPERIMENT_PLAN.md` §3 | oui | oui | oui (`M1_RESULTS.md`) |
 | M1 — PatchCore-lite | `specs/EXPERIMENT_PLAN.md` §3 | oui | oui | oui (`M1_RESULTS.md`) |
-| métriques et conventions | `docs/EVALUATION.md` | oui | oui (`src/evaluation/`) | oui (M1 uniquement) |
-| structure des runs | `docs/REPRODUCIBILITY.md` | oui | oui (`shared/run.py`) | oui (9 runs M1) |
-| contrats logiciels | `docs/ARCHITECTURE.md` | oui | partiel (`Detector`, runs ; `seg/ocr/vid/three_d` absents) | — |
-| M2–M5 (protocoles, données, méthodes) | `specs/EXPERIMENT_PLAN.md` §4–§8 | oui | non | non |
+| M2 — split 167/42, données synthétiques et gel λ | `specs/EXPERIMENT_PLAN.md` §4, `m2_freeze.json` | oui | oui (gel hashé `a1657a53…`) | oui (E2) |
+| M2 — SLIC + RAG + fusion par seuil λ | `specs/EXPERIMENT_PLAN.md` §7, ADR-0007 | oui | oui (`src/seg/features.py`) | oui (`M2_RESULTS.md` E1/E2/E3) |
+| M2 — features et score de région | `specs/EXPERIMENT_PLAN.md` §7 | oui | oui (`src/seg/features.py`) | oui (`M2_RESULTS.md` E3) |
+| M2 — ablation K-Means | `specs/EXPERIMENT_PLAN.md` §7, ADR-0008 | oui | oui (`src/seg/quantize.py`) | oui (`M2_RESULTS.md` E4) |
+| métriques et conventions | `docs/EVALUATION.md` | oui | oui (`src/evaluation/`, `m2_metrics.py`) | oui (M1 et M2) |
+| structure des runs | `docs/REPRODUCIBILITY.md` | oui | oui (`shared/run.py`) | oui (9 runs M1, 5 runs M2) |
+| contrats logiciels | `docs/ARCHITECTURE.md` | oui | partiel (`Detector`, runs, `seg` ; `ocr/vid/three_d` absents) | — |
+| M3–M5 (protocoles, données, méthodes) | `specs/EXPERIMENT_PLAN.md` §8–§10 | oui | non | non |
 | rapport et soutenance | `docs/REPORT_OUTLINE.md` | oui (plan) | non | — |
 
 ## 4. Critères de sortie (rappel)
@@ -76,6 +84,11 @@ Le détail par module est dans `specs/PROJECT_SPEC.md` §7 et `docs/ROADMAP.md` 
 - Pour M1, seules les performances publiées dans `M1_RESULTS.md` sont revendiquées,
   pour `bottle` uniquement (83 images de test, 63 défauts) ; aucune généralisation à
   d'autres catégories, aucun temps réel, aucune validation industrielle.
+- Pour M2, les métriques de segmentation (ASA, UE, compactness) sont mesurées sur le
+  GT exact du jeu géométrique synthétique (`synthetic_dataset`), et la localisation /
+  la fusion sur des défauts synthétiques injectés dans des images normales MVTec
+  `bottle` (`synthetic_dataset`) : ce ne sont pas des performances sur les défauts
+  MVTec réels. M2 n'a jamais lu le test M1 ni ses masques.
 - Aucune généralisation au-delà de `bottle` et des données déclarées.
 - Aucune validation industrielle, certification, ou fonctionnement temps réel.
 - Aucune reproduction fidèle de PatchCore : la cible est **PatchCore-lite**, nommée
@@ -92,6 +105,8 @@ Le détail par module est dans `specs/PROJECT_SPEC.md` §7 et `docs/ROADMAP.md` 
 | 2026-12-14 | méthodes 2 et 3 (ResNet18 1-NN, PatchCore-lite) ; 2 runs exploratory ; seuils image/pixel gelés (`m1_freeze.json`, sha256 `23603f59…`) | `outputs/runs/M1/` ; 54 tests |
 | 2026-12-14 | L2 : 3 runs `final` (AUROC image 0,940 / 1,000 / 1,000 ; pixel 0,753 / 0,980 / 0,979), analyse d'erreurs, démo hors ligne ; M1 → `completed` avec réserve de protocole déclarée | `M1_RESULTS.md` ; 60 tests |
 | 2026-12-15 | correction des descriptions obsolètes (README, EVALUATION, STATUS §3/§5, TRACKER, REPRODUCIBILITY, ARCHITECTURE, REPORT_OUTLINE, ROADMAP) ; aucun résultat ni décision gelée modifié | ce commit |
+| 2026-12-24 | M2 implémenté : SLIC/RAG vectorisé, fusion λ, features de région 18 dims, score k-NN de région, métriques ASA/UE corrigées, ablation K-Means ; générateurs et manifestes de données M2 ; 78 tests verts | commit `bde81f8` ; `pytest` (78 passed) |
+| 2026-12-24 | M2 exécuté : E2 validation (λ_ref 6,0718), gel `m2_freeze.json` sha256 `a1657a53…`, E1/E3/E4/E5 `final` ; M2 → `completed` dans son périmètre synthétique | 5 runs `outputs/runs/M2/` ; `M2_RESULTS.md` ; 78 tests |
 
 ## 7. Règle d'honnêteté
 

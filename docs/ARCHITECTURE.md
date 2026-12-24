@@ -1,6 +1,6 @@
 # Architecture
 
-**Version :** 3.0 · **Statut :** M1 en cours (couche données implémentée, aucun modèle)
+**Version :** 3.1 · **Statut :** spécifié ; M1 et M2 implémentés et mesurés (données, M1, M2, évaluation, démo), M3–M5 non créés
 **Décisions liées :** [ADR-0001](adr/ADR-0001-perimetre-coeur-et-modules.md),
 [ADR-0017](adr/ADR-0017-isolation-des-modules.md)
 
@@ -152,7 +152,7 @@ src/
       tof.py           # profondeur + bruit capteur
       glyphs.py        # templates OCR + variantes bruitées
   det/                 # M1 : hog_lbp_ocsvm.py, resnet_nn.py, patchcore.py
-  seg/                 # M2 : slic.py, rag.py, merge.py, quantize.py, region_score.py
+  seg/                 # M2 : features.py (SLIC/RAG/fusion/score), quantize.py, run_m2.py, freeze_m2.py, plots.py, common.py
   ocr/                 # M3 : templates.py, denoise.py, morphology.py, nn.py
   vid/                 # M4 : background.py, flow.py, tracking.py
   three_d/             # M5 : stereo.py, sfm.py, structured_light.py, tof.py
@@ -200,11 +200,14 @@ Les tests de non-fuite et de contrats sont écrits **avant** les méthodes, pas 
 ## 7. Ce qui est implémenté, ce qui ne l'est pas
 
 Existent aujourd'hui : `src/shared/` (`RunRecord`), `src/data/` (registre, manifeste,
-split, accès normal-only), `src/det/` (M1 : HOG/LBP, ResNet18 1-NN, PatchCore-lite),
-`src/evaluation/` (métriques, gel, évaluation scellée), `src/demo/` (démo hors ligne),
-`configs/det/` (configs et gel), `tests/` (60 tests) et `data/manifests/`.
+split, accès normal-only, générateurs synthétiques M2), `src/det/` (M1 : HOG/LBP,
+ResNet18 1-NN, PatchCore-lite), `src/seg/` (M2 : SLIC/RAG/fusion, features et score
+de région, ablation K-Means, runner E1–E5, gel), `src/evaluation/` (métriques M1,
+`m2_metrics.py`, gel, évaluation scellée), `src/demo/` (démo hors ligne),
+`configs/det/` et `configs/seg/` (configs et gels), `tests/` (78 tests) et
+`data/manifests/`.
 
-Restent spécifiés, non créés : `src/seg/`, `src/ocr/`, `src/vid/`, `src/three_d/` et
-leurs configurations. Toute performance concernant ces modules serait inventée, ce
-que le projet s'interdit. La construction suit `ROADMAP.md`, et `STATUS.md` dit ce
-qui existe réellement.
+Restent spécifiés, non créés : `src/ocr/`, `src/vid/`, `src/three_d/` et leurs
+configurations. Toute performance concernant ces modules serait inventée, ce que le
+projet s'interdit. La construction suit `ROADMAP.md`, et `STATUS.md` dit ce qui
+existe réellement.

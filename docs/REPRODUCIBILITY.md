@@ -1,6 +1,6 @@
 # Reproductibilité
 
-**Version :** 3.0 · **Statut :** spécifié ; commandes M1 en service (§6), M2–M5 prévues
+**Version :** 3.1 · **Statut :** spécifié ; commandes M1 et M2 en service (§6), M3–M5 prévues
 **Décisions liées :** [ADR-0004](adr/ADR-0004-split-et-seuil.md),
 [ADR-0006](adr/ADR-0006-budget-cpu-first.md)
 
@@ -91,8 +91,8 @@ outputs/runs/<module>/<run_id>/
 
 ## 6. Commandes
 
-Commandes réelles pour M1 (exécutées le 2026-12-14) ; M2–M5 n'ont pas encore de
-commande.
+Commandes réelles pour M1 (exécutées le 2026-12-14) et M2 (exécutées le 2026-12-24) ;
+M3–M5 n'ont pas encore de commande.
 
 ```bash
 # dépendances
@@ -113,12 +113,24 @@ python -m evaluation.freeze
 # évaluation scellée (vérifie le hash du gel avant de lire le test)
 DATA_ROOT=/chemin/data python -m evaluation.sealed_eval
 
+# M2 — split, données synthétiques, gel λ, puis E1–E5
+DATA_ROOT=/chemin/data python -m data.build_split --dataset mvtec-bottle-m2-v1 --seed 20260111
+DATA_ROOT=/chemin/data python -m data.synthetic.m2_defects
+python -m data.synthetic.geom_shapes
+DATA_ROOT=/chemin/data python -m seg.run_m2 --experiment e2
+python -m seg.freeze_m2
+DATA_ROOT=/chemin/data python -m seg.run_m2 --experiment e1
+DATA_ROOT=/chemin/data python -m seg.run_m2 --experiment e3
+DATA_ROOT=/chemin/data python -m seg.run_m2 --experiment e4
+DATA_ROOT=/chemin/data python -m seg.run_m2 --experiment e5
+
 # démonstration hors ligne
 DATA_ROOT=/chemin/data python -m demo.detect \
   --image /chemin/data/mvtec/bottle/test/broken_large/000.png --method resnet-nn
 ```
 
-Le détail, les runs cités et l'écart de protocole sont dans `docs/M1_RESULTS.md` §7–§9.
+Le détail, les runs cités et les écarts de protocole sont dans `docs/M1_RESULTS.md`
+§7–§9 et `docs/M2_RESULTS.md`.
 
 ## 7. Checklist avant évaluation finale
 
@@ -149,3 +161,16 @@ La reproductibilité bit-à-bit n'est pas garantie sur CPU multi-thread. La
 reproductibilité **scientifique** — mêmes données, mêmes choix, mêmes conclusions à
 la variabilité déclarée — est l'objectif, et elle est vérifiée par un run
 `reproduction`, pas supposée.
+
+## Révision — 2026-12-24 (exécution M2)
+
+- Les 5 runs M2 (`M2-20261224-c4d0360b`, `506cea49`, `f8c86967`, `e901076c`,
+  `418ea56e`) sont exécutés depuis le commit propre `bde81f8`, avec
+  `metadata.json` enregistrant `git_dirty: false` et ce commit ; `outputs/runs/M2/`
+  n'est pas versionné et se régénère par les commandes du §6.
+- **Réserve déclarée** : l'ablation K-Means E4 utilise un seul seed (`20260121`) ;
+  la vérification de stabilité sur 3 répétitions prévue au §3 n'a pas été exécutée
+  pour M2 et aucun invariant n'est revendiqué. Voir `docs/M2_RESULTS.md` §7.
+- Les métriques M2 sont attendues identiques à l'arrondi près sur la même
+  installation (numpy/scikit-image/scikit-learn épinglées dans l'environnement) ;
+  aucun test de tolérance numérique inter-versions n'a été conduit.

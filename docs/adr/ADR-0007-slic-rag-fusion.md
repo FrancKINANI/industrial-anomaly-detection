@@ -151,3 +151,37 @@ ASA/UE « standards » sur les images réelles. Le protocole sépare expliciteme
 - Achanta et al., SLIC, *IEEE TPAMI* 34(11), 2012
 - Haris et al., RAG hybrid segmentation, 1998
 - `docs/COURSE_MAPPING.md` §2
+
+## Révision — 2026-12-24
+
+Précisions opératoires appliquées à M2, fixées avant l'évaluation E1/E3/E4 et
+enregistrées dans `configs/seg/m2_freeze.json` (sha256 `a1657a53…`, sidecar
+`.sha256`) :
+
+- **RAG et fusion** : arêtes de voisinage 8 entre régions SLIC, poids = distance
+  euclidienne entre moyennes CIELAB des régions ; fusion union-find des arêtes de
+  poids strictement inférieur à $\lambda$. La grille de 20 $\lambda$ est
+  log-espacée entre le plus petit poids strictement positif et le plus grand poids
+  observés sur les 42 images normales de validation M2 (sans masques) ; $\lambda_{ref}$
+  est la valeur de la grille la plus proche en logarithme du poids d'arête médian
+  groupé de ces 42 images (médiane 4,1592 → $\lambda_{ref} = 6{,}0718$). Ce choix
+  n'utilise que des images normales.
+- **Features et score** : les 18 features de §2 sont calculées sur l'image RGB/255
+  convertie en CIELAB ; le gradient est le module de Sobel sur la luminance $L$, LBP
+  uniforme $P=8$, $R=1$ sur $L$ mise à l'échelle `uint8` (10 classes), écart-type de
+  population par région. Le modèle N2 est ajusté sur les régions N2 des 167 images
+  `fit` (z-score robuste médiane/IQR/1,349, clipping $\pm5$, banque de features,
+  score = distance euclidienne moyenne aux $k=5$ plus proches, sensibilité $k=1,10$).
+  Un modèle N1 séparé, mêmes features et mêmes règles, sert uniquement la
+  comparaison avant/après fusion de E3.
+- **Seuil N3** : $\tau_{N3}$ est le $Q_{0{,}95}$ (interpolation linéaire, type 7) des
+  scores de région N2 regroupés sur les 42 images normales de validation (970
+  régions), calculé avant toute ouverture des masques synthétiques ; proposition si
+  `score >= tau`. Sur ces 970 régions, 49 sont au-dessus ou égales au seuil.
+- **Ablation K-Means** : $K \in \{4,8,16,32\}$ ajusté sur 500 pixels LAB échantillonnés
+  par image `fit` (83 500 pixels, seed `20260121`, k-means++), jamais utilisé comme
+  entrée du détecteur ; perte $\Delta E_{76}$ moyenne sur les pixels de défaut exacts
+  et perte de contraste LAB moyen défaut/anneau de 10 px.
+- **Métriques de segmentation** : définitions ASA et UE corrigées dans
+  `docs/EVALUATION.md` §4 (révision datée du 2026-12-24) ; les résultats M2 sont dans
+  `docs/M2_RESULTS.md`.

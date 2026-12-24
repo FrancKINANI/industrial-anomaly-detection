@@ -119,7 +119,10 @@ error) — ASA et UE uniquement sur un jeu synthétique géométrique à fronti�
 connues, car MVTec ne fournit pas de vérité terrain objet/part ; compacité et
 stabilité sur les images normales ; stabilité de la fusion (nombre de régions vs
 $\lambda$) ; localisation par région (AUROC/AP pixel de la carte de régions contre
-des masques de défauts **synthétiques**). Voir `EVALUATION.md` §4 et ADR-0007.
+des masques de défauts **synthétiques**). Voir `EVALUATION.md` §4 (révision datée
+du 2026-12-24 pour ASA et UE) et ADR-0007. Les valeurs mesurées sont dans
+`docs/M2_RESULTS.md` ; la localisation est mesurée sur défauts synthétiques, pas sur
+les défauts MVTec.
 
 **Piège à expliquer à l'oral :** une segmentation « propre » n'est pas une preuve de
 détection. On peut obtenir de belles régions et rater un défaut de 30 pixels.
