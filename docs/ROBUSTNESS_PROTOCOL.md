@@ -1,8 +1,8 @@
 # Protocole de robustesse — R1 (`synthetic_dataset`)
 
-**Version :** 1.0 · **Date :** 2026-12-24
-**Statut :** **données générées et manifeste présents, code et tests présents, aucun run
-R1 exécuté — aucune métrique R1 n'est mesurée ni publiable à ce stade.**
+**Version :** 1.1 · **Date :** 2026-12-24
+**Statut :** **protocole exécuté — 4 runs `final` R1 enregistrés et copiés dans
+`results/R1/` ; métriques, IC et limites dans `docs/ROBUSTNESS_RESULTS.md`.**
 **Référence normative :** `specs/EXPERIMENT_PLAN.md` §14.
 **Décisions liées :** [ADR-0002](adr/ADR-0002-normal-only-test-scelle.md),
 [ADR-0004](adr/ADR-0004-split-et-seuil.md),
@@ -52,7 +52,7 @@ leur évaluation officielle.
 | Générateur | `src/data/synthetic/robustness.py` (`python -m data.synthetic.robustness`) |
 | Manifeste versionné | `data/manifests/synth-bottle-robust-v1.sha256.json` |
 | Sorties images | `outputs/datasets/synth-bottle-robust-v1/` (ignoré par Git, régénérable) |
-| Volumes | 476 images, 294 masques, 770 fichiers PNG |
+| Volumes | 476 images, 294 masques, 770 fichiers PNG ; 411 352 745 octets (~392 Mio) ; manifeste 356 670 octets |
 
 **Composition (manifeste, compteurs vérifiés par `tests/test_robustness.py`) :**
 
@@ -165,23 +165,26 @@ Pour chaque méthode M1 et pour M2 :
   `pixel_auroc_clean_vs_augmented.png` ; pour M2 :
   `N2_pixel_auroc_clean_vs_augmented.png`, `N2_image_auroc_clean_vs_augmented.png`.
 
-## 6. État réel au 2026-12-24
+## 6. État réel au 2026-12-24 (révision après exécution)
 
 | Élément | État |
 |---|---|
 | générateur de données `src/data/synthetic/robustness.py` | présent |
-| configuration `configs/robust/r1_config.yaml` | présente |
+| configuration `configs/robust/r1_config.yaml` | présente (inchangée depuis la pré-déclaration) |
 | registre `data/registry.yaml` (entrée `synth-bottle-robust-v1`) | présent |
-| manifeste `data/manifests/synth-bottle-robust-v1.sha256.json` (476 entrées, 770 fichiers) | présent |
-| dataset généré `outputs/datasets/synth-bottle-robust-v1/` | présent localement (ignoré par Git) |
+| manifeste `data/manifests/synth-bottle-robust-v1.sha256.json` (476 entrées, 770 fichiers, 356 670 octets) | présent |
+| dataset généré `outputs/datasets/synth-bottle-robust-v1/` (476 images, 294 masques, 770 PNG, 411 352 745 octets) | présent localement (ignoré par Git) |
 | runner `src/evaluation/run_robust.py` | présent |
 | tests `tests/test_robustness.py` (7 tests) | présents, suite complète 85 tests verts |
-| **runs R1** (`outputs/runs/R1/`) | **aucun** |
-| **métriques R1** | **aucune** — R1 est **non mesuré** |
+| **runs R1** (`outputs/runs/R1/`, 4 runs `final`) | **enregistrés** (`hog-lbp`, `resnet-nn`, `patchcore-lite`, `m2`), copies versionnées dans `results/R1/` |
+| **métriques R1** | **mesurées** — résultats, IC indicatifs et limites dans `docs/ROBUSTNESS_RESULTS.md` |
 
-Tant qu'aucun run R1 n'est enregistré dans `docs/EXPERIMENT_TRACKER.md`, aucune
-valeur de robustesse ne peut être citée dans le rapport ni dans une soutenance. Le
-statut de R1 est `in_progress` (données et code prêts, expérience non exécutée).
+Les quatre runs R1 sont enregistrés avec `git_dirty: false` depuis l'arbre propre
+`9161b31`, sans accès au test scellé M1 (`test_split_opened: false`,
+`m1_test_masks_opened: false`, `m1_official_test_used: false`) ; le statut de R1
+est `completed` dans son périmètre synthétique déclaré (14 bases, perturbations
+photométriques/flou). Toute citation reste soumise aux limites du §8 et de
+`docs/ROBUSTNESS_RESULTS.md` §6.
 
 ## 7. Commandes
 
@@ -199,12 +202,17 @@ DATA_ROOT=/chemin/data .venv/bin/python -m evaluation.run_robust --method m2
 .venv/bin/python -m pytest tests/test_robustness.py -q
 ```
 
-Le jeu généré et les runs ne sont pas versionnés ; le manifeste et la config le sont.
+Les runs complets et le dataset généré restent sous `outputs/` (ignoré par Git)
+et se régénèrent par ces commandes ; le manifeste, la config et la copie minimale
+des 4 runs R1 (`config.yaml`, `metadata.json`, `metrics.json`, `per_item.csv`,
+`summary.md`, `log.txt`, `figures/`) sont versionnés dans `results/R1/`.
 
 ## 8. Limites et réserves
 
-1. **Pas encore mesuré.** Aucune métrique R1 n'existe ; ce document décrit un
-   protocole prêt à exécuter, pas un résultat.
+1. **Mesuré seulement dans le périmètre synthétique déclaré.** Les métriques R1
+   existent et sont copiées dans `results/R1/`, mais elles ne portent que sur des
+   perturbations photométriques/flou de 14 bases ; elles ne valident ni des données
+   réelles multi-conditions ni une robustesse industrielle.
 2. **Puissance limitée et dépendance intra-base.** 392 images d'évaluation issues de
    14 bases ; le block bootstrap rééchantillonne les 14 bases (et non les images
    isolées), mais 14 bases restent un échantillon petit : IC larges et indicatifs,

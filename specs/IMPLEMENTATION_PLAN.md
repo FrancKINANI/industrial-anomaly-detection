@@ -1,7 +1,7 @@
 # Implementation Plan
 
-**Version:** 3.0
-**Status:** M1 steps 1–4 done: manifest and split frozen, three detectors fitted, thresholds frozen, sealed L2 evaluated, offline demo working. M1 `completed` with one declared protocol reserve. M2 `completed`: synthetic data, SLIC/RAG/fusion, region score, geometric and synthetic-defect metrics recorded (`docs/M2_RESULTS.md`). M3–M5 `not_started`.
+**Version:** 3.1
+**Status:** M1 steps 1–4 done: manifest and split frozen, three detectors fitted, thresholds frozen, sealed L2 evaluated, offline demo working. M1 `completed` with one declared protocol reserve. M2 `completed`: synthetic data, SLIC/RAG/fusion, region score, geometric and synthetic-defect metrics recorded (`docs/M2_RESULTS.md`). R1 robustness extension `completed` in its declared synthetic scope: four `final` R1 runs recorded; results and limits in `docs/ROBUSTNESS_RESULTS.md`. M3–M5 `not_started`; M3 starts only after the M2 and R1 analyses.
 **Target scope:** M1–M5. The order is a priority, not a dependency chain; available time determines depth, not the scope definition.
 **Companion documents:** `PROJECT_SPEC.md` (normative scope), `EXPERIMENT_PLAN.md` (protocols), `docs/ARCHITECTURE.md` (contracts), `docs/REPRODUCIBILITY.md` (run record).
 
@@ -87,9 +87,10 @@ A module can be removed without breaking another. Its `DatasetRef` is limited to
 |---|---|---|---|---|
 | 1 | M1 DET | 36 h | data checks and split frozen | 3 methods, sealed evaluation, metrics, error analysis |
 | 2 | M2 SEG | 6 h | M1 final evaluation recorded | SLIC/RAG/fusion, region score, synthetic GT, K-Means ablation |
-| 3 | M3 OCR | 6 h | M2 delivered or documented `blocked` | disjoint fonts, 1-NN, robustness, rejection |
-| 4 | M4 VID | 10 h | M3 delivered or documented `blocked` | 3 background methods, LK, MeanShift, failure scenarios |
-| 5 | M5 3D | 12 h | M4 delivered or documented `blocked` | SGBM, SfM, structured light, ToF |
+| 3 | R1 ROBUSTNESS | included in margin | M1 and M2 evaluations recorded; R1 config pre-declared | 4 R1 runs, clean vs augmented banks, per-condition metrics, limits |
+| 4 | M3 OCR | 6 h | M2 and R1 analysed (or `blocked` documented) | disjoint fonts, 1-NN, robustness, rejection |
+| 5 | M4 VID | 10 h | M3 delivered or documented `blocked` | 3 background methods, LK, MeanShift, failure scenarios |
+| 6 | M5 3D | 12 h | M4 delivered or documented `blocked` | SGBM, SfM, structured light, ToF |
 | — | Report | 14 h | evidence exists | report, figures, defence, clean reproduction |
 
 If time runs out, reduce optional variants inside the current module first; leave later modules `not_started` and say so. Do not silently drop them from the documentation.

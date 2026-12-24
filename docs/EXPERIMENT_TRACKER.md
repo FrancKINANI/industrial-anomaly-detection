@@ -1,10 +1,11 @@
 # Registre des expériences
 
-**Version :** 1.5 · **Statut :** M1 : 6 runs `exploratory` + 3 runs `final` (L2) ; M2 : 1 run `validation` (E2) + 4 runs `final` (E1/E3/E4/E5) ; gels enregistrés avant évaluation
+**Version :** 1.6 · **Statut :** M1 : 6 runs `exploratory` + 3 runs `final` (L2) ; M2 : 1 run `validation` (E2) + 4 runs `final` (E1/E3/E4/E5) ; R1 : 4 runs `final` (robustesse synthétique) ; gels enregistrés avant évaluation
 **Rôle :** registre léger, lisible par un humain, de toutes les expériences. La source
 de vérité détaillée reste `outputs/runs/<module>/<run_id>/` ; ce fichier en est
-l'index. Ce registre est versionné ; les dossiers de runs ne le sont pas — voir §3.1
-pour distinguer une ligne du registre de la disponibilité des preuves.
+l'index. Ce registre est versionné ; les copies minimales des runs cités sont
+versionnées dans `results/{M1,M2,R1}/<run_id>/`, les dossiers complets restant
+dans `outputs/` (ignoré). Voir §3.1.
 
 ---
 
@@ -54,29 +55,40 @@ pour distinguer une ligne du registre de la disponibilité des preuves.
 | `M2-20261224-f8c86967` | 2026-12-24 | M2 | `final` | SLIC/RAG/fusion + score de région 18 features k=5, gel `a1657a53` | `mvtec-bottle-m2-v1` | 20260111 / 20260112 | `f8c86967` | 126 défauts synthétiques : AUROC pixel N1 0,9326 vs N2 0,7852 ; AP 0,3785 vs 0,3115 ; N2 propositions précision 0,0546, rappel 0,1032 (13/126) | la fusion dégrade la localisation (ΔAUROC par image −0,2520) ; défauts synthétiques seulement ; τ_N3 calibré avant ouverture des masques | `ok` |
 | `M2-20261224-e901076c` | 2026-12-24 | M2 | `final` | Ablation K-Means LAB, K=4/8/16/32, gel `a1657a53` | `mvtec-bottle-m2-v1` | 20260121 | `e901076c` | K=4→32 : ΔE76 moyen 16,76→13,09 ; contraste perdu 12,85→9,10 (126 défauts synthétiques) | ablation de quantification, jamais entrée du détecteur ; perte de contraste mesurée | `ok` |
 | `M2-20261224-418ea56e` | 2026-12-24 | M2 | `final` | SLIC + RAG + fusion, coût single-thread, gel `a1657a53` | `mvtec-bottle-m2-v1` | 20260111 | `418ea56e` | 42 normales : médianes SLIC 1490,1 ms, RAG 75,8 ms, coupe 37,5 ms, total 1605,1 ms (p95 1654,4) | coût mesuré sur 4 vCPU, faisabilité seulement | `ok` |
+| `R1-20261224-29575262` | 2026-12-24 | R1 | `final` | HOG+LBP + OC-SVM (`hog-lbp`), banques propre/augmentée, 3 traitements | `synth-bottle-robust-v1` | 20260131 | `29575262` | AUROC image (aucun traitement) 0,4388–0,6207 banque propre / 0,3895–0,6224 augmentée (14 normales + 42 défauts × 7 conditions) | diagnostic synthétique : sensibilité élevée aux perturbations ; gain de la banque augmentée non uniforme ; test M1 scellé non ouvert | `ok` |
+| `R1-20261224-cf374330` | 2026-12-24 | R1 | `final` | ResNet18 gelé + 1-NN (`resnet-nn`), banques propre/augmentée, 3 traitements | `synth-bottle-robust-v1` | 20260131 | `cf374330` | AUROC image (aucun traitement) 0,5867–0,7832 banque propre / 0,7415–0,8070 augmentée (14 normales + 42 défauts × 7 conditions) | diagnostic synthétique : gains `uneven_light` +0,1480 et `combined` +0,1973 avec la banque augmentée ; test M1 scellé non ouvert | `ok` |
+| `R1-20261224-64a73f6e` | 2026-12-24 | R1 | `final` | PatchCore-lite (`patchcore-lite`), banques propre/augmentée, 3 traitements | `synth-bottle-robust-v1` | 20260131 | `64a73f6e` | AUROC image (aucun traitement) 0,5952–0,8214 banque propre / 0,7389–0,8231 augmentée (14 normales + 42 défauts × 7 conditions) | diagnostic synthétique : gain `combined` +0,2143, léger recul `gaussian_noise` −0,0221 ; test M1 scellé non ouvert | `ok` |
+| `R1-20261224-b674f3f0` | 2026-12-24 | R1 | `final` | M2 score de région (`m2_region_score`), banques propre/augmentée, gel `a1657a53` | `synth-bottle-robust-v1` | 20260131 | `b674f3f0` | N2 pixel AUROC 0,5118–0,7924 banque propre / 0,6025–0,7895 augmentée ; propositions N3 précision max 0,0575, rappel max 0,1190 (42 défauts/condition) | N1 > N2 dans 12/14 couples condition × banque ; propositions N3 très faibles ; défauts synthétiques seulement | `ok` |
 
 ### 3.1 Registre et disponibilité des preuves
 
 Une ligne de ce tableau est une **déclaration versionnée** : `run_id`, hash court de
-config, métrique principale, conclusion. Elle ne garantit pas que le dossier détaillé
-du run est présent dans le dépôt.
+config, métrique principale, conclusion. La **preuve minimale** de chaque run cité
+(`config.yaml`, `metadata.json`, `metrics.json`, `per_item.csv`, `summary.md`,
+`log.txt`, `figures/`) est versionnée dans `results/{M1,M2,R1}/<run_id>/` ;
+`results/SHA256SUMS` en vérifie l'intégrité. Les dossiers complets restent sous
+`outputs/runs/<module>/<run_id>/` (ignoré par Git) et se régénèrent par les
+commandes des documents de résultats.
 
 | Élément | Versionné dans Git | Présent localement (sortie de run) | Régénérable par |
 |---|---|---|---|
 | ligne du registre (ce fichier) | oui | — | — |
-| `configs/`, `configs/det/m1_freeze.json` + `.sha256`, `configs/seg/m2_freeze.json` + `.sha256` | oui | — | — |
+| `results/{M1,M2,R1}/<run_id>/` (copie minimale des runs cités : 9 M1, 5 M2, 4 R1) | **oui** | oui | commandes de `M1_RESULTS.md` §9, `M2_RESULTS.md` §8, `ROBUSTNESS_RESULTS.md` §9 |
+| `results/reproducibility/` (`requirements.lock`, versions propres, sorties pytest, `ci-runs.md`) | **oui** | oui | `pytest`, `uv pip freeze`, `gh run view` (voir `results/reproducibility/README.md`) |
+| `configs/`, `configs/det/m1_freeze.json` + `.sha256`, `configs/seg/m2_freeze.json` + `.sha256`, `configs/robust/r1_config.yaml` | oui | — | — |
 | `docs/M1_RESULTS.md` (tableaux, analyse d'erreurs) | oui | — | — |
 | `docs/M2_RESULTS.md` (tableaux E1–E5, limites, commandes) | oui | — | — |
-| `outputs/runs/M1/<run_id>/` : `config.yaml`, `metadata.json`, `metrics.json`, `per_item.csv`, `summary.md`, `log.txt`, `figures/` | **non** (`outputs/` est ignoré) | oui pour les 9 runs M1, sur la machine de l'auteur | commandes de `docs/M1_RESULTS.md` §9 |
-| `outputs/runs/M2/<run_id>/` : mêmes fichiers pour E1–E5 | **non** | oui pour les 5 runs M2, sur la machine de l'auteur | commandes de `docs/M2_RESULTS.md` §8 |
-| figures d'overlays citées dans `M1_RESULTS.md` §5 | **non** | oui, sous `outputs/runs/M1/<run_id>/figures/` | `python -m evaluation.sealed_eval` |
-| figures M2 citées dans `M2_RESULTS.md` | **non** | oui, sous `outputs/runs/M2/<run_id>/figures/` et `outputs/figures_m2/<run_id>/` | `python -m seg.run_m2 --experiment e1` à `e5` |
+| `docs/ROBUSTNESS_RESULTS.md` (tableaux R1, limites, diversité) | oui | — | — |
+| `outputs/runs/M1/<run_id>/`, `outputs/runs/M2/<run_id>/`, `outputs/runs/R1/<run_id>/` (dossiers complets) | **non** (`outputs/` est ignoré) | oui, sur la machine de l'auteur | commandes des documents de résultats |
+| figures d'overlays citées dans `M1_RESULTS.md` §5 | **oui** (copie dans `results/M1/`) | oui, sous `outputs/runs/M1/<run_id>/figures/` | `python -m evaluation.sealed_eval` |
+| figures M2 citées dans `M2_RESULTS.md` | **oui** (copie dans `results/M2/`) | oui, sous `outputs/runs/M2/<run_id>/figures/` et `outputs/figures_m2/<run_id>/` | `python -m seg.run_m2 --experiment e1` à `e5` |
+| figures R1 citées dans `ROBUSTNESS_RESULTS.md` | **oui** (copie dans `results/R1/`) | oui, sous `outputs/runs/R1/<run_id>/figures/` | `python -m evaluation.run_robust --method ...` |
 
-Conséquence à écrire partout où un chiffre est cité : le **registre** atteste qu'un
-run a été exécuté et ce qu'il a conclu ; la **preuve détaillée** (métriques brutes,
-`per_item.csv`, overlays) existe localement et se régénère par le code versionné,
-mais n'est pas transportée par le dépôt. Un lecteur du dépôt seul peut rejouer les
-commandes pour l'obtenir ; il ne peut pas la consulter sans les rejouer.
+Conséquence : un chiffre cité dans la documentation est traçable par `run_id` vers
+un `metrics.json` et un `per_item.csv` versionnés dans `results/`, régénérables par
+les commandes documentées. Les tests logiciels (`pytest`, 85 tests) et les runs CI
+sont conservés dans `results/reproducibility/` ; ils valident le comportement du
+code, pas les performances ML (voir `docs/EVALUATION.md` §11).
 
 ## 4. Exemple de ligne (fictive, à ne pas citer)
 

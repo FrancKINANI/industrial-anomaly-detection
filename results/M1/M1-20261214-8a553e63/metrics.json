@@ -1,0 +1,158 @@
+{
+  "method": "patchcore-lite",
+  "dataset_label": "real_dataset",
+  "n_test": {
+    "normal": 20,
+    "defect": 63
+  },
+  "thresholds": {
+    "tau_img": 0.06863099999999998,
+    "tau_pix": 0.0428375,
+    "tau_pix_q99": 0.041437,
+    "tau_pix_q999": 0.044413999999999995
+  },
+  "image": {
+    "auroc": 1.0,
+    "ap": 0.9999999999999998,
+    "tau": 0.06863099999999998,
+    "confusion": {
+      "tp": 63,
+      "fp": 2,
+      "tn": 18,
+      "fn": 0
+    },
+    "precision": 0.9692307692307692,
+    "recall": 1.0,
+    "f1": 0.9843749999999999,
+    "false_alarm_rate": 0.1,
+    "recall_per_type": {
+      "broken_large": {
+        "detected": 20,
+        "total": 20,
+        "recall": 1.0,
+        "wilson95": [
+          0.8388698745050667,
+          1.0
+        ]
+      },
+      "broken_small": {
+        "detected": 22,
+        "total": 22,
+        "recall": 1.0,
+        "wilson95": [
+          0.8513404742740388,
+          1.0
+        ]
+      },
+      "contamination": {
+        "detected": 21,
+        "total": 21,
+        "recall": 1.0,
+        "wilson95": [
+          0.8453561767357979,
+          0.9999999999999999
+        ]
+      }
+    },
+    "n_normal": 20,
+    "n_defect": 63,
+    "bootstrap": {
+      "iterations": 1000,
+      "seed": 20260120,
+      "auroc95": [
+        1.0,
+        1.0
+      ],
+      "ap95": [
+        0.9999999999999998,
+        1.0
+      ],
+      "f1_95": [
+        0.9618320610687023,
+        1.0
+      ],
+      "recall95": [
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "pixel": {
+    "auroc": 0.9791038774579066,
+    "ap": 0.6576550798589371,
+    "dice_at_tau_pix": {
+      "n": 63,
+      "mean": 0.3791773699151883,
+      "median": 0.3867141042445836,
+      "iou_mean": 0.24490006566864567,
+      "iou_median": 0.2397058731264156
+    },
+    "dice_at_tau_q99": {
+      "n": 63,
+      "mean": 0.3650834780798008,
+      "median": 0.37351765131443876,
+      "iou_mean": 0.23377991348466975,
+      "iou_median": 0.22964752837084054
+    },
+    "dice_at_tau_q999": {
+      "n": 63,
+      "mean": 0.39396648788464783,
+      "median": 0.4001466275659824,
+      "iou_mean": 0.2568774238886304,
+      "iou_median": 0.2501145632847585
+    },
+    "false_positive_area_normal_test": {
+      "n": 20,
+      "median": 0.00562962962962963,
+      "iqr": [
+        0.0014222222222222223,
+        0.03270370370370371
+      ],
+      "max": 0.06233333333333333
+    },
+    "per_type": {
+      "broken_large": {
+        "auroc": 0.966025413463227,
+        "ap": 0.7222510904394173,
+        "dice": {
+          "n": 20,
+          "mean": 0.45528195038496955,
+          "median": 0.4589794056827379,
+          "iou_mean": 0.296933004828713,
+          "iou_median": 0.2978412980460528
+        }
+      },
+      "broken_small": {
+        "auroc": 0.9878153391454637,
+        "ap": 0.6445737675109795,
+        "dice": {
+          "n": 22,
+          "mean": 0.2775779234887955,
+          "median": 0.26415237959934584,
+          "iou_mean": 0.16444247993178907,
+          "iou_median": 0.15218114749871184
+        }
+      },
+      "contamination": {
+        "auroc": 0.9685149562661715,
+        "ap": 0.629322342225008,
+        "dice": {
+          "n": 21,
+          "mean": 0.4131343323906654,
+          "median": 0.4063825528304944,
+          "iou_mean": 0.2796337848595743,
+          "iou_median": 0.25500634016795465
+        }
+      }
+    },
+    "note": "pixel AUROC/AP computed once on all pixels; no bootstrap CI (cost), see docs"
+  },
+  "cost": {
+    "fit_seconds": 220.70967050299987,
+    "latency_ms_per_image": {
+      "median": 231.24529699998675,
+      "p95": 388.2579630001598
+    },
+    "note": "one warm-up image excluded; same machine and protocol for all methods"
+  }
+}

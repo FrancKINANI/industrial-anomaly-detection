@@ -1,0 +1,38 @@
+{
+  "run_id": "M1-20261214-595447c6",
+  "run_class": "exploratory",
+  "created_utc": "2026-12-14T17:19:08+00:00",
+  "python": "3.12.14",
+  "platform": "Linux-7.3.6-17-omarchy-x86_64-with-glibc2.44",
+  "cpu_count": 4,
+  "dataset_id": "mvtec-bottle-v1",
+  "manifest_sha256": "d892325a9d10b267112ec34612d85a56d57608d2b6e934b521efa68ede0d2be3",
+  "split_sha256": {
+    "fit": "540721e0c10987b8eb9671f99b16bfb9f7831c8456052b23ad51bc1d2bf72552",
+    "normal_val": "7e340e2b20417c7c76fe2fcab42c43ce4a321414b1a44a86d0f395bc793c5bc5"
+  },
+  "seed": 20260110,
+  "detector": {
+    "method": "hog_lbp_ocsvm",
+    "name": "local HOG/LBP + One-Class SVM",
+    "features": "HOG+LBP",
+    "dimensions": 2404,
+    "patch": 64,
+    "stride": 32,
+    "image_size": 256,
+    "nu": 0.05,
+    "gamma": "scale",
+    "image_aggregation": "max",
+    "map": "3x3 mean on 7x7 grid, bilinear to 256, bilinear to native, Gaussian sigma=4 px"
+  },
+  "fit_images": 167,
+  "validation_images": 42,
+  "versions": {
+    "numpy": "2.5.5",
+    "scikit-learn": "1.10.0",
+    "scikit-image": "0.26.0",
+    "opencv-python-headless": "5.1.0.95",
+    "pillow": "13.0.0"
+  },
+  "test_split_opened": false
+}

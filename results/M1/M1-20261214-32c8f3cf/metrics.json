@@ -1,0 +1,24 @@
+{
+  "evaluation_split": "normal_validation",
+  "n_images": 42,
+  "image_score": {
+    "mean": 0.05863433333333333,
+    "std": 0.012176408495011918,
+    "min": 0.048127,
+    "median": 0.055375,
+    "max": 0.121833,
+    "q95_candidate": 0.06863099999999998
+  },
+  "pixel_threshold_candidates": {
+    "median_q995": 0.0428375,
+    "median_q99": 0.041437,
+    "median_q999": 0.044413999999999995
+  },
+  "latency_ms_per_image": {
+    "median": 209.22000000000003,
+    "p95": 285.99299999999994
+  },
+  "fit_seconds": 363.91244986899983,
+  "peak_rss_kb": 1533180,
+  "note": "normal validation only; no test image or mask was read; no AUROC/AP here"
+}

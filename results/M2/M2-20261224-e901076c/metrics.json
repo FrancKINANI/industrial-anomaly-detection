@@ -1,0 +1,126 @@
+{
+  "module": "M2",
+  "experiment": "M2-E4",
+  "dataset_id": "mvtec-bottle-m2-v1",
+  "dataset_labels": {
+    "base_images": "real_dataset",
+    "synthetic_defects": "synthetic_dataset"
+  },
+  "statement": "K-Means ablation on synthetic defect pixels; never a detector input",
+  "n_fit_images": 167,
+  "n_synthetic_defect_images": 126,
+  "seed": 20260121,
+  "manifest_sha256": "4ff79a5172ea2f4c4076a6097f4a86e2a25b51f40985e16106f7dc549d8d789e",
+  "fit_sample_pixels": 83500,
+  "fit_sample_pixels_per_image": 500,
+  "ring_width_px": 10,
+  "ks": [
+    4,
+    8,
+    16,
+    32
+  ],
+  "per_k": {
+    "4": {
+      "inertia_J_K": 3491663.0,
+      "de76_mean_on_defect_pixels": 16.758555166305058,
+      "de76_median_on_defect_pixels": 15.558838844299316,
+      "de76_per_type": {
+        "scratch": {
+          "mean_de76": 19.816503910791305,
+          "median_de76": 20.39955711364746,
+          "n_images": 42
+        },
+        "blob": {
+          "mean_de76": 19.384391171591624,
+          "median_de76": 20.20725440979004,
+          "n_images": 42
+        },
+        "tint": {
+          "mean_de76": 11.074770416532244,
+          "median_de76": 11.379496574401855,
+          "n_images": 42
+        }
+      },
+      "contrast_loss_mean": 12.848279062583794,
+      "contrast_loss_median": 11.62602933949529,
+      "n_images": 126
+    },
+    "8": {
+      "inertia_J_K": 1703785.125,
+      "de76_mean_on_defect_pixels": 15.836503717634413,
+      "de76_median_on_defect_pixels": 14.31225299835205,
+      "de76_per_type": {
+        "scratch": {
+          "mean_de76": 18.899132819402787,
+          "median_de76": 19.903589248657227,
+          "n_images": 42
+        },
+        "blob": {
+          "mean_de76": 18.709732237316313,
+          "median_de76": 19.400341987609863,
+          "n_images": 42
+        },
+        "tint": {
+          "mean_de76": 9.90064609618414,
+          "median_de76": 9.950986385345459,
+          "n_images": 42
+        }
+      },
+      "contrast_loss_mean": 11.496228687648419,
+      "contrast_loss_median": 10.363342761993408,
+      "n_images": 126
+    },
+    "16": {
+      "inertia_J_K": 1039814.8125,
+      "de76_mean_on_defect_pixels": 14.393567668067085,
+      "de76_median_on_defect_pixels": 12.937253475189209,
+      "de76_per_type": {
+        "scratch": {
+          "mean_de76": 17.575397604987735,
+          "median_de76": 18.25433349609375,
+          "n_images": 42
+        },
+        "blob": {
+          "mean_de76": 16.90061050369626,
+          "median_de76": 17.450793266296387,
+          "n_images": 42
+        },
+        "tint": {
+          "mean_de76": 8.704694895517259,
+          "median_de76": 8.351811408996582,
+          "n_images": 42
+        }
+      },
+      "contrast_loss_mean": 9.918520788968765,
+      "contrast_loss_median": 8.733171343803406,
+      "n_images": 126
+    },
+    "32": {
+      "inertia_J_K": 656726.75,
+      "de76_mean_on_defect_pixels": 13.093581082328917,
+      "de76_median_on_defect_pixels": 11.882929801940918,
+      "de76_per_type": {
+        "scratch": {
+          "mean_de76": 16.242881877081736,
+          "median_de76": 17.006202697753906,
+          "n_images": 42
+        },
+        "blob": {
+          "mean_de76": 15.282269875208536,
+          "median_de76": 15.717969417572021,
+          "n_images": 42
+        },
+        "tint": {
+          "mean_de76": 7.755591494696481,
+          "median_de76": 7.6398022174835205,
+          "n_images": 42
+        }
+      },
+      "contrast_loss_mean": 9.09561706320716,
+      "contrast_loss_median": 7.822350025177002,
+      "n_images": 126
+    }
+  },
+  "note": "contrast_loss = mean LAB contrast between defect and surrounding ring before minus after quantization"
+}

@@ -1,0 +1,89 @@
+{
+  "module": "M2",
+  "experiment": "M2-E1",
+  "dataset_id": "synth-seg-geom-v1",
+  "dataset_label": "synthetic_dataset",
+  "note": "segmentation quality on synthetic geometric GT only; no MVTec object/part GT claim",
+  "n_images": 100,
+  "seed": 20260113,
+  "lambda_ref": 6.071836263779227,
+  "freeze_sha256": "a1657a53fdb5ec62df9a1567091af0edc5a3f8f0f9b4f41f5f66a4ca51cbf5d8",
+  "n1": {
+    "asa": {
+      "n": 100,
+      "mean": 0.9999000549316406,
+      "median": 0.9999809265136719,
+      "ci95": [
+        0.999826654434204,
+        0.9999572858810425
+      ],
+      "iterations": 1000,
+      "seed": 20260121
+    },
+    "undersegmentation_error": {
+      "n": 100,
+      "mean": 0.001055707119124389,
+      "median": 0.0001184545918464843,
+      "ci95": [
+        0.00029748511472401463,
+        0.0021402420044668354
+      ],
+      "iterations": 1000,
+      "seed": 20260121
+    },
+    "compactness": {
+      "n": 100,
+      "mean": 0.43624592747157,
+      "median": 0.43282688495614774,
+      "ci95": [
+        0.42553704543492493,
+        0.4469873674871725
+      ],
+      "iterations": 1000,
+      "seed": 20260121
+    },
+    "n_regions": {
+      "mean": 262.89,
+      "median": 264.0
+    }
+  },
+  "n2": {
+    "asa": {
+      "n": 100,
+      "mean": 0.9999000549316406,
+      "median": 0.9999809265136719,
+      "ci95": [
+        0.999826654434204,
+        0.9999572858810425
+      ],
+      "iterations": 1000,
+      "seed": 20260121
+    },
+    "undersegmentation_error": {
+      "n": 100,
+      "mean": 0.001055707119124389,
+      "median": 0.0001184545918464843,
+      "ci95": [
+        0.00029748511472401463,
+        0.0021402420044668354
+      ],
+      "iterations": 1000,
+      "seed": 20260121
+    },
+    "compactness": {
+      "n": 100,
+      "mean": 0.4344937364996654,
+      "median": 0.4311566465156774,
+      "ci95": [
+        0.42727476893758987,
+        0.44142576138335565
+      ],
+      "iterations": 1000,
+      "seed": 20260121
+    },
+    "n_regions": {
+      "mean": 5.61,
+      "median": 5.0
+    }
+  }
+}

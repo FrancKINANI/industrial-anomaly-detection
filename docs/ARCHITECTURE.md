@@ -1,6 +1,6 @@
 # Architecture
 
-**Version :** 3.2 · **Statut :** spécifié ; M1 et M2 implémentés et mesurés (données, M1, M2, évaluation, démo), R1 implémenté et mesuré (banc de robustesse), M3–M5 non créés
+**Version :** 3.3 · **Statut :** spécifié ; M1 et M2 implémentés et mesurés (données, M1, M2, évaluation, démo), R1 implémenté et mesuré dans son périmètre synthétique (banc de robustesse, 4 runs, résultats dans `docs/ROBUSTNESS_RESULTS.md`), M3–M5 non créés
 **Décisions liées :** [ADR-0001](adr/ADR-0001-perimetre-coeur-et-modules.md),
 [ADR-0017](adr/ADR-0017-isolation-des-modules.md)
 
@@ -197,6 +197,13 @@ Légende : tout ce qui n'est pas marqué « non créé » existe dans le dépôt
 composants prévus mais absents sont `src/ocr/`, `src/vid/`, `src/three_d/` et
 `src/data/synthetic/glyphs.py` (M3–M5).
 
+Les sorties complètes des runs restent sous `outputs/runs/` (ignoré par Git, car
+volumineux et régénérables). La preuve minimale des runs cités est copiée et
+versionnée sous `results/{M1,M2,R1}/<run_id>/` (`config.yaml`, `metadata.json`,
+`metrics.json`, `per_item.csv`, `summary.md`, `log.txt`, figures) ; les versions
+d'environnement et résultats de tests sont sous
+`results/reproducibility/`. Voir `results/README.md`.
+
 ## 5. Règles de dépendance
 
 1. `shared/` ne dépend d'aucun module.
@@ -231,11 +238,22 @@ l'isolation inter-modules est aujourd'hui couverte par `test_no_leakage` et
 `test_m2_data`. Les tests de non-fuite et de contrats sont écrits **avant** les
 méthodes, pas après.
 
-La suite `pytest` (85 tests) s'exécute localement et sur GitHub Actions : le
-workflow `.github/workflows/ci.yml` (fixtures synthétiques, sans dataset MVTec) a
-terminé avec succès le 2026-12-24 (run `51583645833`, 1 min 18 s). La CI valide le
-comportement logiciel ; elle n'exécute ni les expériences ML (M1/M2/R1) ni la
-génération des données.
+La suite `pytest` (85 tests) s'exécute localement, en environnement propre et sur
+GitHub Actions : le workflow `.github/workflows/ci.yml` (fixtures synthétiques, sans
+dataset MVTec) a terminé avec succès le 2026-12-24 sur le commit `9161b31`
+(run `51625331039`, 59 s) ainsi que sur le commit précédent `5bd74bf`
+(run `51583645833`).
+
+### 6.1 Tests logiciels et expériences ML — deux niveaux distincts
+
+| Objet | Ce qui est vérifié | Ce que cela ne prouve pas | Preuve conservée |
+|---|---|---|---|
+| **Tests logiciels** (`pytest`, 85 tests) | contrats, intégrité des manifestes, non-fuite, métriques sur cas connus, déterminisme des conditions R1, format des runs | aucune performance de détection, aucune robustesse, aucune généralisation industrielle | `results/reproducibility/tests-*.txt`, run CI `51625331039` |
+| **Expériences ML** (M1, M2, R1) | valeurs mesurées sur les jeux déclarés, avec seuils gelés, limites et réserves | la CI verte ne rejoue pas ces runs ; R1 ne valide que des perturbations synthétiques sur 14 bases | `results/{M1,M2,R1}/`, `M1_RESULTS.md`, `M2_RESULTS.md`, `ROBUSTNESS_RESULTS.md` |
+
+Une CI verte signifie que le code couvert se comporte comme prévu ; elle ne signifie
+ni que le modèle est robuste ni qu'il est prêt pour une ligne de production. La CI
+n'exécute ni les expériences ML (M1/M2/R1) ni la génération des données.
 
 ## 7. Ce qui est implémenté, ce qui ne l'est pas
 
@@ -245,8 +263,10 @@ ResNet18 1-NN, PatchCore-lite), `src/seg/` (M2 : SLIC/RAG/fusion, features et sc
 de région, ablation K-Means, runner E1–E5, gel), `src/evaluation/` (métriques M1,
 `m2_metrics.py`, gel, évaluation scellée, runner R1), `src/demo/` (démo hors ligne),
 `configs/det/`, `configs/seg/` et `configs/robust/` (configs et gels), `tests/`
-(85 tests) et `data/manifests/`. L'extension R1 (robustesse) est implémentée et
-mesurée : voir `docs/ROBUSTNESS_PROTOCOL.md` et `docs/STATUS.md`.
+(85 tests), `data/manifests/` et `results/` (copie versionnée des preuves des runs cités).
+L'extension R1 (robustesse) est implémentée et mesurée dans son périmètre
+synthétique déclaré : voir `docs/ROBUSTNESS_RESULTS.md`,
+`docs/ROBUSTNESS_PROTOCOL.md` et `docs/STATUS.md`.
 
 Restent spécifiés, non créés : `src/ocr/`, `src/vid/`, `src/three_d/` et leurs
 configurations. Toute performance concernant ces modules serait inventée, ce que le

@@ -1,0 +1,2 @@
+fit: 167 images in 187.84s
+scored: 42 normal validation images

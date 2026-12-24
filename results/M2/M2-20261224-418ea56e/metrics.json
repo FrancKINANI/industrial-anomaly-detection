@@ -1,0 +1,32 @@
+{
+  "module": "M2",
+  "experiment": "M2-E5",
+  "dataset_id": "mvtec-bottle-m2-v1",
+  "dataset_label": "real_dataset",
+  "n_images": 42,
+  "warmup_images": 1,
+  "lambda_ref": 6.071836263779227,
+  "cost_ms": {
+    "slic_ms": {
+      "median": 1490.1015,
+      "p95": 1536.729,
+      "mean": 1493.9393333333333
+    },
+    "rag_ms": {
+      "median": 75.7855,
+      "p95": 87.01654999999998,
+      "mean": 76.99
+    },
+    "cut_ms": {
+      "median": 37.464,
+      "p95": 42.9529,
+      "mean": 37.9924761904762
+    },
+    "total_ms": {
+      "median": 1605.0635,
+      "p95": 1654.37625,
+      "mean": 1608.9218571428569
+    }
+  },
+  "note": "single-threaded SLIC+LAB+RAG+cut timing on 42 normal validation images; feasibility only"
+}

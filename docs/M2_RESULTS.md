@@ -297,8 +297,9 @@ DATA_ROOT=/chemin/data .venv/bin/python -m seg.run_m2 --experiment e5
 
 - Le split et les manifestes M2 sont versionnés ; les images/masques générés
   (`outputs/datasets/mvtec-bottle-m2-v1/`, `data/synthetic/geom/`) et les sorties de
-  runs (`outputs/runs/M2/`, `outputs/figures_m2/`) sont ignorés par Git et
-  régénérés par ces commandes.
+  travail (`outputs/runs/M2/`, `outputs/figures_m2/`) sont ignorés par Git et
+  régénérés par ces commandes. La preuve minimale des 5 runs M2 est copiée et
+  versionnée dans `results/M2/`.
 - Un `run_id` est dérivé de l'expérience, de la config, du hash de gel et de la date
   UTC : le rejouer un autre jour crée un nouveau `run_id` sans écraser le précédent.
 - Le gel `configs/seg/m2_freeze.json` versionné n'est pas régénéré : `freeze_m2`
@@ -322,4 +323,5 @@ runs E1–E4 contiennent en plus `figures/`, dont les images sont aussi copiées
 `outputs/figures_m2/<run_id>/`. Les durées E1–E4 sont les durées `done ... in ... s`
 des `log.txt` ; celle de E5 est l'intervalle entre la création du dossier et
 l'écriture de `metadata.json` (aucune durée n'est écrite dans son `metrics.json`).
-`outputs/` n'est pas versionné mais régénérable par le §8.
+`outputs/` n'est pas versionné mais régénérable par le §8 ; la copie minimale
+versionnée des runs cités est sous `results/M2/`.

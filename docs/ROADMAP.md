@@ -1,8 +1,8 @@
 # Feuille de route
 
-**Version :** 3.2 · **Statut :** planifié ; M1, M2 et R1 exécutés (semaines 1–4), M3–M5 non commencés
-**Périmètre cible :** M1–M5 · **État réel à ce jour :** M1 `completed` (évaluation scellée mesurée, réserve déclarée), M2 `completed` (runs synthétiques et normaux enregistrés), R1 `completed` (banc de robustesse synthétique, 4 runs), M3–M5 `not_started`
-**Hypothèse de calendrier :** 13–15 h/semaine, soutenance fin janvier — hypothèse, pas engagement
+**Version :** 3.3 · **Statut :** planifié ; M1, M2 et R1 terminés dans leurs périmètres déclarés, M3–M5 non commencés
+**Périmètre cible :** M1–M5 + extension transverse R1 · **État réel à ce jour :** M1 `completed` (évaluation scellée mesurée, réserve déclarée), M2 `completed` (runs synthétiques et normaux enregistrés), R1 `completed` (banc synthétique, 4 runs R1, limites écrites), M3–M5 `not_started`
+**Hypothèse de calendrier :** 13–15 h/semaine, soutenance fin janvier — hypothèse, pas engagement ; le calendrier du §5 est indicatif, seules les dépendances du §1.1 et les preuves de sortie font foi
 
 ---
 
@@ -24,6 +24,21 @@ documentation, ni maquillés en livrables. Aucun résultat non obtenu n'est reve
 R1 est un banc de robustesse transverse à M1 et M2 : il réutilise leurs données et
 détecteurs sans modifier leurs configs gelées ni leurs résultats officiels. M3 ne
 démarre qu'après l'analyse des résultats M2 et R1.
+
+### 1.1 Dépendances réelles
+
+Les dates ne créent aucun droit à déclarer un module terminé. Les dépendances
+ci-dessous sont les conditions d'entrée effectives ; le calendrier du §5 n'est
+qu'une projection indicative.
+
+| Étape | Dépendance réelle (bloquante) | Preuve qui autorise l'étape suivante |
+|---|---|---|
+| M1 | split et manifeste vérifiés ; gel avant ouverture du test | 3 méthodes, L2 unique, `M1_RESULTS.md`, gel `23603f59…`, réserve déclarée |
+| M2 | évaluation finale M1 enregistrée (ordre de priorité) ; split M2 indépendant | `M2_RESULTS.md`, 5 runs M2, limites synthétiques écrites |
+| R1 | configs et évaluations M1/M2 gelées ; config R1 pré-déclarée | 4 runs R1, `ROBUSTNESS_RESULTS.md`, limites et diversité des données |
+| M3 | **M2 et R1 analysés** (pas seulement exécutés) | aucun travail M3 tant que cette condition n'est pas satisfaite |
+| M4 | M3 livré ou `blocked` documenté | — |
+| M5 | M4 livré ou `blocked` documenté | — |
 
 Vocabulaire partagé (identique dans `PROJECT_SPEC.md`, `STATUS.md` et les ADR) :
 
@@ -93,10 +108,17 @@ M1/M2.
 
 ## 5. Calendrier indicatif (6 semaines de production + 1 semaine tampon)
 
-Le calendrier est indicatif : une semaine peut glisser. Ce qui ne glisse pas : M1 est
-clos avant le démarrage des modules, et le gel précède l'ouverture du test. La
-semaine tampon n'est pas comptée dans l'estimation de 84–90 h ; elle absorbe les
-aléas ou prolonge le rapport.
+Le calendrier est **indicatif et subordonné au §1.1** : une semaine peut glisser et
+aucune date ne remplace une preuve de sortie. Si le temps se resserre, les modules
+non commencés restent `not_started` et sont déclarés comme tels. Ce qui ne glisse
+pas : M1 est clos avant le démarrage des modules, le gel précède l'ouverture du test,
+et M3 ne démarre qu'après l'analyse de M2 et R1. La semaine tampon n'est pas comptée
+dans l'estimation de 84–90 h ; elle absorbe les aléas ou prolonge le rapport.
+
+**État au 2026-12-24 :** semaines 1 à 4 réalisées dans leurs périmètres déclarés
+(M1 clos avec réserve, M2 clos dans son périmètre synthétique, R1 clos dans son
+périmètre synthétique) ; la suite du calendrier (M3–M5) reste une projection non
+commencée — `not_started` — et ne démarre qu'après l'analyse de M2 et R1.
 
 ### Semaine 1 — M1 données et baseline (14 h)
 
@@ -192,7 +214,7 @@ scellée, seuils gelés, analyse d'erreurs, distinction réel/synthétique, run 
 | J4 — gel | configs hashées, seuils figés, test non lu | `frozen: true`, hash, date |
 | J5 — évaluation | test ouvert une fois, métriques + IC | `metrics.json`, `per_item.csv`, figures |
 | J6 — modules | chaque module livré a métriques + figure + commande | `STATUS.md` + runs M2–M5 |
-| J6-R1 — robustesse | 4 runs R1 enregistrés, métriques par condition, IC par bloc, limites écrites | `outputs/runs/R1/` + `STATUS.md` |
+| J6-R1 — robustesse | 4 runs R1 enregistrés, métriques par condition, IC par bloc, limites écrites | `results/R1/` (copie versionnée), `outputs/runs/R1/`, `docs/ROBUSTNESS_RESULTS.md`, `STATUS.md` |
 | J7 — livraison | reproduction propre, rapport relu, soutenance répétée | checklist `REPRODUCIBILITY.md` |
 
 ## 8. Risques

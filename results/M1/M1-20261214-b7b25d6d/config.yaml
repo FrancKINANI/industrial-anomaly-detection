@@ -1,0 +1,21 @@
+method: resnet-nn
+dataset: mvtec-bottle-v1
+freeze_sha256: 23603f59bb62c81becaf1cf08746ba3ef003fb6e9e1fc8d1d8bd4d2e68529d49
+tau_img: 0.08149524999999996
+tau_pix: 0.033669500000000005
+detector_config:
+  module: M1
+  dataset: mvtec-bottle-v1
+  image_size: 256
+  layers:
+  - layer2
+  - layer3
+  grid: 32
+  bank_seed: 20260110
+  bank_cap: 20000
+  coreset_ratio: 0.01
+  coreset_cap: 20000
+  map_sigma_px: 4
+  method: resnet-nn
+  nu: null
+  features: null

@@ -1,6 +1,6 @@
 # Protocole d'évaluation
 
-**Version :** 3.1 · **Statut :** spécifié ; conventions appliquées à M1 et M2 (métriques calculées et publiées dans `docs/M1_RESULTS.md` et `docs/M2_RESULTS.md`), M3–M5 non mesurés
+**Version :** 3.2 · **Statut :** spécifié ; conventions appliquées à M1 et M2 (métriques calculées et publiées dans `docs/M1_RESULTS.md` et `docs/M2_RESULTS.md`) et à R1 (résultats dans `docs/ROBUSTNESS_RESULTS.md`), M3–M5 non mesurés
 **Décisions liées :** [ADR-0004](adr/ADR-0004-split-et-seuil.md),
 [ADR-0005](adr/ADR-0005-evaluation-image-et-pixel.md)
 
@@ -137,8 +137,12 @@ scellé M1 et ne modifie aucun résultat M1/M2. Détail du protocole :
 - M1 pixel R1 est calculé sur le pool des **42 images défectueuses uniquement**,
   sans les normales comme négatifs pixellaires : il n'est **pas directement
   comparable** à l'AUROC pixel M1 officiel (qui inclut les 83 images de test).
-- **Statut :** protocole prêt (données, manifeste, runner, tests), **aucun run R1
-  exécuté** ; aucune valeur R1 n'est publiable tant qu'un run n'est pas enregistré.
+- **Statut (révision 2026-12-24) :** protocole exécuté — quatre runs `final` R1
+  (`hog-lbp`, `resnet-nn`, `patchcore-lite`, `m2`) enregistrés et copiés dans
+  `results/R1/`. Les métriques, IC indicatifs et limites sont analysés dans
+  `docs/ROBUSTNESS_RESULTS.md`. R1 reste une extension `synthetic_dataset` : il ne
+  modifie pas les métriques officielles M1/M2 et ne constitue pas une validation
+  industrielle.
 
 ### Révision — 2026-12-24
 
@@ -280,7 +284,9 @@ outputs/runs/<module>/<run_id>/
 ```
 
 Une valeur du rapport est retrouvable par : `run_id` → `metrics.json` →
-`per_item.csv` → commande documentée.
+`per_item.csv` → commande documentée. Pour les runs cités, cette preuve minimale est
+aussi copiée dans `results/{M1,M2,R1}/<run_id>/` (versionnée) ; `outputs/` reste la
+sortie de travail ignorée. Voir `results/README.md` et `docs/REPRODUCIBILITY.md`.
 
 ## 10. Auto-évaluation avant rendu
 
@@ -296,3 +302,17 @@ Une valeur du rapport est retrouvable par : `run_id` → `metrics.json` →
       bootstrap par source (IC indicatifs, pas de conclusion sur de petits écarts).
 - [ ] Aucune phrase ne transforme une observation en garantie industrielle.
 - [ ] Les figures sont régénérables depuis les sorties sauvegardées.
+
+## 11. Tests logiciels et expériences ML — ne pas confondre
+
+| Niveau | Objet | Ce qu'il établit | Ce qu'il n'établit pas |
+|---|---|---|---|
+| **Tests logiciels** (`pytest`, 85 tests) | contrats, intégrité, non-fuite, formules de métriques sur cas connus, déterminisme R1 | le code se comporte comme prévu sur les cas couverts | aucune performance de détection, aucune robustesse, aucune généralité |
+| **Expériences ML M1/M2** | runs sur test scellé M1 / jeux synthétiques M2 | les valeurs mesurées dans leur protocole et leurs limites | pas une validation industrielle, pas une autre catégorie |
+| **Expériences R1** | 4 runs sur perturbations synthétiques de 14 bases | sensibilité mesurée aux conditions déclarées ; effet de la banque augmentée | pas de nouvelles données indépendantes, pas de variation géométrique/réelle, pas de garantie de production |
+
+Une suite de tests verte et une CI verte ne disent rien sur la robustesse du modèle :
+elles disent seulement que le code couvert fonctionne. Inversement, un chiffre ML
+n'est publiable qu'avec son `run_id`, son jeu déclaré (`real_dataset` /
+`synthetic_dataset`), son effectif et ses limites. Les preuves des deux niveaux sont
+conservées dans `results/reproducibility/` et `results/{M1,M2,R1}/`.

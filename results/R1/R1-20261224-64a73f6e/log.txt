@@ -1,0 +1,45 @@
+patchcore-lite clean: fit on 167 normal images in 261.3s
+patchcore-lite clean clean none: image AUROC 0.7976, pixel AUROC 0.9733
+patchcore-lite clean clean illum_norm: image AUROC 0.6097, pixel AUROC 0.7578
+patchcore-lite clean clean median3: image AUROC 0.7840, pixel AUROC 0.9722
+patchcore-lite clean dark none: image AUROC 0.7117, pixel AUROC 0.8807
+patchcore-lite clean dark illum_norm: image AUROC 0.6054, pixel AUROC 0.7114
+patchcore-lite clean dark median3: image AUROC 0.7100, pixel AUROC 0.8801
+patchcore-lite clean uneven_light none: image AUROC 0.6548, pixel AUROC 0.8219
+patchcore-lite clean uneven_light illum_norm: image AUROC 0.5969, pixel AUROC 0.7286
+patchcore-lite clean uneven_light median3: image AUROC 0.6522, pixel AUROC 0.8211
+patchcore-lite clean low_contrast none: image AUROC 0.6981, pixel AUROC 0.8873
+patchcore-lite clean low_contrast illum_norm: image AUROC 0.6122, pixel AUROC 0.7408
+patchcore-lite clean low_contrast median3: image AUROC 0.7032, pixel AUROC 0.8845
+patchcore-lite clean gaussian_noise none: image AUROC 0.8214, pixel AUROC 0.9485
+patchcore-lite clean gaussian_noise illum_norm: image AUROC 0.5646, pixel AUROC 0.7290
+patchcore-lite clean gaussian_noise median3: image AUROC 0.7585, pixel AUROC 0.9418
+patchcore-lite clean blur none: image AUROC 0.7874, pixel AUROC 0.9719
+patchcore-lite clean blur illum_norm: image AUROC 0.6344, pixel AUROC 0.7567
+patchcore-lite clean blur median3: image AUROC 0.7874, pixel AUROC 0.9714
+patchcore-lite clean combined none: image AUROC 0.5952, pixel AUROC 0.8556
+patchcore-lite clean combined illum_norm: image AUROC 0.5170, pixel AUROC 0.7087
+patchcore-lite clean combined median3: image AUROC 0.5680, pixel AUROC 0.8523
+patchcore-lite augmented: fit on 251 normal images in 462.8s
+patchcore-lite augmented clean none: image AUROC 0.8231, pixel AUROC 0.9644
+patchcore-lite augmented clean illum_norm: image AUROC 0.6250, pixel AUROC 0.8963
+patchcore-lite augmented clean median3: image AUROC 0.7959, pixel AUROC 0.9637
+patchcore-lite augmented dark none: image AUROC 0.7925, pixel AUROC 0.9663
+patchcore-lite augmented dark illum_norm: image AUROC 0.6063, pixel AUROC 0.8148
+patchcore-lite augmented dark median3: image AUROC 0.7704, pixel AUROC 0.9657
+patchcore-lite augmented uneven_light none: image AUROC 0.7900, pixel AUROC 0.9647
+patchcore-lite augmented uneven_light illum_norm: image AUROC 0.6012, pixel AUROC 0.8493
+patchcore-lite augmented uneven_light median3: image AUROC 0.7500, pixel AUROC 0.9643
+patchcore-lite augmented low_contrast none: image AUROC 0.7389, pixel AUROC 0.9583
+patchcore-lite augmented low_contrast illum_norm: image AUROC 0.6216, pixel AUROC 0.8820
+patchcore-lite augmented low_contrast median3: image AUROC 0.7449, pixel AUROC 0.9567
+patchcore-lite augmented gaussian_noise none: image AUROC 0.7993, pixel AUROC 0.9597
+patchcore-lite augmented gaussian_noise illum_norm: image AUROC 0.6259, pixel AUROC 0.8717
+patchcore-lite augmented gaussian_noise median3: image AUROC 0.8350, pixel AUROC 0.9542
+patchcore-lite augmented blur none: image AUROC 0.8197, pixel AUROC 0.9626
+patchcore-lite augmented blur illum_norm: image AUROC 0.6446, pixel AUROC 0.8939
+patchcore-lite augmented blur median3: image AUROC 0.8189, pixel AUROC 0.9619
+patchcore-lite augmented combined none: image AUROC 0.8095, pixel AUROC 0.9636
+patchcore-lite augmented combined illum_norm: image AUROC 0.6701, pixel AUROC 0.8177
+patchcore-lite augmented combined median3: image AUROC 0.7908, pixel AUROC 0.9635
+done patchcore-lite R1 in 2365.5s

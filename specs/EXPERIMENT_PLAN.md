@@ -1,7 +1,7 @@
 # Experiment Plan
 
-**Version:** 3.1
-**Status:** specification (v3.1). M1 executed: three methods, frozen thresholds, one sealed L2 evaluation recorded; measured values in `docs/M1_RESULTS.md`. M2 executed: E1–E5 runs recorded; measured values in `docs/M2_RESULTS.md`. R1 robustness extension: data generator, versioned manifest, runner and tests present; **no R1 run executed yet** (see §14 and `docs/ROBUSTNESS_PROTOCOL.md`). This plan stays normative. M3–M5 `not_started`.
+**Version:** 3.2
+**Status:** specification (v3.2). M1 executed: three methods, frozen thresholds, one sealed L2 evaluation recorded; measured values in `docs/M1_RESULTS.md`. M2 executed: E1–E5 runs recorded; measured values in `docs/M2_RESULTS.md`. R1 robustness extension executed in its declared synthetic scope: four `final` R1 runs recorded (`results/R1/`, `docs/ROBUSTNESS_RESULTS.md`, see §14); it never reads the sealed M1 test and does not modify M1/M2 official results. This plan stays normative. M3–M5 `not_started`; M3 starts only after the M2 and R1 analyses.
 **Normative role:** this file is the English technical reference for experiments. It must not contradict `PROJECT_SPEC.md`; the French documents explain and operate it.
 **Companion documents:** `DATA_PROTOCOL.md` (data), `EVALUATION.md` (metric conventions), `REPRODUCIBILITY.md` (run record).
 
@@ -204,7 +204,7 @@ Record: dataset version/source and integrity check; split seed and hash; package
 
 Formalize repeatable latency/memory benchmarks across hardware and optimization settings; compare ONNX only against the same baseline, inputs, and measurement procedure. Multi-category or multi-dataset comparisons require explicit split and protocol documentation. Phase B does not retroactively change Phase A results.
 
-## 14. R1 — robustness extension (implemented, not executed)
+## 14. R1 — robustness extension (implemented and executed, synthetic scope)
 
 **Goal.** Measure the robustness of the three M1 detectors and of the M2 region score
 to controlled photometric degradations and blur, and test whether adding perturbed
@@ -247,12 +247,17 @@ diagnostic, not an operating point calibrated for those conditions. M1 pixel
 AUROC/AP in R1 pool the 42 defective images only (no normal pixel negatives) and are
 not directly comparable to the official M1 pixel AUROC.
 
-**Run class and status.** R1 runs use module `R1` (`outputs/runs/R1/<run_id>/`) and
-`run_class: final` inside their own pre-declared benchmark; they are never final M1
-sealed-test runs (`m1_official_test_used: false`, `test_split_opened: false`,
-`m1_test_masks_opened: false`). Data generator, manifest, configuration, runner and
-tests are present; no R1 run is recorded, so no robustness value is citable.
-Full French protocol, treatments and limits: `docs/ROBUSTNESS_PROTOCOL.md`.
+**Run class and status (revised 2026-12-24).** R1 runs use module `R1`
+(`outputs/runs/R1/<run_id>/`) and `run_class: final` inside their own pre-declared
+benchmark; they are never final M1 sealed-test runs (`m1_official_test_used: false`,
+`test_split_opened: false`, `m1_test_masks_opened: false`). Data generator, manifest,
+configuration, runner and tests are present; the four `final` R1 runs (`hog-lbp`,
+`resnet-nn`, `patchcore-lite`, `m2`) are recorded from clean tree `9161b31`
+(`git_dirty: false`) and copied into `results/R1/`. Measured values, indicative CIs
+and limits are in `docs/ROBUSTNESS_RESULTS.md`; they only support the declared
+synthetic scope (14 bases, photometric/blur perturbations), not an industrial
+robustness claim. Full French protocol, treatments and limits:
+`docs/ROBUSTNESS_PROTOCOL.md`.
 
 ## Revision — 2026-12-24 (M2 execution)
 

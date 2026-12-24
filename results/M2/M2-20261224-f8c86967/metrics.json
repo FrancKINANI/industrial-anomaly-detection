@@ -1,0 +1,477 @@
+{
+  "module": "M2",
+  "experiment": "M2-E3",
+  "dataset_id": "mvtec-bottle-m2-v1",
+  "dataset_labels": {
+    "base_images": "real_dataset",
+    "synthetic_defects": "synthetic_dataset"
+  },
+  "statement": "localization is measured on synthetic defects, not on MVTec defects",
+  "n_fit_images": 167,
+  "n_normal_val_images": 42,
+  "n_synthetic_defect_images": 126,
+  "split_seed": 20260111,
+  "defect_seed": 20260112,
+  "freeze_sha256": "a1657a53fdb5ec62df9a1567091af0edc5a3f8f0f9b4f41f5f66a4ca51cbf5d8",
+  "manifest_sha256": "4ff79a5172ea2f4c4076a6097f4a86e2a25b51f40985e16106f7dc549d8d789e",
+  "lambda_ref": 6.071836263779227,
+  "tau_n3": 1.1713259285688395,
+  "tau_n3_convention": "linear interpolation; proposal if score >= tau",
+  "tau_n3_quantile": 0.95,
+  "normal_val_regions": {
+    "n_regions_total": 970,
+    "n_at_or_above_tau": 49,
+    "score_median": 0.5534201413393021,
+    "score_max": 2.4975204944610594
+  },
+  "region_models": {
+    "N1": {
+      "feature_names": [
+        "mean_L",
+        "mean_a",
+        "mean_b",
+        "std_L",
+        "std_a",
+        "std_b",
+        "grad_mean",
+        "lbp_0",
+        "lbp_1",
+        "lbp_2",
+        "lbp_3",
+        "lbp_4",
+        "lbp_5",
+        "lbp_6",
+        "lbp_7",
+        "lbp_8",
+        "lbp_9",
+        "area_fraction"
+      ],
+      "dimensions": 18,
+      "n_fit_regions": 40688,
+      "k": 5,
+      "k_sensitivity": [
+        1,
+        5,
+        10
+      ],
+      "clip": 5.0,
+      "normalizer": "robust z-score (median, IQR/1.349), clipped to +/-5",
+      "score": "mean Euclidean distance to k nearest normal regions",
+      "normalizer_median": [
+        33.08161349967651,
+        1.448940286303479,
+        -3.645930026609564,
+        2.723088114595583,
+        1.8228800003033054,
+        2.462433072907181,
+        1.6758028761918897,
+        0.018135261350996384,
+        0.03734530989068687,
+        0.03240270570570261,
+        0.10607882311080338,
+        0.14742589183275967,
+        0.12615184410788177,
+        0.08220236892392391,
+        0.05222285569491955,
+        0.16836889191304247,
+        0.07007830199510345,
+        0.003788888888888889
+      ],
+      "normalizer_scale": [
+        57.20639065435587,
+        1.924473474574142,
+        4.420187662406152,
+        2.6538084029123903,
+        1.1002812956402128,
+        1.1709364436016594,
+        1.7142413934606098,
+        0.02693313807723433,
+        0.04537706617127076,
+        0.02977574116543941,
+        0.08801999950162977,
+        0.14537856709101732,
+        0.10871542954443586,
+        0.0728404548663569,
+        0.053224674549452004,
+        0.6052394449912427,
+        0.08336583446648621,
+        0.0009069360934940378
+      ]
+    },
+    "N2": {
+      "feature_names": [
+        "mean_L",
+        "mean_a",
+        "mean_b",
+        "std_L",
+        "std_a",
+        "std_b",
+        "grad_mean",
+        "lbp_0",
+        "lbp_1",
+        "lbp_2",
+        "lbp_3",
+        "lbp_4",
+        "lbp_5",
+        "lbp_6",
+        "lbp_7",
+        "lbp_8",
+        "lbp_9",
+        "area_fraction"
+      ],
+      "dimensions": 18,
+      "n_fit_regions": 3999,
+      "k": 5,
+      "k_sensitivity": [
+        1,
+        5,
+        10
+      ],
+      "clip": 5.0,
+      "normalizer": "robust z-score (median, IQR/1.349), clipped to +/-5",
+      "score": "mean Euclidean distance to k nearest normal regions",
+      "normalizer_median": [
+        40.76287770377186,
+        1.3398294380228262,
+        -1.2667641775607261,
+        6.6429576917648525,
+        2.1290948847164204,
+        3.157767699108753,
+        2.8637799990127135,
+        0.013159885040084708,
+        0.028233590733590733,
+        0.030065359477124184,
+        0.12766735763931228,
+        0.259448275862069,
+        0.18957947116791882,
+        0.07291991274540355,
+        0.040887559212166545,
+        0.08233638282899367,
+        0.05304678998911861,
+        0.009288888888888888
+      ],
+      "normalizer_scale": [
+        36.45743152263573,
+        1.7320607076492178,
+        3.9469764800522946,
+        7.209726195484595,
+        0.7874677951498981,
+        1.2158738172494283,
+        1.3014635519940567,
+        0.016249195511124942,
+        0.03207552923726854,
+        0.027577820480368036,
+        0.05077445218948993,
+        0.08734345114160534,
+        0.06587321882496079,
+        0.06550317492827161,
+        0.038994717952724016,
+        0.2777178313460682,
+        0.05871646049391564,
+        0.01440985091837575
+      ]
+    }
+  },
+  "pixel_level": {
+    "N1": {
+      "auroc": 0.932610844770075,
+      "ap": 0.37849440575000753,
+      "per_type": {
+        "scratch": {
+          "auroc": 0.8583161754360032,
+          "ap": 0.017555522144637216,
+          "n_images": 42
+        },
+        "blob": {
+          "auroc": 0.9801214431358575,
+          "ap": 0.12136184175143078,
+          "n_images": 42
+        },
+        "tint": {
+          "auroc": 0.9309817793530794,
+          "ap": 0.5051794667769248,
+          "n_images": 42
+        }
+      },
+      "sensitivity_k": {
+        "1": {
+          "auroc": 0.9330302016008611,
+          "ap": 0.391529661209006
+        },
+        "5": {
+          "auroc": 0.932610844770075,
+          "ap": 0.37849440575000753
+        },
+        "10": {
+          "auroc": 0.9299229361139772,
+          "ap": 0.3687589506018294
+        }
+      },
+      "per_image_auroc": {
+        "n": 126,
+        "mean": 0.9048772586664551,
+        "median": 0.9560415082474081,
+        "ci95": [
+          0.8819506981913725,
+          0.9252745067605542
+        ],
+        "iterations": 1000,
+        "seed": 20260121
+      },
+      "per_image_ap": {
+        "n": 126,
+        "mean": 0.19904190476546257,
+        "median": 0.07464929590890199,
+        "ci95": [
+          0.15486212900046142,
+          0.24471997703229312
+        ],
+        "iterations": 1000,
+        "seed": 20260121
+      }
+    },
+    "N2": {
+      "auroc": 0.7852141766599039,
+      "ap": 0.3115282739297486,
+      "per_type": {
+        "scratch": {
+          "auroc": 0.5838198664052456,
+          "ap": 0.000302797575726995,
+          "n_images": 42
+        },
+        "blob": {
+          "auroc": 0.7080428834466979,
+          "ap": 0.024104626670635464,
+          "n_images": 42
+        },
+        "tint": {
+          "auroc": 0.7922231364668905,
+          "ap": 0.36685742781411007,
+          "n_images": 42
+        }
+      },
+      "sensitivity_k": {
+        "1": {
+          "auroc": 0.791236713197639,
+          "ap": 0.3131662110041997
+        },
+        "5": {
+          "auroc": 0.7852141766599039,
+          "ap": 0.3115282739297486
+        },
+        "10": {
+          "auroc": 0.7811296923540175,
+          "ap": 0.3110739565533207
+        }
+      },
+      "per_image_auroc": {
+        "n": 126,
+        "mean": 0.6529078038309156,
+        "median": 0.651632302794054,
+        "ci95": [
+          0.6110496704262768,
+          0.6980719024286433
+        ],
+        "iterations": 1000,
+        "seed": 20260121
+      },
+      "per_image_ap": {
+        "n": 126,
+        "mean": 0.127009072373428,
+        "median": 0.0018597137268461842,
+        "ci95": [
+          0.08541501474542623,
+          0.1691112665677859
+        ],
+        "iterations": 1000,
+        "seed": 20260121
+      }
+    }
+  },
+  "proposals_N3": {
+    "definition": "N2 region with score >= tau_n3; correct proposal if IoU with exact synthetic mask >= 0.5",
+    "overall": {
+      "n_images": 126,
+      "total_proposals": 238,
+      "true_positive_proposals": 13,
+      "false_positive_proposals": 225,
+      "images_with_correct_proposal": 13,
+      "precision": 0.0546218487394958,
+      "recall": 0.10317460317460317,
+      "iou_threshold": 0.5
+    },
+    "per_type": {
+      "scratch": {
+        "n_images": 42,
+        "total_proposals": 62,
+        "true_positive_proposals": 0,
+        "false_positive_proposals": 62,
+        "images_with_correct_proposal": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "iou_threshold": 0.5
+      },
+      "blob": {
+        "n_images": 42,
+        "total_proposals": 65,
+        "true_positive_proposals": 0,
+        "false_positive_proposals": 65,
+        "images_with_correct_proposal": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "iou_threshold": 0.5
+      },
+      "tint": {
+        "n_images": 42,
+        "total_proposals": 111,
+        "true_positive_proposals": 13,
+        "false_positive_proposals": 98,
+        "images_with_correct_proposal": 13,
+        "precision": 0.11711711711711711,
+        "recall": 0.30952380952380953,
+        "iou_threshold": 0.5
+      }
+    }
+  },
+  "fusion_comparison": {
+    "per_image_auroc_N1_minus_N2": {
+      "n": 126,
+      "mean": -0.25196945483553984,
+      "median": -0.21949100057581877,
+      "ci95": [
+        -0.2939675047025151,
+        -0.20535850942636566
+      ],
+      "iterations": 1000,
+      "seed": 20260121
+    },
+    "lost_examples": [
+      {
+        "id": "scratch/071.png",
+        "type": "scratch",
+        "source": "train/good/071.png",
+        "mask_pixels": 54,
+        "auroc_N1": 0.9656551520444299,
+        "ap_N1": 0.0018546079056115962,
+        "auroc_N2": 0.07811940549123025,
+        "ap_N2": 6.666666666666667e-05,
+        "n_proposals_n2": 3,
+        "n_correct_proposals_n2": 0,
+        "image_detected_n2": 0,
+        "max_score_n2": 1.4802714824676513,
+        "n2_region_area_median": 6647.0
+      },
+      {
+        "id": "scratch/004.png",
+        "type": "scratch",
+        "source": "train/good/004.png",
+        "mask_pixels": 78,
+        "auroc_N1": 0.972396724622865,
+        "ap_N1": 0.003231419338801889,
+        "auroc_N2": 0.13225038954368445,
+        "ap_N2": 9.62962962962963e-05,
+        "n_proposals_n2": 0,
+        "n_correct_proposals_n2": 0,
+        "image_detected_n2": 0,
+        "max_score_n2": 1.0930825233459474,
+        "n2_region_area_median": 7890.0
+      }
+    ],
+    "best_preserved_example": {
+      "id": "blob/039.png",
+      "type": "blob",
+      "source": "train/good/039.png",
+      "mask_pixels": 686,
+      "auroc_N1": 0.9988762087397476,
+      "ap_N1": 0.27385229540918166,
+      "auroc_N2": 0.9988762087397475,
+      "ap_N2": 0.27385229540918166,
+      "n_proposals_n2": 7,
+      "n_correct_proposals_n2": 0,
+      "image_detected_n2": 0,
+      "max_score_n2": 2.842342567443848,
+      "n2_region_area_median": 6848.5
+    },
+    "note": "score maps before (N1 superpixel) and after (N2 merged region) fusion"
+  },
+  "image_score_diagnostic": {
+    "normal_val_max_region_score": {
+      "mean": 1.345035281635466,
+      "median": 1.2726791858673097,
+      "max": 2.4975204944610594
+    },
+    "defect_max_region_score": {
+      "mean": 2.1598500361518256,
+      "median": 1.5339607119560241,
+      "max": 8.194979095458985
+    },
+    "auroc_normal_val_vs_synthetic_defect": 0.6698790627362057,
+    "normal_val_alert_rate_at_tau_n3": 0.6428571428571429,
+    "defect_alert_rate_at_tau_n3": 0.7857142857142857,
+    "note": "diagnostic only: max N2 region score, not an M2 detector claim"
+  },
+  "size_relation": {
+    "defect_area_px": {
+      "n": 126,
+      "mean": 2146.0873015873017,
+      "median": 410.5,
+      "q25": 128.25,
+      "q75": 3600.25,
+      "min": 29.0,
+      "max": 11241.0
+    },
+    "defect_area_px_per_type": {
+      "scratch": {
+        "n": 42,
+        "mean": 173.14285714285714,
+        "median": 115.5,
+        "q25": 76.5,
+        "q75": 263.5,
+        "min": 29.0,
+        "max": 518.0
+      },
+      "blob": {
+        "n": 42,
+        "mean": 420.07142857142856,
+        "median": 296.0,
+        "q25": 148.0,
+        "q75": 670.0,
+        "min": 61.0,
+        "max": 1127.0
+      },
+      "tint": {
+        "n": 42,
+        "mean": 5845.047619047619,
+        "median": 5301.0,
+        "q25": 3613.5,
+        "q75": 7960.75,
+        "min": 1911.0,
+        "max": 11241.0
+      }
+    },
+    "n2_region_area_px": {
+      "n": 3041,
+      "mean": 33561.328510358435,
+      "median": 7504.0,
+      "q25": 3619.0,
+      "q75": 18344.0,
+      "min": 1407.0,
+      "max": 464710.0
+    },
+    "defect_area_over_image_median_region_area": {
+      "n": 126,
+      "mean": 0.32168143660599635,
+      "median": 0.0486944594109415,
+      "q25": 0.015496119785935696,
+      "q75": 0.5157365407382256,
+      "min": 0.0032921810699588477,
+      "max": 2.3601607472575212
+    },
+    "fraction_images_defect_smaller_than_median_region": 0.8968253968253969
+  },
+  "cost": {
+    "fit_feature_seconds": 221.4720468989999,
+    "fit_seconds": 0.12222204200043052,
+    "eval_seconds_126_images": 178.0942454369997
+  }
+}

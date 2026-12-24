@@ -222,8 +222,9 @@ approximativement **où**, pas **quel contour**.
 
 Chaque run contient `config.yaml`, `metadata.json`, `metrics.json`, `per_item.csv`,
 `summary.md`, `log.txt` et, pour les runs finaux, `figures/` (bonne localisation,
-fausse alerte, localisation faible). Les sorties ne sont pas versionnées
-(`outputs/` est ignoré) ; elles se régénèrent par les commandes ci-dessous.
+fausse alerte, localisation faible). Les sorties de travail restent sous `outputs/`
+(ignoré par Git) ; la copie versionnée des preuves des runs finaux cités est dans
+`results/M1/` et se régénère par les commandes ci-dessous.
 
 ## 9. Reproduction
 

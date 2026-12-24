@@ -1,6 +1,6 @@
 # Protocole de données
 
-**Version :** 3.1 · **Statut :** spécifié ; données M1 et M2 générées, validées et utilisées par leurs runs ; jeu de robustesse R1 généré et manifesté (non évalué) ; M3–M5 non générées
+**Version :** 3.2 · **Statut :** spécifié ; données M1 et M2 générées, validées et utilisées par leurs runs ; jeu de robustesse R1 généré, manifesté et évalué (4 runs R1) ; M3–M5 non générées
 **Décisions liées :** [ADR-0002](adr/ADR-0002-normal-only-test-scelle.md),
 [ADR-0004](adr/ADR-0004-split-et-seuil.md),
 [ADR-0017](adr/ADR-0017-isolation-des-modules.md)
@@ -145,6 +145,10 @@ bottle/
 ```
 
 - Compteurs officiels : 209 / 20 / 20 / 22 / 21, soit 292 images et 63 défauts.
+  Les 209 `train/good` et 20 `test/good` sont donc le matériel normal total
+  (229 images normales) ; le test officiel M1 en contient 20.
+- Cadrage et taille : images RGB 900 × 900 px, vue de dessus de bouteilles sur fond
+  unique, sans variation multi-caméra/multi-éclairage dans le jeu source.
 - Dimensions et format vérifiés au chargement (PNG, RGB) ; toute image illisible
   bloque le run.
 
@@ -243,7 +247,7 @@ MVTec ne fournit pas de segmentation objet/part. Le protocole distingue :
 - Chaque tableau de résultats M2 porte les deux étiquettes et la phrase : « la
   localisation est mesurée sur des défauts synthétiques, pas sur les défauts MVTec ».
 
-### 5.6 R1 — jeu de robustesse `synth-bottle-robust-v1` (extension, non évaluée)
+### 5.6 R1 — jeu de robustesse `synth-bottle-robust-v1` (extension évaluée)
 
 - Dérivé **exclusivement** du split M2 (`mvtec-bottle-m2-v1`, seed `20260111`) et des
 défauts synthétiques M2 (seed `20260112`) : aucune image ni aucun masque du test M1.
@@ -257,13 +261,21 @@ défauts synthétiques M2 (seed `20260112`) : aucune image ni aucun masque du te
   - `eval_normal` : 14 sources `normal_val` × 7 conditions = 98 images ;
   - `eval_defect` : 14 sources × 3 défauts synthétiques M2 × 7 conditions = 294
     images (masques exacts conservés, perturbations sans transformation géométrique).
+- Volumétrie exacte du jeu généré : **770 fichiers PNG** (476 images + 294 masques),
+  **411 352 745 octets** de contenu (~392 Mio ; 395 Mo sur disque), plus le manifeste
+  versionné de 356 670 octets listant 476 entrées et 770 fichiers.
 - Conditions : `clean`, `dark`, `uneven_light`, `low_contrast`, `gaussian_noise`,
   `blur`, `combined` (paramètres dans `configs/robust/r1_config.yaml`).
 - Étiquetage : base `real_dataset` ; images perturbées et masques `synthetic_dataset`.
 - Sorties générées sous `outputs/datasets/synth-bottle-robust-v1/` (ignoré par Git) ;
   commande : `DATA_ROOT=/chemin/data python -m data.synthetic.robustness`.
 - Détail complet du protocole, des traitements et des réserves :
-  `docs/ROBUSTNESS_PROTOCOL.md`. Aucun run R1 n'est exécuté à ce jour.
+  `docs/ROBUSTNESS_PROTOCOL.md`. Les quatre runs R1 (`hog-lbp`, `resnet-nn`,
+  `patchcore-lite`, `m2`) sont exécutés, enregistrés et copiés dans `results/R1/` ;
+  résultats et limites dans `docs/ROBUSTNESS_RESULTS.md`.
+- **Diversité :** les 84 copies `fit_augmented` sont des variantes synthétiques de
+  84 sources `fit` (une copie par source), pas 84 nouveaux échantillons indépendants ;
+  elles ne remplacent pas l'acquisition de données réelles supplémentaires (R2).
 
 ## 6. M3 — formes et OCR (`synthetic_dataset`)
 

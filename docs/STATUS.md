@@ -1,17 +1,17 @@
 # État réel du projet
 
 **Dernière mise à jour :** 2026-12-24
-**Version documentaire :** 3.1
+**Version documentaire :** 3.2
 **Statut global :** **M1 et M2 terminés. M1 : trois méthodes évaluées une fois sur le
 test scellé, seuils gelés avant lecture, erreurs analysées. M2 : SLIC/RAG/fusion,
-score de région et ablation K-Means mesurés sur données synthétiques.** M3–M5 restent
-`not_started`. Les résultats et leurs limites sont dans
-[M1_RESULTS.md](M1_RESULTS.md) et [M2_RESULTS.md](M2_RESULTS.md). La suite de tests
-(85 tests) s'exécute localement ; le workflow GitHub Actions (`.github/workflows/ci.yml`,
-fixtures synthétiques uniquement) est configuré mais pas encore exécuté (non poussé).
-Une extension **R1 — robustesse** (jeu
-`synth-bottle-robust-v1` et runner) est préparée mais **non exécutée** : voir
-[ROBUSTNESS_PROTOCOL.md](ROBUSTNESS_PROTOCOL.md).
+score de région et ablation K-Means mesurés sur données synthétiques. R1 : banc de
+robustesse synthétique exécuté (4 runs `final` R1, banques propre/augmentée,
+IC par bloc indicatifs).** M3–M5 restent `not_started` ; M3 ne commence qu'après
+l'analyse de M2 et R1, désormais disponible. Les résultats et leurs limites sont
+dans [M1_RESULTS.md](M1_RESULTS.md), [M2_RESULTS.md](M2_RESULTS.md) et
+[ROBUSTNESS_RESULTS.md](ROBUSTNESS_RESULTS.md). La suite de tests (85 tests) est
+verte localement, en environnement propre et sur GitHub Actions (runs `51583645833`
+et `51625331039`). Les preuves des runs cités (9 M1, 5 M2, 4 R1) sont copiées dans `results/`.
 
 Ce fichier est le registre de vérité de l'avancement. Il est mis à jour à chaque
 frontière de module, avant toute rédaction de résultat. Le rapport et le README
@@ -35,15 +35,18 @@ doivent raconter la même chose que ce tableau.
 |---|---|---|---|---|---|
 | **M1 — DET** | 3 méthodes, image/pixel, test scellé | `completed` (réserve §7 de `M1_RESULTS.md`) | 6 `exploratory` + 3 `final` | 60 tests à la clôture M1 (85 aujourd'hui, suite complète) ; seuils gelés (`23603f59…`) ; L2 mesuré (AUROC image 0,940 / 1,000 / 1,000), analyse d'erreurs, démo hors ligne | résultats par catégorie, IC pixel, mémoire dans les runs finaux |
 | **M2 — SEG** | SLIC/RAG/fusion, score de région, GT synthétique | `completed` | 1 `validation` (E2) + 4 `final` (E1, E3, E4, E5) | 85 tests verts (suite complète) ; gel λ `a1657a53…` ; E1 GT géométrique, E2 courbe $N(\lambda)$/stabilité, E3 défauts synthétiques et perte par fusion, E4 ablation K-Means, E5 coût ; figures et limites dans `M2_RESULTS.md` | aucune GT objet/part sur MVTec réel : localisation mesurée sur défauts synthétiques seulement |
+| **R1 — ROBUSTESSE** | perturbations photométriques/flou, banques propre/augmentée, M1 + score de région M2 | `completed` (périmètre `synthetic_dataset`, 14 bases) | 4 `final` R1 (`hog-lbp`, `resnet-nn`, `patchcore-lite`, `m2`) | `results/R1/` ; `ROBUSTNESS_RESULTS.md` ; `git_dirty: false` ; 476 images / 294 masques / 770 PNG ; block bootstrap par base ; limites écrites | 14 bases seulement, IC indicatifs, pas de position/rotation/zoom/reflets/compression, 84 copies augmentées non indépendantes ; aucune validation industrielle |
 | **M3 — OCR** | templates, morphologie, 1-NN | `not_started` | aucun | aucune | tout |
 | **M4 — VID** | 3 fonds, LK, MeanShift | `not_started` | aucun | aucune | tout |
 | **M5 — 3D** | SGBM, SfM, lumière structurée, ToF | `not_started` | aucun | aucune | tout |
 
-**M1 est clos** (avec sa réserve de protocole déclarée) et **M2 est clos** dans son
-périmètre déclaré : ses métriques sont mesurées sur des données synthétiques, jamais
-sur les défauts MVTec ni sur le test M1. M3 peut démarrer ; aucun module M3–M5 ne
-démarre avant que le module précédent ait produit son jeu de métriques, sauf décision
-explicite consignée ici.
+**M1 est clos** (avec sa réserve de protocole déclarée), **M2 est clos** dans son
+périmètre déclaré, et **R1 est clos** dans son périmètre synthétique déclaré : les
+métriques M2 sont mesurées sur des données synthétiques, jamais sur les défauts
+MVTec ni sur le test M1 ; R1 porte sur 14 bases sources et des perturbations
+photométriques/flou. La condition d'entrée de M3 (analyse de M2 et R1) est remplie,
+mais **M3 n'a pas démarré** : il reste `not_started` et sera le prochain travail si
+le temps le permet.
 
 ## 3. Ce qui est spécifié, implémenté, mesuré
 
@@ -64,9 +67,9 @@ la référence normative ; `implémenté` = code et tests présents dans le dép
 | M2 — features et score de région | `specs/EXPERIMENT_PLAN.md` §7 | oui | oui (`src/seg/features.py`) | oui (`M2_RESULTS.md` E3) |
 | M2 — ablation K-Means | `specs/EXPERIMENT_PLAN.md` §7, ADR-0008 | oui | oui (`src/seg/quantize.py`) | oui (`M2_RESULTS.md` E4) |
 | métriques et conventions | `docs/EVALUATION.md` | oui | oui (`src/evaluation/`, `m2_metrics.py`) | oui (M1 et M2) |
-| structure des runs | `docs/REPRODUCIBILITY.md` | oui | oui (`shared/run.py`) | oui (9 runs M1, 5 runs M2) |
-| intégration continue | `.github/workflows/ci.yml` | oui | oui (workflow CI) | `pytest` sur fixtures, sans dataset MVTec ; 85 tests verts localement ; workflow configuré, non encore exécuté (non poussé) |
-| R1 — robustesse (perturbations + banque augmentée) | `specs/EXPERIMENT_PLAN.md` §14, `docs/ROBUSTNESS_PROTOCOL.md` | oui | oui (générateur, manifeste, runner, 7 tests) | **non** (aucun run R1 exécuté) |
+| structure des runs | `docs/REPRODUCIBILITY.md` | oui | oui (`shared/run.py`) | oui (9 runs M1, 5 runs M2, 4 runs R1 ; copies versionnées dans `results/`) |
+| intégration continue | `.github/workflows/ci.yml` | oui | oui (workflow CI) | `pytest` sur fixtures, sans dataset MVTec ; 85 tests verts localement, en environnement propre et en CI (`51583645833`, `51625331039`) |
+| R1 — robustesse (perturbations + banque augmentée) | `specs/EXPERIMENT_PLAN.md` §14, `docs/ROBUSTNESS_PROTOCOL.md` | oui | oui (générateur, manifeste, runner, 7 tests) | **oui** : 4 runs `final` R1 dans `results/R1/`, résultats et limites dans `ROBUSTNESS_RESULTS.md` |
 | contrats logiciels | `docs/ARCHITECTURE.md` | oui | partiel (`Detector`, runs, `seg` ; `ocr/vid/three_d` absents) | — |
 | M3–M5 (protocoles, données, méthodes) | `specs/EXPERIMENT_PLAN.md` §8–§10 | oui | non | non |
 | rapport et soutenance | `docs/REPORT_OUTLINE.md` | oui (plan) | non | — |
@@ -87,14 +90,17 @@ Le détail par module est dans `specs/PROJECT_SPEC.md` §7 et `docs/ROADMAP.md` 
 
 ## 5. Ce que le projet ne revendique pas
 
-- La CI n'exécute ni les runs M1/M2 ni la génération de données : le dataset MVTec
+- La CI n'exécute ni les runs M1/M2/R1 ni la génération de données : le dataset MVTec
   n'est pas dans le dépôt. Elle valide la suite `pytest` sur fixtures synthétiques ;
-  une CI verte ne prouve pas la régénération des résultats scientifiques.
-- Aucune performance de robustesse R1 n'est revendiquée : les données et le code R1
-  existent, mais aucun run R1 n'est enregistré et aucune métrique n'est publiée.
-- R1 ne lit jamais le test scellé M1 ni ses masques ; ses images d'évaluation sont
-  des perturbations de 14 bases normales et de défauts synthétiques M2, pas un
-  échantillon indépendant.
+  une CI verte ne prouve pas la régénération ni la robustesse des résultats
+  scientifiques. Les tests logiciels et les expériences ML sont distingués dans
+  `docs/EVALUATION.md` §11.
+- R1 mesure une robustesse **synthétique limitée** : 4 runs sur `synth-bottle-robust-v1`
+  (14 bases sources, perturbations photométriques/flou, banque propre 167 vs augmentée
+  251 images) ; les IC par bloc sont indicatifs et aucune robustesse industrielle
+  n'est revendiquée. R1 ne lit jamais le test scellé M1 ni ses masques ; ses images
+  d'évaluation sont des perturbations de 14 bases normales et de défauts synthétiques
+  M2, pas un échantillon indépendant.
 - Aucune performance d'OCR, de suivi ou de 3D : M3–M5 sont `not_started`.
 - Pour M1, seules les performances publiées dans `M1_RESULTS.md` sont revendiquées,
   pour `bottle` uniquement (83 images de test, 63 défauts) ; aucune généralisation à
@@ -106,6 +112,11 @@ Le détail par module est dans `specs/PROJECT_SPEC.md` §7 et `docs/ROADMAP.md` 
   MVTec réels. M2 n'a jamais lu le test M1 ni ses masques.
 - Aucune généralisation au-delà de `bottle` et des données déclarées.
 - Aucune validation industrielle, certification, ou fonctionnement temps réel.
+- **Conclusion déclarée :** le système n'est **pas prêt pour une utilisation
+  industrielle réelle** à ce stade. Décision : geler M1 (ne pas refaire le test
+  scellé), ne pas chercher immédiatement un dataset plus grand, analyser M2 et R1
+  dans leurs limites synthétiques, puis décider d'une éventuelle acquisition de
+  données réelles (R2) ; M3 reste `not_started`.
 - Aucune reproduction fidèle de PatchCore : la cible est **PatchCore-lite**, nommée
   comme telle.
 
@@ -125,6 +136,8 @@ Le détail par module est dans `specs/PROJECT_SPEC.md` §7 et `docs/ROADMAP.md` 
 | 2026-12-24 | CI GitHub Actions ajoutée (`.github/workflows/ci.yml` : `pytest` sur Python 3.12, fixtures synthétiques sans dataset MVTec) ; incohérences documentaires corrigées : noms de tests et chemins dans `ARCHITECTURE.md`, effectif historique M1 (60 tests à la clôture, 78 aujourd'hui), mention CI dans `README.md` / `REPRODUCIBILITY.md` | workflow CI ; 78 tests verts localement |
 | 2026-12-24 | Extension R1 (robustesse) : générateur `data.synthetic.robustness`, manifeste `synth-bottle-robust-v1` (476 images, 294 masques, 770 fichiers), config `configs/robust/r1_config.yaml`, runner `evaluation.run_robust` et tests `test_robustness.py` présents ; protocole documenté (`docs/ROBUSTNESS_PROTOCOL.md`, `specs/EXPERIMENT_PLAN.md` §14) ; **aucun run R1 exécuté** → statut `in_progress`, non mesuré ; suite complète 84 tests verts | `pytest` (84 passed) ; `docs/ROBUSTNESS_PROTOCOL.md` |
 | 2026-12-24 | Audit de cohérence R1 : block bootstrap par image source (14 bases) implémenté dans `evaluation.run_robust` et testé ; exception `final` R1 explicitée (`specs/EXPERIMENT_PLAN.md` §11, `docs/REPRODUCIBILITY.md` §4) ; mentions CI corrigées (workflow configuré, non exécuté tant que non poussé) ; précisions `tau_N3` sur `normal_val` propre et non-comparabilité du pixel M1 R1 ; suite 85 tests verts localement | `pytest` (85 passed) ; `docs/ROBUSTNESS_PROTOCOL.md` |
+| 2026-12-24 | R1 exécuté depuis l'arbre propre `9161b31` : 4 runs `final` R1 (`hog-lbp`, `resnet-nn`, `patchcore-lite`, `m2`), `git_dirty: false` ; dataset 476 images / 294 masques / 770 PNG (411 352 745 octets) ; résultats et limites dans `ROBUSTNESS_RESULTS.md` | `results/R1/` ; `outputs/runs/R1/` ; `EXPERIMENT_TRACKER.md` |
+| 2026-12-24 | Réconciliation documentaire (`ARCHITECTURE`, `ROADMAP`, `STATUS`, specs) : M1/M2/R1 statuts alignés, ordre M1 → M2 → R1 → M3 → M4/M5, M3 `not_started` après analyse M2/R1 ; preuves des runs cités versionnées dans `results/` ; dépendances épinglées et tests/CI conservés | `results/README.md`, `results/reproducibility/` ; 85 tests verts localement, en environnement propre et en CI |
 
 ## 7. Règle d'honnêteté
 

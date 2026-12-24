@@ -1,6 +1,6 @@
 # Reproductibilité
 
-**Version :** 3.1 · **Statut :** spécifié ; commandes M1 et M2 en service (§6), R1 préparé non exécuté, M3–M5 prévues
+**Version :** 3.2 · **Statut :** spécifié ; commandes M1, M2 et R1 en service (§6), preuves des runs cités copiées dans `results/`, M3–M5 prévues
 **Décisions liées :** [ADR-0004](adr/ADR-0004-split-et-seuil.md),
 [ADR-0006](adr/ADR-0006-budget-cpu-first.md)
 
@@ -86,6 +86,14 @@ outputs/runs/<module>/<run_id>/
   une exécution de la config R1 pré-déclarée sur le jeu `synthetic_dataset`
   `synth-bottle-robust-v1` (sans test scellé) ; un run R1 `final` n'est jamais un run
   final M1 et n'est jamais combiné aux métriques officielles M1/M2.
+- **Conservation versionnée.** `outputs/` reste ignoré (images, masques, caches et
+  runs complets volumineux). Pour chaque run cité, une copie de la preuve minimale
+  est versionnée sous `results/{M1,M2,R1}/<run_id>/` : `config.yaml`,
+  `metadata.json`, `metrics.json`, `per_item.csv`, `summary.md`, `log.txt` et
+  `figures/`. Les configurations et gels canoniques restent sous `configs/`, les
+  manifestes sous `data/manifests/`. Les versions de dépendances, les preuves de
+  tests et les runs CI sont sous `results/reproducibility/` ; l'intégrité de la
+  copie est vérifiable avec `results/SHA256SUMS`.
 
 ## 5. Determinisme d'un split
 
@@ -139,30 +147,51 @@ Le détail, les runs cités et les écarts de protocole sont dans `docs/M1_RESUL
 **Intégration continue :** le workflow `.github/workflows/ci.yml` exécute `pytest`
 sur Python 3.12 à chaque push et pull request. Il ne télécharge pas le dataset MVTec
 (absent du dépôt) : les tests utilisent des fixtures synthétiques et les manifestes
-versionnés. Une CI verte valide la suite unitaire, pas la régénération des runs M1/M2
-qui reste locale avec `DATA_ROOT`. Tant que le workflow n'est pas poussé sur le dépôt
-distant, aucune exécution CI n'existe : la validation reste locale.
+versionnés. Une CI verte valide la suite unitaire, pas la régénération des runs
+M1/M2/R1 qui reste locale avec `DATA_ROOT`. Exécutions vérifiées sur le dépôt
+distant : run `51625331039` (succès, 2026-12-24, commit `9161b31`, 59 s) et run
+`51583645833` (succès, commit `5bd74bf`). Le journal des runs est conservé dans
+`results/reproducibility/ci-runs.md`.
 
-**R1 — robustesse (préparé, non exécuté).** Le jeu `synth-bottle-robust-v1` et son
-manifeste se régénèrent par `DATA_ROOT=/chemin/data python -m data.synthetic.robustness` ;
-les runs se lancent par `DATA_ROOT=/chemin/data python -m evaluation.run_robust --method hog-lbp`
-(ou `resnet-nn`, `patchcore-lite`, `m2`). Aucun run R1 n'est enregistré à ce jour ;
-réserve statistique (pseudo-réplication sur 14 bases) dans `docs/ROBUSTNESS_PROTOCOL.md`.
+**Environnement propre vérifié.** La suite complète a aussi été exécutée dans un
+clone propre du commit `9161b31` avec un venv neuf
+(`uv venv` + `uv pip install -e ".[dev,ml]"`, torch CPU résolu en `2.16.0+cpu`) :
+85 tests verts. Les versions exactes de l'environnement local des runs sont dans
+`results/reproducibility/requirements.lock` ; les versions résolues en environnement
+propre et la sortie de test sont dans `results/reproducibility/`. Cette vérification
+ne prétend pas réexécuter les expériences ML ni garantir une égalité numérique
+inter-versions.
+
+**R1 — robustesse (exécuté).** Le jeu `synth-bottle-robust-v1` et son manifeste se
+régénèrent par `DATA_ROOT=/chemin/data python -m data.synthetic.robustness` ; les
+quatre runs se lancent par
+`DATA_ROOT=/chemin/data python -m evaluation.run_robust --method hog-lbp`
+(ou `resnet-nn`, `patchcore-lite`, `m2`). Les quatre runs `final` R1 sont enregistrés
+sous `outputs/runs/R1/` et copiés dans `results/R1/` avec `git_dirty: false` ;
+résultats, réserves statistiques (14 bases, block bootstrap) et limites dans
+`docs/ROBUSTNESS_RESULTS.md` et `docs/ROBUSTNESS_PROTOCOL.md`.
 
 ## 7. Checklist avant évaluation finale
 
-- [ ] Compteurs du dataset conformes au manifeste et hash vérifié.
-- [ ] Split régénéré deux fois → listes identiques (test automatisé).
-- [ ] Aucun `fit()` n'accepte un chemin de test (test automatisé).
-- [ ] Config gelée et hashée ; seuils image et pixel issus de la validation normale.
-- [ ] `metadata.json` complet : dataset, seed, split, versions, matériel, commit.
-- [ ] Trois répétitions d'un run de contrôle donnent des métriques stables à ± la
-      tolérance déclarée.
-- [ ] Suite `pytest` verte localement (le workflow CI est configuré ; il ne s'exécute
-      qu'après push).
-- [ ] Une reproduction en environnement propre a été tentée depuis les instructions.
-- [ ] Les figures du rapport se régénèrent depuis `outputs/`.
-- [ ] Le run est marqué `final` avant l'ouverture L2 du test.
+- [x] Compteurs du dataset conformes au manifeste et hash vérifié (tests et
+      `validate_dataset`).
+- [x] Split régénéré deux fois → listes identiques (test automatisé).
+- [x] Aucun `fit()` n'accepte un chemin de test (test automatisé).
+- [x] Config gelée et hashée ; seuils image et pixel issus de la validation normale.
+- [ ] `metadata.json` complet sur **tous** les runs cités : M2 et R1 enregistrent
+      `git_commit` et `git_dirty` ; les runs `final` M1 (2026-12-14) sont antérieurs
+      à l'ajout de ces champs — limite déclarée, non reconstituée.
+- [ ] Trois répétitions d'un run de contrôle : non exécutées pour M2 et R1
+      (réserve déclarée, aucun invariant de stabilité n'est revendiqué).
+- [x] Suite `pytest` verte localement (85 tests), en environnement propre (85 tests)
+      et sur GitHub Actions (`51625331039`).
+- [ ] Reproduction complète des runs ML en environnement propre : seule la suite de
+      tests y a été rejouée ; les runs M1/M2/R1 ont été exécutés dans l'environnement
+      local documenté.
+- [x] Les figures citées sont copiées dans `results/` et régénérables depuis les
+      runs/`outputs/`.
+- [x] Run marqué `final` avant l'ouverture L2 du test M1 ; exception R1 déclarée
+      (§4).
 
 ## 8. Ce qui casse la reproductibilité
 
@@ -180,6 +209,27 @@ La reproductibilité bit-à-bit n'est pas garantie sur CPU multi-thread. La
 reproductibilité **scientifique** — mêmes données, mêmes choix, mêmes conclusions à
 la variabilité déclarée — est l'objectif, et elle est vérifiée par un run
 `reproduction`, pas supposée.
+
+## Révision — 2026-12-24 (conservation des preuves, tests et R1)
+
+- **Artefacts versionnés.** Les runs complets restent dans `outputs/runs/` (ignoré),
+  mais la preuve minimale des runs cités est copiée dans `results/{M1,M2,R1}/` :
+  configurations, métadonnées, métriques JSON, `per_item.csv`, résumés, logs et
+  figures. `results/SHA256SUMS` permet de vérifier l'intégrité de la copie.
+- **Environnement de référence.** `results/reproducibility/requirements.lock` fixe
+  les versions de l'environnement local qui a produit les runs (notamment
+  `torch==2.9.1+cpu`, `torchvision==0.24.1+cpu`, `numpy==2.5.5`,
+  `scikit-learn==1.10.0`, `scikit-image==0.26.0`).
+- **Tests et CI.** 85 tests verts localement et dans un venv propre construit depuis
+  le commit `9161b31` ; CI GitHub Actions verte sur `5bd74bf` (run `51583645833`) et
+  `9161b31` (run `51625331039`). Sorties conservées dans
+  `results/reproducibility/`.
+- **Séparation des preuves.** Un test vert valide le comportement logiciel ; il ne
+  valide pas une performance ML. Les métriques M1/M2/R1 restent des résultats
+  expérimentaux avec leurs limites propres (`docs/EVALUATION.md`, §11).
+- **R1 exécuté.** Les quatre runs R1 `final` sont enregistrés et copiés dans
+  `results/R1/` ; résultats et limites dans `docs/ROBUSTNESS_RESULTS.md`. La
+  vérification en environnement propre n'a pas rejoué les runs ML complets.
 
 ## Révision — 2026-12-24 (exécution M2)
 

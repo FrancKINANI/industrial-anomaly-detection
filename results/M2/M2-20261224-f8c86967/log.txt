@@ -1,0 +1,6 @@
+E3: extracted fit features for 167 images in 221.5s
+E3: fitted N1 bank (40688 regions) and N2 bank (3999 regions) in 0.1s
+E3: tau_N3=1.171326 from 970 normal-val regions (49 at or above); synthetic defect masks not opened before this point
+E3: verified synthetic defect manifest, 126 images
+E3: scored 126 synthetic defect images in 178.1s
+done E3 in 467.8s

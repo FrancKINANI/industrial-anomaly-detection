@@ -1,0 +1,45 @@
+resnet-nn clean: fit on 167 normal images in 20.6s
+resnet-nn clean clean none: image AUROC 0.7832, pixel AUROC 0.9676
+resnet-nn clean clean illum_norm: image AUROC 0.6259, pixel AUROC 0.7721
+resnet-nn clean clean median3: image AUROC 0.7517, pixel AUROC 0.9675
+resnet-nn clean dark none: image AUROC 0.7219, pixel AUROC 0.8934
+resnet-nn clean dark illum_norm: image AUROC 0.6071, pixel AUROC 0.7259
+resnet-nn clean dark median3: image AUROC 0.7347, pixel AUROC 0.8935
+resnet-nn clean uneven_light none: image AUROC 0.6590, pixel AUROC 0.8352
+resnet-nn clean uneven_light illum_norm: image AUROC 0.6207, pixel AUROC 0.7423
+resnet-nn clean uneven_light median3: image AUROC 0.6565, pixel AUROC 0.8349
+resnet-nn clean low_contrast none: image AUROC 0.7500, pixel AUROC 0.9003
+resnet-nn clean low_contrast illum_norm: image AUROC 0.6250, pixel AUROC 0.7561
+resnet-nn clean low_contrast median3: image AUROC 0.7304, pixel AUROC 0.8982
+resnet-nn clean gaussian_noise none: image AUROC 0.7738, pixel AUROC 0.9460
+resnet-nn clean gaussian_noise illum_norm: image AUROC 0.5255, pixel AUROC 0.7416
+resnet-nn clean gaussian_noise median3: image AUROC 0.7585, pixel AUROC 0.9387
+resnet-nn clean blur none: image AUROC 0.7704, pixel AUROC 0.9681
+resnet-nn clean blur illum_norm: image AUROC 0.6259, pixel AUROC 0.7712
+resnet-nn clean blur median3: image AUROC 0.7704, pixel AUROC 0.9678
+resnet-nn clean combined none: image AUROC 0.5867, pixel AUROC 0.8711
+resnet-nn clean combined illum_norm: image AUROC 0.6105, pixel AUROC 0.7224
+resnet-nn clean combined median3: image AUROC 0.5544, pixel AUROC 0.8682
+resnet-nn augmented: fit on 251 normal images in 22.8s
+resnet-nn augmented clean none: image AUROC 0.7645, pixel AUROC 0.9646
+resnet-nn augmented clean illum_norm: image AUROC 0.6250, pixel AUROC 0.9064
+resnet-nn augmented clean median3: image AUROC 0.7457, pixel AUROC 0.9642
+resnet-nn augmented dark none: image AUROC 0.7594, pixel AUROC 0.9605
+resnet-nn augmented dark illum_norm: image AUROC 0.6088, pixel AUROC 0.8335
+resnet-nn augmented dark median3: image AUROC 0.7423, pixel AUROC 0.9597
+resnet-nn augmented uneven_light none: image AUROC 0.8070, pixel AUROC 0.9760
+resnet-nn augmented uneven_light illum_norm: image AUROC 0.6020, pixel AUROC 0.8641
+resnet-nn augmented uneven_light median3: image AUROC 0.7747, pixel AUROC 0.9756
+resnet-nn augmented low_contrast none: image AUROC 0.7415, pixel AUROC 0.9413
+resnet-nn augmented low_contrast illum_norm: image AUROC 0.6293, pixel AUROC 0.8923
+resnet-nn augmented low_contrast median3: image AUROC 0.7296, pixel AUROC 0.9411
+resnet-nn augmented gaussian_noise none: image AUROC 0.7789, pixel AUROC 0.9532
+resnet-nn augmented gaussian_noise illum_norm: image AUROC 0.5986, pixel AUROC 0.8762
+resnet-nn augmented gaussian_noise median3: image AUROC 0.7942, pixel AUROC 0.9488
+resnet-nn augmented blur none: image AUROC 0.7653, pixel AUROC 0.9653
+resnet-nn augmented blur illum_norm: image AUROC 0.6412, pixel AUROC 0.9058
+resnet-nn augmented blur median3: image AUROC 0.7560, pixel AUROC 0.9650
+resnet-nn augmented combined none: image AUROC 0.7840, pixel AUROC 0.9592
+resnet-nn augmented combined illum_norm: image AUROC 0.6463, pixel AUROC 0.8282
+resnet-nn augmented combined median3: image AUROC 0.7602, pixel AUROC 0.9578
+done resnet-nn R1 in 2192.5s

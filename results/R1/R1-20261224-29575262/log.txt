@@ -1,0 +1,45 @@
+hog-lbp clean: fit on 167 normal images in 126.9s
+hog-lbp clean clean none: image AUROC 0.5842, pixel AUROC 0.7432
+hog-lbp clean clean illum_norm: image AUROC 0.5060, pixel AUROC 0.5480
+hog-lbp clean clean median3: image AUROC 0.5995, pixel AUROC 0.7486
+hog-lbp clean dark none: image AUROC 0.6003, pixel AUROC 0.8036
+hog-lbp clean dark illum_norm: image AUROC 0.4983, pixel AUROC 0.5264
+hog-lbp clean dark median3: image AUROC 0.6003, pixel AUROC 0.7659
+hog-lbp clean uneven_light none: image AUROC 0.4906, pixel AUROC 0.5059
+hog-lbp clean uneven_light illum_norm: image AUROC 0.4881, pixel AUROC 0.5020
+hog-lbp clean uneven_light median3: image AUROC 0.4949, pixel AUROC 0.5000
+hog-lbp clean low_contrast none: image AUROC 0.5672, pixel AUROC 0.7809
+hog-lbp clean low_contrast illum_norm: image AUROC 0.4864, pixel AUROC 0.5526
+hog-lbp clean low_contrast median3: image AUROC 0.5408, pixel AUROC 0.7210
+hog-lbp clean gaussian_noise none: image AUROC 0.4388, pixel AUROC 0.4528
+hog-lbp clean gaussian_noise illum_norm: image AUROC 0.3622, pixel AUROC 0.4847
+hog-lbp clean gaussian_noise median3: image AUROC 0.3163, pixel AUROC 0.4993
+hog-lbp clean blur none: image AUROC 0.6207, pixel AUROC 0.5934
+hog-lbp clean blur illum_norm: image AUROC 0.5204, pixel AUROC 0.4951
+hog-lbp clean blur median3: image AUROC 0.6148, pixel AUROC 0.5940
+hog-lbp clean combined none: image AUROC 0.5816, pixel AUROC 0.5140
+hog-lbp clean combined illum_norm: image AUROC 0.7449, pixel AUROC 0.4472
+hog-lbp clean combined median3: image AUROC 0.5629, pixel AUROC 0.5178
+hog-lbp augmented: fit on 251 normal images in 270.5s
+hog-lbp augmented clean none: image AUROC 0.6003, pixel AUROC 0.6966
+hog-lbp augmented clean illum_norm: image AUROC 0.5672, pixel AUROC 0.5342
+hog-lbp augmented clean median3: image AUROC 0.6097, pixel AUROC 0.6941
+hog-lbp augmented dark none: image AUROC 0.5876, pixel AUROC 0.7608
+hog-lbp augmented dark illum_norm: image AUROC 0.4983, pixel AUROC 0.5186
+hog-lbp augmented dark median3: image AUROC 0.5910, pixel AUROC 0.7391
+hog-lbp augmented uneven_light none: image AUROC 0.4966, pixel AUROC 0.4931
+hog-lbp augmented uneven_light illum_norm: image AUROC 0.5000, pixel AUROC 0.4935
+hog-lbp augmented uneven_light median3: image AUROC 0.5077, pixel AUROC 0.4834
+hog-lbp augmented low_contrast none: image AUROC 0.5808, pixel AUROC 0.7465
+hog-lbp augmented low_contrast illum_norm: image AUROC 0.4413, pixel AUROC 0.5403
+hog-lbp augmented low_contrast median3: image AUROC 0.5595, pixel AUROC 0.6977
+hog-lbp augmented gaussian_noise none: image AUROC 0.3895, pixel AUROC 0.4852
+hog-lbp augmented gaussian_noise illum_norm: image AUROC 0.3520, pixel AUROC 0.5405
+hog-lbp augmented gaussian_noise median3: image AUROC 0.3095, pixel AUROC 0.5283
+hog-lbp augmented blur none: image AUROC 0.6224, pixel AUROC 0.5466
+hog-lbp augmented blur illum_norm: image AUROC 0.5085, pixel AUROC 0.4903
+hog-lbp augmented blur median3: image AUROC 0.6259, pixel AUROC 0.5511
+hog-lbp augmented combined none: image AUROC 0.5238, pixel AUROC 0.5396
+hog-lbp augmented combined illum_norm: image AUROC 0.7619, pixel AUROC 0.4715
+hog-lbp augmented combined median3: image AUROC 0.5170, pixel AUROC 0.5187
+done hog-lbp R1 in 2737.8s

@@ -1,0 +1,2 @@
+E1: 100 geometric images in 51.1s
+done E1 in 53.6s

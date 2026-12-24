@@ -1,7 +1,7 @@
 # Project Specification: Industrial Visual Anomaly Detection
 
-**Version:** 3.0
-**Status:** Documentation baseline (v3.0). **M1 complete: data layer, three detectors, frozen thresholds and one sealed L2 evaluation measured (image and pixel). Results, error analysis and a declared protocol deviation are in `docs/M1_RESULTS.md`.** **M2 complete: SLIC/RAG/fusion, region score, synthetic geometric and defect evaluations measured; results and limits are in `docs/M2_RESULTS.md`.** M3–M5 are `not_started`.
+**Version:** 3.1
+**Status:** Documentation baseline (v3.1). **M1 complete: data layer, three detectors, frozen thresholds and one sealed L2 evaluation measured (image and pixel). Results, error analysis and a declared protocol deviation are in `docs/M1_RESULTS.md`.** **M2 complete: SLIC/RAG/fusion, region score, synthetic geometric and defect evaluations measured; results and limits are in `docs/M2_RESULTS.md`.** **R1 robustness extension executed: four `final` R1 benchmark runs on `synth-bottle-robust-v1` (`synthetic_dataset`, 14 source bases), results and limits in `docs/ROBUSTNESS_RESULTS.md`; it does not modify M1/M2 official results.** M3–M5 are `not_started`.
 **Owner:** Solo final-year AI-track project for examination and professional portfolio
 **Timebox:** see §12 — estimates are planning inputs, not a delivery commitment
 **Dataset scope:** MVTec AD `bottle` for M1/M2; synthetic and optional light public datasets for M3–M5
@@ -92,12 +92,14 @@ module.
 
 ## 3. Target scope, execution order and progression
 
-**Target scope:** M1, M2, M3, M4, M5. The ambition is not reduced in advance.
+**Target scope:** M1, M2, M3, M4, M5, plus the transverse R1 robustness extension to M1/M2. The ambition is not reduced in advance.
 
-**Execution order:** M1 first (scientific core), then M2, M3, M4, M5. Modules have no
-software dependency on each other, so the order is a priority decision, not a
-technical constraint. Each module is time-boxed; remaining time determines depth, not
-the scope definition.
+**Execution order:** M1 first (scientific core), then M2, then R1 (robustness
+benchmark of M1/M2, without changing their frozen configs or official results), then
+M3, M4, M5. Modules have no software dependency on each other, so the order is a
+priority decision, not a technical constraint; M3 starts only after M2 and R1 have
+been analysed. Each step is time-boxed; remaining time determines depth, not the
+scope definition.
 
 **Progression rule:** a module may be left `not_started`, `in_progress` or
 `partially_completed`. At the deadline, the report presents the real state. No
@@ -260,6 +262,19 @@ A module is `completed` only when **all** of the following hold:
 - K-Means quantization ablation reports the contrast loss on defect pixels.
 - Conclusion states the relation between region size and defect size, including
   defects lost by merging.
+
+### R1 — robustness extension (transverse, `synthetic_dataset`)
+
+- Pre-declared configuration `configs/robust/r1_config.yaml`; never reads the sealed
+  M1 test split or its masks and never changes M1/M2 frozen configs or results.
+- Four `final` R1 runs — `hog-lbp`, `resnet-nn`, `patchcore-lite`, `m2` — on
+  `synth-bottle-robust-v1`: 14 source bases, 98 evaluation normals, 294 synthetic
+  defects, 84 perturbed `fit` copies added only to the `augmented` bank.
+- Metrics per condition and test-time treatment, image-AUROC block-bootstrap
+  intervals by source base, explicit `synthetic_dataset` label, and written limits
+  (14 bases, photometric/blur perturbations only, no industrial validation).
+- Results and analysis: `docs/ROBUSTNESS_RESULTS.md`; protocol:
+  `docs/ROBUSTNESS_PROTOCOL.md`.
 
 ### M3 — shapes and OCR
 

@@ -1,0 +1,5 @@
+E2: 42 normal validation images, split seed 20260111
+baseline SLIC+RAG pass: 39.6s
+grid 20 values [0.0000, 70.3064], pooled median edge weight 4.1592, lambda_ref 6.0718
+stability pass with neighbor compactness [9, 11]
+done E2 in 280.8s
