@@ -1,7 +1,7 @@
 # Experiment Plan
 
-**Version:** 3.0
-**Status:** specification (v3.0). M1 executed: three methods, frozen thresholds, one sealed L2 evaluation recorded; measured values in `docs/M1_RESULTS.md`. M2 executed: E1–E5 runs recorded; measured values in `docs/M2_RESULTS.md`. This plan stays normative. M3–M5 `not_started`.
+**Version:** 3.1
+**Status:** specification (v3.1). M1 executed: three methods, frozen thresholds, one sealed L2 evaluation recorded; measured values in `docs/M1_RESULTS.md`. M2 executed: E1–E5 runs recorded; measured values in `docs/M2_RESULTS.md`. R1 robustness extension: data generator, versioned manifest, runner and tests present; **no R1 run executed yet** (see §14 and `docs/ROBUSTNESS_PROTOCOL.md`). This plan stays normative. M3–M5 `not_started`.
 **Normative role:** this file is the English technical reference for experiments. It must not contradict `PROJECT_SPEC.md`; the French documents explain and operate it.
 **Companion documents:** `DATA_PROTOCOL.md` (data), `EVALUATION.md` (metric conventions), `REPRODUCIBILITY.md` (run record).
 
@@ -187,6 +187,11 @@ Occluded pixels are marked non-evaluable and excluded from IoU denominators; the
 | `final` | frozen config, sealed test, one execution | yes |
 | `reproduction` | re-execution of a `final` run | yes, as a variability control |
 
+**R1 exception.** For the R1 robustness benchmark only, `final` denotes a run of the
+pre-declared R1 configuration on the `synthetic_dataset` robustness set (no sealed
+test; see §14). R1 `final` runs are never M1 final sealed-test runs and are never
+combined with M1 official metrics.
+
 **Stopping rule.** Stop optional tuning when the planned comparisons run end-to-end or when they threaten the reporting block. Required evaluation and error analysis take priority over additional variants. A module that runs out of time is reported at its real status (`not_started`, `in_progress`, `partially_completed`), with the missing experiments named.
 
 **Evidence bundle per run.** `config.yaml`, `metadata.json`, `metrics.json`, `per_item.csv`, `maps/` or `figures/`, `log.txt`, `summary.md`; the command and the config hash must reproduce the numbers.
@@ -198,6 +203,56 @@ Record: dataset version/source and integrity check; split seed and hash; package
 ## 13. Phase B (after the exam)
 
 Formalize repeatable latency/memory benchmarks across hardware and optimization settings; compare ONNX only against the same baseline, inputs, and measurement procedure. Multi-category or multi-dataset comparisons require explicit split and protocol documentation. Phase B does not retroactively change Phase A results.
+
+## 14. R1 — robustness extension (implemented, not executed)
+
+**Goal.** Measure the robustness of the three M1 detectors and of the M2 region score
+to controlled photometric degradations and blur, and test whether adding perturbed
+`fit` copies to the normal bank improves that robustness. R1 does not modify the
+official M1/M2 evaluations and never reads the M1 sealed test split or its masks.
+
+**Data.** `synth-bottle-robust-v1` (`synthetic_dataset` perturbations of MVTec
+`real_dataset` `train/good` normals; synthetic exact masks from the M2 defect
+manifest). Split derived from the M2 split (`mvtec-bottle-m2-v1`, seed `20260111`),
+defect seed `20260112`, condition seed `20260131`. Counts: 84 `fit_augmented`
+(84 distinct `fit` sources, one perturbed copy each, 14 per perturbation over 6
+perturbations), 98 `eval_normal` (14 `normal_val` bases × 7 conditions), 294
+`eval_defect` (14 bases × 3 synthetic defect types × 7 conditions); 476 images,
+294 masks, 770 files. Perturbations are photometric and blur only (`clean`, `dark`,
+`uneven_light`, `low_contrast`, `gaussian_noise`, `blur`, `combined`); no
+geometric/position/rotation or specular-reflection perturbation in v1.0. Masks are
+unchanged by these perturbations.
+
+**Regimes and treatments.** `clean` bank (167 `fit` images) vs `augmented` bank
+(167 + 84 = 251 images). M1 test-time treatments: `none`, `illum_norm`, `median3`.
+M2 treatments: `raw`, `feature_illum_norm`. M2 keeps the frozen `lambda_ref` and
+recalibrates `tau_N3` per regime on the 42 clean MVTec `normal_val` images before
+opening any synthetic mask.
+
+**Metrics.** Per condition and treatment: image AUROC/AP (14 normals + 42 synthetic
+defects), pixel AUROC/AP pooled over the 42 defect images with exact masks; M2 N1/N2
+region-table pixel AUROC/AP, N2 max-score image diagnostic (AUROC, alert rate at
+`tau_N3`), and N3 proposal precision / image recall (IoU >= 0.5). Results are
+degradation curves by condition, with `augmented - clean` deltas for raw image AUROC.
+
+**Bootstrap and statistical reserve (v1.0).** The image-AUROC interval uses a block
+bootstrap by source base: the 14 bases are resampled with replacement, drawing or
+dropping all four images of a base (one normal + three synthetic defects) together,
+which preserves within-base dependence. Intervals are reported only for raw image
+AUROC (no pixel or treatment CI); with only 14 bases they remain wide and
+indicative, so a small difference between conditions or methods must not be
+over-interpreted. For M2, `tau_N3` is calibrated on the 42 clean `normal_val` images
+per regime, so alert rates and proposals under perturbed conditions are a
+diagnostic, not an operating point calibrated for those conditions. M1 pixel
+AUROC/AP in R1 pool the 42 defective images only (no normal pixel negatives) and are
+not directly comparable to the official M1 pixel AUROC.
+
+**Run class and status.** R1 runs use module `R1` (`outputs/runs/R1/<run_id>/`) and
+`run_class: final` inside their own pre-declared benchmark; they are never final M1
+sealed-test runs (`m1_official_test_used: false`, `test_split_opened: false`,
+`m1_test_masks_opened: false`). Data generator, manifest, configuration, runner and
+tests are present; no R1 run is recorded, so no robustness value is citable.
+Full French protocol, treatments and limits: `docs/ROBUSTNESS_PROTOCOL.md`.
 
 ## Revision — 2026-12-24 (M2 execution)
 

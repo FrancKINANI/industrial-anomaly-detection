@@ -1,0 +1,225 @@
+# Protocole de robustesse — R1 (`synthetic_dataset`)
+
+**Version :** 1.0 · **Date :** 2026-12-24
+**Statut :** **données générées et manifeste présents, code et tests présents, aucun run
+R1 exécuté — aucune métrique R1 n'est mesurée ni publiable à ce stade.**
+**Référence normative :** `specs/EXPERIMENT_PLAN.md` §14.
+**Décisions liées :** [ADR-0002](adr/ADR-0002-normal-only-test-scelle.md),
+[ADR-0004](adr/ADR-0004-split-et-seuil.md),
+[ADR-0017](adr/ADR-0017-isolation-des-modules.md).
+
+---
+
+## 1. Objet, et ce que R1 n'est pas
+
+**Objet.** Mesurer la **robustesse** des méthodes M1 (HOG/LBP + OC-SVM, ResNet18 1-NN,
+PatchCore-lite) et du score de région M2 aux dégradations photométriques contrôlées
+(luminosité, éclairage inégal, contraste, bruit, flou, combinaison), et mesurer si une
+**banque normale augmentée** (ajout de variantes perturbées des images `fit`) améliore
+cette robustesse. R1 répond à la limite « couverture du normal » de M1/M2 sans changer
+leur évaluation officielle.
+
+**R1 n'est pas :**
+
+- une nouvelle ouverture du test scellé M1 : il ne lit **jamais** `test/` M1 ni ses
+  masques (contrôles : `metadata.json` de R1 avec `test_split_opened: false`,
+  `m1_test_masks_opened: false`, `m1_official_test_used: false` ; test
+  `tests/test_robustness.py::test_robust_code_never_references_m1_test_or_masks`) ;
+- un échantillon d'évaluation indépendant plus grand : les 392 images d'évaluation
+  proviennent de **14 images sources** MVTec normales et de **14 × 3 = 42** défauts
+  synthétiques M2. Perturber les mêmes sources ne crée pas de nouvelles sources ;
+- une validation industrielle : aucune condition réelle de ligne de production,
+  aucune généralisation à d'autres catégories ;
+- une évaluation de la **position**, de la **rotation** ou des **reflets**
+  spéculaires : la version 1.0 de R1 ne contient que des perturbations
+  photométriques et un flou global. Toute extension géométrique demanderait une
+  nouvelle version du jeu et une transformation exacte des masques ;
+- un jeu utilisable pour régler un seuil, un hyperparamètre ou une méthode : les
+  réglages sont déclarés dans `configs/robust/r1_config.yaml` avant exécution ; toute
+  modification motivée par un résultat R1 crée un run `exploratory`.
+
+## 2. Données — `synth-bottle-robust-v1`
+
+| Élément | Valeur |
+|---|---|
+| `dataset_id` | `synth-bottle-robust-v1` (version `1.0`) |
+| Registre | `data/registry.yaml`, `modules: [M1, M2]`, `access: module_eval` |
+| Source | images normales MVTec `bottle` `train/good` (`real_dataset`) + défauts synthétiques et perturbations (`synthetic_dataset`) |
+| Licence | CC-BY-NC-SA-4.0 (images sources non redistribuées) |
+| Split de base | `mvtec-bottle-m2-v1` (167 `fit` / 42 `normal_val`, seed `20260111`) |
+| Défauts synthétiques | `mvtec-bottle-m2-v1` (seed `20260112`, masques exacts) |
+| Seed des conditions | `20260131` |
+| Générateur | `src/data/synthetic/robustness.py` (`python -m data.synthetic.robustness`) |
+| Manifeste versionné | `data/manifests/synth-bottle-robust-v1.sha256.json` |
+| Sorties images | `outputs/datasets/synth-bottle-robust-v1/` (ignoré par Git, régénérable) |
+| Volumes | 476 images, 294 masques, 770 fichiers PNG |
+
+**Composition (manifeste, compteurs vérifiés par `tests/test_robustness.py`) :**
+
+| Sous-ensemble | Images | Détail |
+|---|---|---|
+| `fit_augmented` | 84 | 84 sources distinctes tirées des 167 `fit`, **une copie perturbée par source**, 14 par perturbation sur les 6 perturbations ; destinées **uniquement** à la banque augmentée |
+| `eval_normal` | 98 | 14 sources `normal_val` × 7 conditions |
+| `eval_defect` | 294 | 14 sources × 3 types de défaut M2 (`scratch`, `blob`, `tint`) × 7 conditions |
+| **Total** | **476** | 392 images d'évaluation (98 normales + 294 défauts), 294 masques exacts |
+
+- Les 14 bases d'évaluation sont tirées déterministiquement de `normal_val`
+  (`seed = 20260131`) et listées dans le manifeste (`eval_bases`).
+- Les sources `fit` et `eval` restent disjointes : aucune image source de `fit`
+  n'apparaît dans l'évaluation, et aucune image de `test/` M1 n'est utilisée.
+- Les perturbations sont **purement photométriques et flou** : les masques exacts des
+  défauts sont conservés sans transformation géométrique.
+- Étiquetage : images de base `real_dataset` ; images perturbées et masques
+  synthétiques `synthetic_dataset`. Chaque résultat R1 porte les deux étiquettes.
+
+### 2.1 Conditions de perturbation
+
+Paramètres dans `configs/robust/r1_config.yaml` (§ `conditions`), appliqués
+identiquement aux images normales et défectueuses, de façon déterministe
+(`seed = 20260131`, clé par image et condition) :
+
+| Condition | Définition | Paramètres |
+|---|---|---|
+| `clean` | image d'origine, aucune perturbation | — |
+| `dark` | exposition réduite | `factor = 0.55` |
+| `uneven_light` | gradient horizontal gauche/droite + vignettage radial | `left = 0.55`, `right = 1.25`, `vignette = 0.30` |
+| `low_contrast` | contraste réduit autour de la moyenne de l'image | `factor = 0.45` |
+| `gaussian_noise` | bruit gaussien additif | `sigma = 12.0` (niveaux 0–255) |
+| `blur` | flou gaussien | `sigma = 1.5` px |
+| `combined` | assombrissement + flou + bruit | `exposure = 0.65`, `blur_sigma = 1.0`, `noise_sigma = 8.0` |
+
+### 2.2 Traitements évalués (test-time, déclarés)
+
+| Module | Traitements | Définition |
+|---|---|---|
+| M1 | `none`, `illum_norm`, `median3` | `illum_norm` : normalisation d'illumination dans l'espace LAB (soustraction de la composante basse fréquence de $L^*$, $\sigma = 25$ px, $a/b$ conservés) ; `median3` : filtre médian 3×3 |
+| M2 | `raw`, `feature_illum_norm` | `raw` : features de région standard ; `feature_illum_norm` : features recalculées avec $L^*$ normalisée à basse fréquence ($\sigma = 25$ px) avant extraction |
+
+Les traitements sont appliqués à l'évaluation, jamais pour ajuster la banque ni le
+seuil (sauf la banque augmentée, qui utilise les images `fit_augmented` perturbées).
+
+## 3. Deux régimes de banque normale
+
+Pour chaque méthode M1 et pour M2 :
+
+| Régime | Images d'ajustement | Rôle |
+|---|---|---|
+| `clean` | 167 images `fit` MVTec non perturbées | référence |
+| `augmented` | 167 images `fit` + 84 images `fit_augmented` = 251 images | couverture élargie du normal |
+
+- Les deux régimes sont évalués sur **exactement le même** jeu d'évaluation
+  (`eval_normal` + `eval_defect`), avec les mêmes conditions et traitements.
+- Pour M2, `lambda_ref` et les features de région restent ceux du gel M2
+  (`configs/seg/m2_freeze.json`, sha256 `a1657a53…`) ; le seuil de proposition
+  $\tau_{N3}$ est recalibré **par régime** sur les 42 images `normal_val` non
+  perturbées MVTec (aucun masque lu pour cette calibration), avant l'ouverture des
+  masques synthétiques R1.
+- La banque augmentée n'ajoute que des variantes de sources `fit` : elle ne contient
+  aucune source d'évaluation.
+
+## 4. Métriques
+
+| Niveau | Métrique | Agrégation | Traitement |
+|---|---|---|---|
+| M1 image | AUROC, AP | par condition et par traitement : 14 normales + 42 défauts synthétiques | `none`, `illum_norm`, `median3` |
+| M1 pixel | AUROC pixel, AP pixel | pool des 42 images défectueuses de la condition (masques exacts) ; les 14 normales ne sont pas dans le pool pixel | `none`, `illum_norm`, `median3` |
+| M2 localisation | AUROC pixel, AP pixel (N1 et N2) | tables de régions des 42 défauts synthétiques de la condition | `raw`, `feature_illum_norm` |
+| M2 image (diagnostic) | AUROC normal vs défaut, taux d'alerte à $\tau_{N3}$ | score image = max du score de région N2 ; 14 normales vs 42 défauts | `raw`, `feature_illum_norm` |
+| M2 propositions | précision, rappel image, propositions correctes | proposition N3 si score $\ge \tau_{N3}$ et IoU avec le masque exact $\ge 0{,}5$ | `raw`, `feature_illum_norm` |
+
+- Les résultats par condition sont des **courbes de dégradation** : on rapporte
+  l'AUROC/AP par condition (`clean` → `dark` → … → `combined`), et le delta
+  `augmented − clean` par condition pour l'AUROC image brut.
+- Un IC bootstrap est calculé uniquement pour l'AUROC image brut
+  (`traitement = none` / `raw`) ; il n'y a pas d'IC pour les autres traitements ni
+  pour les métriques pixel.
+- **Bootstrap par image source (block bootstrap).** Les 14 bases sources sont
+  rééchantillonnées avec remise ; toutes les images d'une base (1 normale + 3 défauts
+  synthétiques) sont tirées ou écartées ensemble. Le champ `auroc_ci95` est donc un
+  intervalle par bloc, pas par image isolée.
+- **Réserves statistiques (v1.0)** : l'échantillon ne contient que **14 bases
+  sources**, donc les IC restent larges et indicatifs ; il n'y a pas d'IC pour les
+  métriques pixel ni pour les autres traitements ; un petit écart entre conditions ou
+  méthodes ne doit pas être sur-interprété. Pour M2, `tau_N3` est calibré sur les 42
+  `normal_val` **propres** par régime : les taux d'alerte et propositions sous
+  conditions perturbées sont un diagnostic, pas un point de fonctionnement calibré
+  pour ces conditions.
+
+## 5. Classes de runs et intégration
+
+- Les runs R1 sont enregistrés sous `outputs/runs/R1/<run_id>/` (module `R1`,
+  `run_id = R1-<AAAAMMJJ>-<hash>`), avec `config.yaml`, `metadata.json`,
+  `metrics.json`, `per_item.csv`, `summary.md`, `log.txt` et `figures/`.
+- Dans le runner `src/evaluation/run_robust.py`, ils sont marqués
+  `run_class: final` **au sein du benchmark R1** (config R1 pré-déclarée ; exception
+  explicité dans `specs/EXPERIMENT_PLAN.md` §11 et `docs/REPRODUCIBILITY.md` §4). Ils
+  ne sont **jamais** des runs finaux M1 : ils portent
+  `statement: perturbed normal and synthetic-defect images; not a sealed M1 test
+  result`.
+- `metadata.json` enregistre l'isolation : `test_split_opened: false`,
+  `m1_test_masks_opened: false`, `m1_official_test_used: false`,
+  `robust_synthetic_masks_opened: true` ; `m2_synthetic_masks_opened` vaut `false`
+  pour les runs M1 R1 et `true` pour le run M2 R1 (les masques M2 sont la source des
+  défauts synthétiques R1).
+- Les figures prévues par le runner sont par méthode : `image_auroc_clean_vs_augmented.png`,
+  `pixel_auroc_clean_vs_augmented.png` ; pour M2 :
+  `N2_pixel_auroc_clean_vs_augmented.png`, `N2_image_auroc_clean_vs_augmented.png`.
+
+## 6. État réel au 2026-12-24
+
+| Élément | État |
+|---|---|
+| générateur de données `src/data/synthetic/robustness.py` | présent |
+| configuration `configs/robust/r1_config.yaml` | présente |
+| registre `data/registry.yaml` (entrée `synth-bottle-robust-v1`) | présent |
+| manifeste `data/manifests/synth-bottle-robust-v1.sha256.json` (476 entrées, 770 fichiers) | présent |
+| dataset généré `outputs/datasets/synth-bottle-robust-v1/` | présent localement (ignoré par Git) |
+| runner `src/evaluation/run_robust.py` | présent |
+| tests `tests/test_robustness.py` (7 tests) | présents, suite complète 85 tests verts |
+| **runs R1** (`outputs/runs/R1/`) | **aucun** |
+| **métriques R1** | **aucune** — R1 est **non mesuré** |
+
+Tant qu'aucun run R1 n'est enregistré dans `docs/EXPERIMENT_TRACKER.md`, aucune
+valeur de robustesse ne peut être citée dans le rapport ni dans une soutenance. Le
+statut de R1 est `in_progress` (données et code prêts, expérience non exécutée).
+
+## 7. Commandes
+
+```bash
+# 1) régénérer le jeu de robustesse et son manifeste
+DATA_ROOT=/chemin/data .venv/bin/python -m data.synthetic.robustness
+
+# 2) exécuter un run R1 par méthode (M1 puis M2)
+DATA_ROOT=/chemin/data .venv/bin/python -m evaluation.run_robust --method hog-lbp
+DATA_ROOT=/chemin/data .venv/bin/python -m evaluation.run_robust --method resnet-nn
+DATA_ROOT=/chemin/data .venv/bin/python -m evaluation.run_robust --method patchcore-lite
+DATA_ROOT=/chemin/data .venv/bin/python -m evaluation.run_robust --method m2
+
+# 3) tests du protocole R1
+.venv/bin/python -m pytest tests/test_robustness.py -q
+```
+
+Le jeu généré et les runs ne sont pas versionnés ; le manifeste et la config le sont.
+
+## 8. Limites et réserves
+
+1. **Pas encore mesuré.** Aucune métrique R1 n'existe ; ce document décrit un
+   protocole prêt à exécuter, pas un résultat.
+2. **Puissance limitée et dépendance intra-base.** 392 images d'évaluation issues de
+   14 bases ; le block bootstrap rééchantillonne les 14 bases (et non les images
+   isolées), mais 14 bases restent un échantillon petit : IC larges et indicatifs,
+   pas de conclusion sur de petits écarts.
+3. **Traitements ajoutés à l'évaluation.** `illum_norm`, `median3` et
+   `feature_illum_norm` sont des traitements test-time déclarés ; ils ne modifient
+   pas les résultats officiels M1/M2 et doivent être rapportés comme tels. En
+   particulier, un traitement qui améliore R1 ne modifie pas la méthode M1 évaluée
+   sur le test scellé.
+4. **Périmètre des perturbations.** Pas de position/rotation/zoom, pas de reflets
+   spéculaires, pas de JPEG/compression, pas de variation de cadrage ; seulement
+   `dark`, `uneven_light`, `low_contrast`, `gaussian_noise`, `blur`, `combined`.
+5. **Une seule perturbation par source `fit` augmentée** (84 copies pour 84 sources
+   distinctes, 14 par condition) : c'est une couverture, pas une distribution
+   exhaustive ; une augmentation multi-copies ou multi-seeds n'est pas testée.
+6. **Pas de stabilité multi-seeds** des runs R1 (même réserve que E4 de M2).
+7. **Pas de généralisation** au-delà de `bottle` ; les résultats R1 ne sont pas des
+   performances industrielles ni des garanties de production.

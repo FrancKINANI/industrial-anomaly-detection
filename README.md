@@ -2,6 +2,7 @@
 
 **Projet de fin de semestre — Computer Vision, parcours IA**
 **Auteur :** Julius · **Dépôt :** `industrial-anomaly-detection`
+**CI :** [![CI](https://github.com/FrancKINANI/industrial-anomaly-detection/actions/workflows/ci.yml/badge.svg)](https://github.com/FrancKINANI/industrial-anomaly-detection/actions/workflows/ci.yml)
 **Statut :** **M1 et M2 terminés — M1 : trois méthodes mesurées sur le test scellé ;
 M2 : SLIC/RAG/fusion, score de région et ablation mesurés sur données synthétiques.
 Résultats et limites dans [docs/M1_RESULTS.md](docs/M1_RESULTS.md) et
@@ -73,6 +74,12 @@ chemins, thème clair/sombre). Le SVG est une vue statique pour le README.
 inchangés, hash du gel vérifié dans les deux cas. Détail dans
 [docs/M1_RESULTS.md](docs/M1_RESULTS.md) §7.
 
+**Extension R1 — robustesse (préparée, non mesurée).** Un jeu de perturbations
+photométriques (`synth-bottle-robust-v1`, 476 images) et un runner évaluent si une
+banque normale augmentée améliore la robustesse de M1 et du score de région M2 aux
+variations d'éclairage, de contraste, de bruit et de flou. Aucun run R1 n'est exécuté
+à ce jour : voir [docs/ROBUSTNESS_PROTOCOL.md](docs/ROBUSTNESS_PROTOCOL.md).
+
 Ancrage industriel des modules : segmentation pour des propositions de défauts
 interprétables et la mesure de taille ; OCR pour vérifier un code lot/date imprimé ;
 vidéo pour l'inspection sur convoyeur et le suivi ; 3D pour les défauts géométriques
@@ -96,6 +103,7 @@ d'entrée**, pas une seconde feuille de route.
 | [docs/STATUS.md](docs/STATUS.md) | Où en est réellement chaque module ? |
 | [docs/M1_RESULTS.md](docs/M1_RESULTS.md) | Qu'a réellement mesuré M1, avec quelles erreurs et quelles limites ? |
 | [docs/M2_RESULTS.md](docs/M2_RESULTS.md) | Qu'a réellement mesuré M2, et ce que la fusion détruit ? |
+| [docs/ROBUSTNESS_PROTOCOL.md](docs/ROBUSTNESS_PROTOCOL.md) | Comment mesure-t-on la robustesse de M1/M2 aux perturbations lumineuses et au flou (R1) ? |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Dans quel ordre, avec quel budget, et que signifie « terminé » ? |
 | [docs/DATA_PROTOCOL.md](docs/DATA_PROTOCOL.md) | Quelles données, d'où, sous quelle licence, avec quel manifeste ? |
 | [docs/EVALUATION.md](docs/EVALUATION.md) | Comment mesure-t-on chaque module, avec quelles limites ? |
@@ -119,25 +127,28 @@ industrial-anomaly-detection/
     figures/             # schéma d'architecture
   configs/det/           # configurations M1 + gel m1_freeze.json (+ .sha256)
   configs/seg/           # configuration M2 + gel m2_freeze.json (+ .sha256)
+  configs/robust/        # configuration R1 (robustesse : conditions, traitements, banque augmentée)
+  .github/workflows/     # CI : pytest sur fixtures (sans dataset MVTec)
   src/
     shared/              # RunRecord : runs immuables, hash de config, métadonnées
     data/                # registre, manifestes, split, accès normal-only, synthétiques M2
     det/                 # M1 : HOG/LBP, ResNet18 1-NN, PatchCore-lite
     seg/                 # M2 : SLIC/RAG/fusion, score de région, quantize, run_m2, gel
-    evaluation/          # métriques M1 + m2_metrics, gel, évaluation scellée M1
+    evaluation/          # métriques M1 + m2_metrics, gel, évaluation scellée M1, runner R1
     demo/                # démonstration hors ligne : score, verdict, carte
     # ocr/ (M3), vid/ (M4), three_d/ (M5) : spécifiés, pas encore créés
   outputs/               # runs et cache, créés à l'exécution, ignorés par Git
-  tests/                 # intégrité, non-fuite, contrats, métriques (78 tests)
+  tests/                 # intégrité, non-fuite, contrats, métriques, robustesse (85 tests)
   README.md
 ```
 
 Existent aujourd'hui : `src/{data,det,evaluation,shared,demo,seg}`,
-`src/data/synthetic/` (générateurs M2), `configs/{det,seg}`, `tests/` et
-`data/manifests/` (manifestes et splits M1/M2). `outputs/` est créé par les runs et
-n'est **pas versionné**. Les dossiers `src/{ocr,vid,three_d}` et
-`configs/{ocr,vid,three_d}` restent spécifiés, non créés : l'état réel par module est
-dans [docs/STATUS.md](docs/STATUS.md).
+`src/data/synthetic/` (générateurs M2 et robustesse R1), `configs/{det,seg,robust}`,
+`tests/`, `.github/workflows/ci.yml` et `data/manifests/` (manifestes et splits
+M1/M2, plus `synth-bottle-robust-v1.sha256.json`).
+`outputs/` est créé par les runs et n'est **pas versionné**. Les dossiers
+`src/{ocr,vid,three_d}` et `configs/{ocr,vid,three_d}` restent spécifiés, non créés :
+l'état réel par module est dans [docs/STATUS.md](docs/STATUS.md).
 
 ## 7. Démarrage
 
@@ -146,7 +157,7 @@ Prérequis : Python 3.12 et `uv`, dataset MVTec `bottle` placé hors dépôt
 
 ```bash
 uv pip install --python .venv/bin/python -e ".[dev,ml,deep]"
-.venv/bin/python -m pytest                   # 78 tests
+.venv/bin/python -m pytest                   # 85 tests
 
 # données — déjà gelées pour M1 : manifeste 355 fichiers, split 167/42
 DATA_ROOT=/chemin/data .venv/bin/python -m data.build_manifest
@@ -178,7 +189,14 @@ DATA_ROOT=/chemin/data .venv/bin/python -m demo.detect \
 La reproduction détaillée de M1 est dans [docs/M1_RESULTS.md](docs/M1_RESULTS.md) §9,
 celle de M2 dans [docs/M2_RESULTS.md](docs/M2_RESULTS.md) §8, le contrat général dans
 [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) §6. M3–M5 n'ont pas encore de
-commande.
+commande. La suite `pytest` est aussi configurée pour tourner en CI GitHub Actions
+(`.github/workflows/ci.yml`) sur fixtures synthétiques, sans dataset MVTec ; tant que
+le workflow n'est pas poussé, aucune exécution CI n'existe. Les runs M1/M2 complets
+restent locaux (dataset hors dépôt).
+
+# R1 — robustesse (préparé, non exécuté)
+DATA_ROOT=/chemin/data .venv/bin/python -m data.synthetic.robustness
+DATA_ROOT=/chemin/data .venv/bin/python -m evaluation.run_robust --method resnet-nn
 
 ## 8. Règles de données
 
@@ -196,6 +214,9 @@ commande.
 - M3, M4 et M5 s'appuient sur des données synthétiques ; leur lien avec la ligne
   d'inspection est un **cas d'usage**, pas une validation industrielle.
 - M2 mesure la localisation sur des défauts synthétiques, pas sur les défauts MVTec.
+- R1 (robustesse) est préparé mais **non mesuré** : données, manifeste, runner et
+tests existent, aucun run R1 n'est enregistré ; aucune performance de robustesse
+n'est revendiquée.
 - PatchCore est visé comme **PatchCore-lite (ResNet18)**, pas comme une reproduction
   fidèle de l'article.
 - Le projet est un prototype pédagogique. Il n'est ni certifié, ni déployé, ni temps

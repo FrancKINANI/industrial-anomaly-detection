@@ -59,7 +59,7 @@ L'isolation a trois niveaux (ADR-0017) :
 
 | Couche | Responsabilité | Interdits |
 |---|---|---|
-| `shared/` | configuration typée, seeds, chemins, journalisation, sauvegarde de runs, visualisation, métriques génériques | aucune dépendance vers un module ; aucun seuil ni résultat de module |
+| `shared/` | runs immuables, hash de config, métadonnées (`run.py`) ; cible : config, seeds, viz | aucune dépendance vers un module ; aucun seuil ni résultat de module |
 | `data/` | registre, manifestes, splits déterministes, générateurs synthétiques | ne connaît aucun modèle |
 | `det/ seg/ ocr/ vid/ three_d/` | préparation, méthode, scoring du module | ne s'importent pas entre eux |
 | `evaluation/` | loaders de test scellés, calcul de métriques, rapports, overlays | seul point d'accès aux masques de test M1 |
@@ -134,40 +134,48 @@ Une modification motivée par les résultats de test crée un run `exploratory` 
 ```text
 src/
   shared/
-    config.py          # chargement + validation du YAML
-    seeds.py           # numpy, random, torch, cv2
-    paths.py           # résolution des chemins relatifs
-    runlog.py          # création de run, metadata.json, horodatage
-    metrics.py         # AUROC, AP, IoU, Dice, EPE, RMSE
-    viz.py             # overlays, heatmaps, montages
+    run.py             # RunRecord : runs immuables, hash de config, métadonnées
   data/
     registry.py        # dataset_id -> racine, licence, compteurs, modules
     manifest.py        # construction et vérification SHA-256
-    splits.py          # split déterministe fit/validation
+    split.py           # split déterministe fit/validation
+    access.py          # accès normal-only, garde-fou anti-fuite
+    build_manifest.py
+    build_split.py
     synthetic/
-      m2_defects.py    # défauts + masques exacts sur images normales
-      conveyor.py      # séquences vidéo à vérité terrain
-      stereo.py        # paires rectifiées + disparité connue
-      fringes.py       # franges sinusoïdales + carte de hauteur
-      tof.py           # profondeur + bruit capteur
-      glyphs.py        # templates OCR + variantes bruitées
-  det/                 # M1 : hog_lbp_ocsvm.py, resnet_nn.py, patchcore.py
+      m2_defects.py    # défauts + masques exacts sur images normales (M2)
+      geom_shapes.py   # formes géométriques 512x512 + labels exacts (M2)
+      robustness.py    # perturbations photométriques et banque augmentée (R1)
+      # conveyor.py, stereo.py, fringes.py, tof.py, glyphs.py : M3–M5, non créés
+  det/                 # M1 : hog_lbp.py, resnet.py, features.py, base.py, factory.py, run_m1.py
   seg/                 # M2 : features.py (SLIC/RAG/fusion/score), quantize.py, run_m2.py, freeze_m2.py, plots.py, common.py
-  ocr/                 # M3 : templates.py, denoise.py, morphology.py, nn.py
-  vid/                 # M4 : background.py, flow.py, tracking.py
-  three_d/             # M5 : stereo.py, sfm.py, structured_light.py, tof.py
+  ocr/                 # M3 : non créé
+  vid/                 # M4 : non créé
+  three_d/             # M5 : non créé
   evaluation/
-    loaders.py         # accès test scellé (unique)
-    evaluate_det.py
-    evaluate_modules.py
+    metrics.py         # métriques M1
+    m2_metrics.py      # métriques M2 (ASA, UE, compactness, tables de régions)
+    freeze.py          # gel des seuils M1
+    sealed_eval.py     # unique point d'accès au test M1
+    run_robust.py      # runner R1 : robustesse M1 et M2 (sans le test scellé)
+  demo/
+    detect.py          # démonstration hors ligne
 tests/
-  test_splits.py
-  test_no_leakage.py
   test_contracts.py
-  test_metrics.py
   test_data_integrity.py
-  test_isolation.py
-  test_reproducibility.py
+  test_demo.py
+  test_features.py
+  test_m2_data.py
+  test_m2_quantize.py
+  test_manifest.py
+  test_metrics.py
+  test_no_leakage.py
+  test_registry.py
+  test_resnet.py
+  test_robustness.py
+  test_run_record.py
+  test_seg_core.py
+  test_splits.py
 ```
 
 ## 5. Règles de dépendance
@@ -189,23 +197,35 @@ tests/
 | `test_splits` | deux constructions successives identiques ; seed et listes persistés | à chaque modification du split |
 | `test_no_leakage` | `fit()` refuse un chemin de test ; aucun accès `test/` hors `evaluation/` | continu |
 | `test_contracts` | `fit()`/`score()`/`metadata()` ; direction du score ; forme des cartes | à chaque méthode |
-| `test_metrics` | AUROC, AP, IoU, Dice, EPE, RMSE sur des cas connus | à chaque modification de `shared/metrics.py` |
-| `test_metrics_empty_mask` | masque GT vide : AUROC/AP corrects, Dice exclu, surface FP rapportée | continu |
-| `test_isolation` | pas d'import croisé ; pas de lecture des runs d'un autre module | continu |
-| `test_reproducibility` | petit run rejoué : métriques identiques à la tolérance déclarée | avant livraison |
+| `test_metrics` | AUROC, AP, IoU, Dice, EPE, RMSE sur des cas connus ; masque vide : Dice exclu (`test_dice_empty_union_is_undefined`) | à chaque modification de `evaluation/metrics.py` ou `evaluation/m2_metrics.py` |
+| `test_m2_data` | isolation M2 : aucune référence au test M1 ni à ses masques ; split et manifestes M2 | continu |
+| `test_resnet` | extracteur ResNet18, k-center déterministe, PatchCore-lite, 1-NN | à chaque méthode |
+| `test_seg_core` | SLIC, RAG, fusion λ, features et score de région, métriques géométriques | à chaque modification de `seg/` |
+| `test_m2_quantize` | ablation K-Means : perte de contraste et ΔE | à chaque modification de `seg/quantize.py` |
+| `test_robustness` | déterminisme des conditions/traitements, manifeste `synth-bottle-robust-v1`, sélection des bases, agrégats R1, aucun accès au test M1 | à chaque modification de `synthetic/robustness.py` ou `evaluation/run_robust.py` |
 | `test_manifest` | hash, version, licence, dataset_id cohérents | avant tout run |
+| `test_features`, `test_registry`, `test_demo`, `test_run_record` | features M1, registre, démo hors ligne, colonnes hétérogènes de `per_item` | à chaque modification du code correspondant |
 
-Les tests de non-fuite et de contrats sont écrits **avant** les méthodes, pas après.
+**Absents (déclarés, pas encore créés)** : `test_reproducibility` (rejeu d'un petit run
+avec métriques identiques à la tolérance) et un fichier `test_isolation` dédié —
+l'isolation inter-modules est aujourd'hui couverte par `test_no_leakage` et
+`test_m2_data`. Les tests de non-fuite et de contrats sont écrits **avant** les
+méthodes, pas après.
+
+La suite `pytest` s'exécute localement ; le workflow GitHub Actions
+(`.github/workflows/ci.yml`, fixtures synthétiques, sans dataset MVTec) est configuré
+mais pas encore exécuté (non poussé).
 
 ## 7. Ce qui est implémenté, ce qui ne l'est pas
 
 Existent aujourd'hui : `src/shared/` (`RunRecord`), `src/data/` (registre, manifeste,
-split, accès normal-only, générateurs synthétiques M2), `src/det/` (M1 : HOG/LBP,
+split, accès normal-only, générateurs synthétiques M2 et R1), `src/det/` (M1 : HOG/LBP,
 ResNet18 1-NN, PatchCore-lite), `src/seg/` (M2 : SLIC/RAG/fusion, features et score
 de région, ablation K-Means, runner E1–E5, gel), `src/evaluation/` (métriques M1,
-`m2_metrics.py`, gel, évaluation scellée), `src/demo/` (démo hors ligne),
-`configs/det/` et `configs/seg/` (configs et gels), `tests/` (78 tests) et
-`data/manifests/`.
+`m2_metrics.py`, gel, évaluation scellée, runner R1), `src/demo/` (démo hors ligne),
+`configs/det/`, `configs/seg/` et `configs/robust/` (configs et gels), `tests/`
+(85 tests) et `data/manifests/`. L'extension R1 (robustesse) est préparée et non
+mesurée : voir `docs/ROBUSTNESS_PROTOCOL.md`.
 
 Restent spécifiés, non créés : `src/ocr/`, `src/vid/`, `src/three_d/` et leurs
 configurations. Toute performance concernant ces modules serait inventée, ce que le

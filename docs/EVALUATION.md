@@ -107,6 +107,39 @@ localisation faible est un résultat instructif. Le rapport montre la relation
 taille de région / taille de défaut et les défauts perdus par la fusion. Aucune
 phrase ne transforme « belles régions » en « bonne détection ».
 
+## 4 bis. R1 — robustesse aux perturbations (`synthetic_dataset`)
+
+Extension distincte de l'évaluation officielle M1/M2 : elle ne lit jamais le test
+scellé M1 et ne modifie aucun résultat M1/M2. Détail du protocole :
+`docs/ROBUSTNESS_PROTOCOL.md`.
+
+| Objet | Métrique | Unité | Agrégation | Traitements |
+|---|---|---|---|---|
+| M1 image | AUROC, AP | image | par condition : 14 normales + 42 défauts synthétiques (perturbés) | `none`, `illum_norm`, `median3` |
+| M1 pixel | AUROC pixel, AP pixel | pixel | pool des 42 images défectueuses de la condition (masques exacts) | idem |
+| M2 localisation | AUROC, AP pixel N1/N2 | pixel | tables de régions des 42 défauts de la condition | `raw`, `feature_illum_norm` |
+| M2 image (diagnostic) | AUROC normal vs défaut ; taux d'alerte à $\tau_{N3}$ | image | max du score de région N2 ; 14 normales vs 42 défauts | `raw`, `feature_illum_norm` |
+| M2 propositions | précision, rappel image | région | proposition N3 si score $\ge \tau_{N3}$ et IoU masque exact $\ge 0{,}5$ | `raw`, `feature_illum_norm` |
+
+- Deux régimes de banque normale comparés sur le même jeu : `clean` (167 images
+  `fit`) et `augmented` (167 + 84 images `fit_augmented`).
+- Conditions : `clean`, `dark`, `uneven_light`, `low_contrast`, `gaussian_noise`,
+  `blur`, `combined`. Les résultats sont des **courbes de dégradation** par
+  condition.
+- Bootstrap : **block bootstrap par image source** (rééchantillonnage des 14 bases
+  avec remise ; les 4 images d'une base — 1 normale + 3 défauts — sont tirées ou
+  écartées ensemble). Un IC n'est calculé que pour l'AUROC image brut ; pas d'IC
+  pour les métriques pixel ni les autres traitements. Réserve : 14 bases seulement,
+  donc IC larges et indicatifs.
+- M2 : `tau_N3` est calibré sur les 42 `normal_val` propres par régime ; les taux
+  d'alerte et propositions sous conditions perturbées sont un diagnostic, pas un
+  point de fonctionnement calibré pour ces conditions.
+- M1 pixel R1 est calculé sur le pool des **42 images défectueuses uniquement**,
+  sans les normales comme négatifs pixellaires : il n'est **pas directement
+  comparable** à l'AUROC pixel M1 officiel (qui inclut les 83 images de test).
+- **Statut :** protocole prêt (données, manifeste, runner, tests), **aucun run R1
+  exécuté** ; aucune valeur R1 n'est publiable tant qu'un run n'est pas enregistré.
+
 ### Révision — 2026-12-24
 
 Deux définitions de la version 3.0 étaient dégénérées ou instables et sont corrigées
@@ -224,6 +257,11 @@ $\sigma_0=5$ mm et $\alpha=1{,}0$ mm/m². Le rapport écrit l'équation et ne di
   observation qualitative ne sont jamais mélangés dans une même phrase.
 - **Unités et non-comparabilité** : un IoU de mouvement, un AUROC pixel et une RMSE
   de hauteur ne se comparent pas. Chaque tableau a une unité et un périmètre.
+- **Variantes augmentées non indépendantes** : 392 images R1 issues de 14 bases
+  source (3 défauts synthétiques par base) ne sont pas 392 observations
+  indépendantes ; un bootstrap par classe sur ces images est optimiste. Le block
+  bootstrap par image source est implémenté pour R1 (voir §4 bis) ; pour les autres
+  métriques/modules, un bootstrap par classe reste à éviter pour ce type de données.
 
 ## 9. Format des sorties
 
@@ -254,5 +292,7 @@ Une valeur du rapport est retrouvable par : `run_id` → `metrics.json` →
 - [ ] Les masques vides (images normales) sont traités selon la règle §3.2.
 - [ ] Chaque méthode a au moins un cas d'échec analysé.
 - [ ] Chaque tableau M2–M5 porte l'étiquette `real_dataset` ou `synthetic_dataset`.
+- [ ] Tout tableau R1 indique `synthetic_dataset`, les 14 bases sources et le block
+      bootstrap par source (IC indicatifs, pas de conclusion sur de petits écarts).
 - [ ] Aucune phrase ne transforme une observation en garantie industrielle.
 - [ ] Les figures sont régénérables depuis les sorties sauvegardées.

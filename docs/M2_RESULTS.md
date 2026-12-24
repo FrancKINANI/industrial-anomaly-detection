@@ -281,7 +281,7 @@ Le total est la médiane des sommes par image, pas la somme des médianes
 Depuis la racine du dépôt, avec le dataset MVTec placé sous `$DATA_ROOT` :
 
 ```bash
-.venv/bin/python -m pytest -q                     # 78 tests
+.venv/bin/python -m pytest -q                     # 78 tests M1/M2 (85 avec R1)
 
 # M2 — split, données synthétiques, gel λ, puis E1–E5
 DATA_ROOT=/chemin/data .venv/bin/python -m data.build_split --dataset mvtec-bottle-m2-v1 --seed 20260111

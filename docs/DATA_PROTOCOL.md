@@ -1,6 +1,6 @@
 # Protocole de données
 
-**Version :** 3.1 · **Statut :** spécifié ; données M1 et M2 générées, validées et utilisées par leurs runs ; M3–M5 non générées
+**Version :** 3.1 · **Statut :** spécifié ; données M1 et M2 générées, validées et utilisées par leurs runs ; jeu de robustesse R1 généré et manifesté (non évalué) ; M3–M5 non générées
 **Décisions liées :** [ADR-0002](adr/ADR-0002-normal-only-test-scelle.md),
 [ADR-0004](adr/ADR-0004-split-et-seuil.md),
 [ADR-0017](adr/ADR-0017-isolation-des-modules.md)
@@ -60,6 +60,17 @@ datasets:
     seed: 20260113
     manifest: data/manifests/synth-seg-geom-v1.sha256.json
     modules: [M2]
+    access: module_eval
+
+  synth-bottle-robust-v1:
+    source: mvtec_ad + generated
+    version: "1.0"
+    license: CC-BY-NC-SA-4.0
+    root: outputs/datasets/synth-bottle-robust-v1
+    generator: src/data/synthetic/robustness.py
+    seed: 20260131
+    manifest: data/manifests/synth-bottle-robust-v1.sha256.json
+    modules: [M1, M2]
     access: module_eval
 
   synth-glyphs-v1:
@@ -231,6 +242,28 @@ MVTec ne fournit pas de segmentation objet/part. Le protocole distingue :
 - Les annotations et les images à défaut synthétique sont `synthetic_dataset`.
 - Chaque tableau de résultats M2 porte les deux étiquettes et la phrase : « la
   localisation est mesurée sur des défauts synthétiques, pas sur les défauts MVTec ».
+
+### 5.6 R1 — jeu de robustesse `synth-bottle-robust-v1` (extension, non évaluée)
+
+- Dérivé **exclusivement** du split M2 (`mvtec-bottle-m2-v1`, seed `20260111`) et des
+défauts synthétiques M2 (seed `20260112`) : aucune image ni aucun masque du test M1.
+- Matière première : `train/good` normales (`real_dataset`) ; perturbations
+  photométriques et flou, puis défauts synthétiques M2 pour les images d'évaluation.
+- Constitution (manifeste `data/manifests/synth-bottle-robust-v1.sha256.json`,
+  seed des conditions `20260131`, **476 images, 294 masques, 770 fichiers**) :
+  - `fit_augmented` : 84 copies perturbées de 84 sources `fit` distinctes (une copie
+    par source, 14 par perturbation sur 6 perturbations) ; destinées uniquement à la
+    banque augmentée ;
+  - `eval_normal` : 14 sources `normal_val` × 7 conditions = 98 images ;
+  - `eval_defect` : 14 sources × 3 défauts synthétiques M2 × 7 conditions = 294
+    images (masques exacts conservés, perturbations sans transformation géométrique).
+- Conditions : `clean`, `dark`, `uneven_light`, `low_contrast`, `gaussian_noise`,
+  `blur`, `combined` (paramètres dans `configs/robust/r1_config.yaml`).
+- Étiquetage : base `real_dataset` ; images perturbées et masques `synthetic_dataset`.
+- Sorties générées sous `outputs/datasets/synth-bottle-robust-v1/` (ignoré par Git) ;
+  commande : `DATA_ROOT=/chemin/data python -m data.synthetic.robustness`.
+- Détail complet du protocole, des traitements et des réserves :
+  `docs/ROBUSTNESS_PROTOCOL.md`. Aucun run R1 n'est exécuté à ce jour.
 
 ## 6. M3 — formes et OCR (`synthetic_dataset`)
 
@@ -413,5 +446,7 @@ data/
 - Un split non reproductible (seed non enregistré, ordre non trié).
 - M2 utilisant les masques de test M1.
 - Un jeu synthétique présenté comme représentatif du réel.
+- Un jeu augmenté (R1) présenté comme un échantillon indépendant ou utilisé pour
+  régler un seuil ou un hyperparamètre.
 - Un dataset téléchargé sans vérifier sa licence.
 - Un manifeste modifié sans changement de version.

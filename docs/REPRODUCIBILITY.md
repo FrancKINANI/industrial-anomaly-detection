@@ -1,6 +1,6 @@
 # Reproductibilité
 
-**Version :** 3.1 · **Statut :** spécifié ; commandes M1 et M2 en service (§6), M3–M5 prévues
+**Version :** 3.1 · **Statut :** spécifié ; commandes M1 et M2 en service (§6), R1 préparé non exécuté, M3–M5 prévues
 **Décisions liées :** [ADR-0004](adr/ADR-0004-split-et-seuil.md),
 [ADR-0006](adr/ADR-0006-budget-cpu-first.md)
 
@@ -82,6 +82,10 @@ outputs/runs/<module>/<run_id>/
   config. Après le début de l'évaluation scellée, plus aucune modification n'est
   acceptée dans ce dossier.
 - Un run `reproduction` réutilise la config du `final`, avec un `run_id` distinct.
+- **Exception R1 :** pour le benchmark de robustesse R1 uniquement, `final` désigne
+  une exécution de la config R1 pré-déclarée sur le jeu `synthetic_dataset`
+  `synth-bottle-robust-v1` (sans test scellé) ; un run R1 `final` n'est jamais un run
+  final M1 et n'est jamais combiné aux métriques officielles M1/M2.
 
 ## 5. Determinisme d'un split
 
@@ -132,6 +136,19 @@ DATA_ROOT=/chemin/data python -m demo.detect \
 Le détail, les runs cités et les écarts de protocole sont dans `docs/M1_RESULTS.md`
 §7–§9 et `docs/M2_RESULTS.md`.
 
+**Intégration continue :** le workflow `.github/workflows/ci.yml` exécute `pytest`
+sur Python 3.12 à chaque push et pull request. Il ne télécharge pas le dataset MVTec
+(absent du dépôt) : les tests utilisent des fixtures synthétiques et les manifestes
+versionnés. Une CI verte valide la suite unitaire, pas la régénération des runs M1/M2
+qui reste locale avec `DATA_ROOT`. Tant que le workflow n'est pas poussé sur le dépôt
+distant, aucune exécution CI n'existe : la validation reste locale.
+
+**R1 — robustesse (préparé, non exécuté).** Le jeu `synth-bottle-robust-v1` et son
+manifeste se régénèrent par `DATA_ROOT=/chemin/data python -m data.synthetic.robustness` ;
+les runs se lancent par `DATA_ROOT=/chemin/data python -m evaluation.run_robust --method hog-lbp`
+(ou `resnet-nn`, `patchcore-lite`, `m2`). Aucun run R1 n'est enregistré à ce jour ;
+réserve statistique (pseudo-réplication sur 14 bases) dans `docs/ROBUSTNESS_PROTOCOL.md`.
+
 ## 7. Checklist avant évaluation finale
 
 - [ ] Compteurs du dataset conformes au manifeste et hash vérifié.
@@ -141,6 +158,8 @@ Le détail, les runs cités et les écarts de protocole sont dans `docs/M1_RESUL
 - [ ] `metadata.json` complet : dataset, seed, split, versions, matériel, commit.
 - [ ] Trois répétitions d'un run de contrôle donnent des métriques stables à ± la
       tolérance déclarée.
+- [ ] Suite `pytest` verte localement (le workflow CI est configuré ; il ne s'exécute
+      qu'après push).
 - [ ] Une reproduction en environnement propre a été tentée depuis les instructions.
 - [ ] Les figures du rapport se régénèrent depuis `outputs/`.
 - [ ] Le run est marqué `final` avant l'ouverture L2 du test.
