@@ -1,0 +1,108 @@
+{
+  "module": "M2",
+  "freeze_version": "1.0",
+  "created_utc": "2026-12-24T09:45:23+00:00",
+  "config_sha256": "bcd6ac9cd0189b0753bf2cf8629797d0a5e9f2926e6df6da1b039d03b33252ea",
+  "config": {
+    "module": "M2",
+    "datasets": {
+      "base": "mvtec-bottle-m2-v1",
+      "geometric": "synth-seg-geom-v1"
+    },
+    "seeds": {
+      "split": 20260111,
+      "defects": 20260112,
+      "geometric": 20260113,
+      "bootstrap": 20260121,
+      "kmeans": 20260121
+    },
+    "slic": {
+      "n_segments": 300,
+      "compactness": 10,
+      "max_num_iter": 10,
+      "enforce_connectivity": true
+    },
+    "rag": {
+      "color_space": "LAB",
+      "connectivity": 8,
+      "lambda_grid_size": 20,
+      "lambda_ref_rule": "nearest_grid_to_pooled_median_edge_weight"
+    },
+    "region_score": {
+      "k": 5,
+      "k_sensitivity": [
+        1,
+        10
+      ],
+      "clip": 5.0,
+      "tau_quantile": 0.95,
+      "tau_convention": "linear interpolation; proposal if score >= tau"
+    },
+    "stability": {
+      "neighbor_compactness": [
+        9,
+        11
+      ]
+    },
+    "kmeans_ablation": {
+      "ks": [
+        4,
+        8,
+        16,
+        32
+      ],
+      "fit_pixels_per_image": 500,
+      "ring_width_px": 10,
+      "note": "ablation only; never a detector input"
+    },
+    "bootstrap": {
+      "iterations": 1000
+    },
+    "n_jobs": 4
+  },
+  "e2_run_id": "M2-20261224-c4d0360b",
+  "dataset_ids": {
+    "base": "mvtec-bottle-m2-v1",
+    "geometric": "synth-seg-geom-v1"
+  },
+  "split_seed": 20260111,
+  "split_sha256": {
+    "fit": "2611ccac0a93baf5d93ef670146ac6b56b583980df38bb7f161fb0afa98a0769",
+    "normal_val": "56a74efedea676580b3fa22a1c2bd5e1f55b2d2a8feb32e6316e598befd3ba0e"
+  },
+  "manifest_sha256": {
+    "mvtec-bottle-m2-v1": "4ff79a5172ea2f4c4076a6097f4a86e2a25b51f40985e16106f7dc549d8d789e",
+    "synth-seg-geom-v1": "1dcfd634b2259529c3bd6e09134b9660f9f44af0b7c5f916087ffbc6074609b4"
+  },
+  "lambda_grid": [
+    4.336808689942018e-19,
+    5.021636272535784e-18,
+    5.814605313840584e-17,
+    6.732792484524277e-16,
+    7.79597104067673e-15,
+    9.027036642933913e-14,
+    1.045250041690736e-12,
+    1.210305987302819e-11,
+    1.4014259980622534e-10,
+    1.6227258632517948e-09,
+    1.878971298454041e-08,
+    2.175680575731503e-07,
+    2.519243360188647e-06,
+    2.9170583120735556e-05,
+    0.00033776924176949025,
+    0.0039110654803619005,
+    0.045286637443789135,
+    0.5243787252509614,
+    6.071836263779227,
+    70.30642899652483
+  ],
+  "lambda_ref": 6.071836263779227,
+  "lambda_ref_rule": "nearest_grid_to_pooled_median_edge_weight",
+  "conventions": {
+    "tau_n3": "Q0.95 of N2 region scores pooled over the 42 normal validation images, linear interpolation, proposal if score >= tau",
+    "region_score_k": 5,
+    "lambda_never_chosen_on_m2_synthetic_masks": true,
+    "m2_synthetic_annotations_label": "synthetic_dataset",
+    "m2_base_images_label": "real_dataset"
+  }
+}

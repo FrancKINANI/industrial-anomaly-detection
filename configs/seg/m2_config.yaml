@@ -1,0 +1,36 @@
+module: M2
+datasets:
+  base: mvtec-bottle-m2-v1
+  geometric: synth-seg-geom-v1
+seeds:
+  split: 20260111
+  defects: 20260112
+  geometric: 20260113
+  bootstrap: 20260121
+  kmeans: 20260121
+slic:
+  n_segments: 300
+  compactness: 10
+  max_num_iter: 10
+  enforce_connectivity: true
+rag:
+  color_space: LAB
+  connectivity: 8
+  lambda_grid_size: 20
+  lambda_ref_rule: nearest_grid_to_pooled_median_edge_weight
+region_score:
+  k: 5
+  k_sensitivity: [1, 10]
+  clip: 5.0
+  tau_quantile: 0.95
+  tau_convention: linear interpolation; proposal if score >= tau
+stability:
+  neighbor_compactness: [9, 11]
+kmeans_ablation:
+  ks: [4, 8, 16, 32]
+  fit_pixels_per_image: 500
+  ring_width_px: 10
+  note: ablation only; never a detector input
+bootstrap:
+  iterations: 1000
+n_jobs: 4

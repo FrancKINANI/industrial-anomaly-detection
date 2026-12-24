@@ -22,6 +22,17 @@ datasets:
     modules: [M2]
     access: module_eval
 
+  synth-seg-geom-v1:
+    source: generated
+    version: "1.0"
+    license: internal
+    root: data/synthetic/geom
+    generator: src/data/synthetic/geom_shapes.py
+    seed: 20260113
+    manifest: data/manifests/synth-seg-geom-v1.sha256.json
+    modules: [M2]
+    access: module_eval
+
   synth-glyphs-v1:
     source: generated
     license: internal

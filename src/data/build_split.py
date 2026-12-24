@@ -22,15 +22,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dataset", default="mvtec-bottle-v1")
     parser.add_argument("--registry", default=str(repo_root / "data" / "registry.yaml"))
     parser.add_argument("--data-root", default=os.environ.get("DATA_ROOT"))
+    parser.add_argument("--seed", type=int, default=None, help="override the registry seed (M2 split uses 20260111)")
     args = parser.parse_args(argv)
 
     entry = get_dataset(args.registry, args.dataset, args.data_root)
     layout = scan_dataset(entry["root"], entry.get("counts"))
-    fit, normal_val = split_names([p.name for p in layout.train_good], entry["seed"])
+    split_seed = entry["seed"] if args.seed is None else args.seed
+    fit, normal_val = split_names([p.name for p in layout.train_good], split_seed)
 
     split = {
         "dataset_id": args.dataset,
-        "seed": entry["seed"],
+        "seed": split_seed,
         "fit": fit,
         "normal_val": normal_val,
         "fit_sha256": names_sha256(fit),
