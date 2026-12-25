@@ -240,10 +240,11 @@ l'isolation inter-modules est aujourd'hui couverte par `test_no_leakage` et
 `test_m2_data`. Les tests de non-fuite et de contrats sont écrits **avant** les
 méthodes, pas après.
 
-La suite `pytest` (87 tests) s'exécute localement, en CI GitHub Actions : le workflow
-`.github/workflows/ci.yml` (fixtures synthétiques, sans dataset MVTec) a terminé avec
-succès le 2026-12-24 sur `9161b31` (run `51625331039`, 85 tests) et sur `5bd74bf`
-(run `51583645833`), puis revalide les 87 tests au push du commit R1.1.
+La suite `pytest` (87 tests) s'exécute localement et en CI GitHub Actions : le
+workflow `.github/workflows/ci.yml` (fixtures synthétiques, sans dataset MVTec) a
+terminé avec succès sur `5bd74bf` (run `51583645833`), `9161b31` (run
+`51625331039`, 85 tests), `7a97009` (run `51676348017`, 85 tests) et le commit R1.1
+`6c0d890` (run `51855193046`, 87 tests, 77 s).
 
 ### 6.1 Tests logiciels et expériences ML — deux niveaux distincts
 

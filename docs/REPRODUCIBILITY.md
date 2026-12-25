@@ -154,9 +154,10 @@ sur Python 3.12 à chaque push et pull request. Il ne télécharge pas le datase
 (absent du dépôt) : les tests utilisent des fixtures synthétiques et les manifestes
 versionnés. Une CI verte valide la suite unitaire, pas la régénération des runs
 M1/M2/R1/R1.1 qui reste locale avec `DATA_ROOT`. Exécutions vérifiées sur le dépôt
-distant : runs `51583645833` (succès, 2026-12-24, `5bd74bf`, 85 tests) et
-`51625331039` (succès, 2026-12-24, `9161b31`, 59 s, 85 tests) ; le commit R1.1 est
-revalidé au push (87 tests). Le journal des runs est conservé dans
+distant : runs `51583645833` (succès, 2026-12-24, `5bd74bf`, 85 tests),
+`51625331039` (succès, 2026-12-24, `9161b31`, 59 s, 85 tests), `51676348017`
+(succès, 2026-12-24, `7a97009`, 58 s, 85 tests) et `51855193046` (succès,
+2026-12-25, `6c0d890`, 77 s, 87 tests R1.1). Le journal des runs est conservé dans
 `results/reproducibility/ci-runs.md`.
 
 **Environnement propre vérifié.** La suite complète a aussi été exécutée dans un
@@ -197,8 +198,8 @@ reproduisent à l'ancien commit `9161b31` avec `configs/robust/r1_config.yaml`.
       (réserve déclarée, aucun invariant de stabilité n'est revendiqué).
 - [x] Suite `pytest` verte localement (87 tests pour R1.1 ; 85 au moment de R1 v1.0),
       en environnement propre au commit `9161b31` (85 tests historiques) et sur
-      GitHub Actions (`51625331039` pour 85 tests ; run du commit R1.1 à vérifier
-      dans `results/reproducibility/ci-runs.md`).
+      GitHub Actions (`51625331039` pour 85 tests ; `51855193046` pour les 87 tests
+      R1.1 sur `6c0d890`).
 - [ ] Reproduction complète des runs ML en environnement propre : seule la suite de
       tests y a été rejouée ; les runs M1/M2/R1 ont été exécutés dans l'environnement
       local documenté.

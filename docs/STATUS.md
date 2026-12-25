@@ -71,7 +71,7 @@ la référence normative ; `implémenté` = code et tests présents dans le dép
 | M2 — ablation K-Means | `specs/EXPERIMENT_PLAN.md` §7, ADR-0008 | oui | oui (`src/seg/quantize.py`) | oui (`M2_RESULTS.md` E4) |
 | métriques et conventions | `docs/EVALUATION.md` | oui | oui (`src/evaluation/`, `m2_metrics.py`) | oui (M1 et M2) |
 | structure des runs | `docs/REPRODUCIBILITY.md` | oui | oui (`shared/run.py`) | oui (9 runs M1, 5 runs M2, 4 runs R1, 4 runs R1.1 ; copies versionnées dans `results/`) |
-| intégration continue | `.github/workflows/ci.yml` | oui | oui (workflow CI) | `pytest` sur fixtures, sans dataset MVTec ; 87 tests verts localement ; CI revalidée au push |
+| intégration continue | `.github/workflows/ci.yml` | oui | oui (workflow CI) | `pytest` sur fixtures, sans dataset MVTec ; 87 tests verts localement ; CI verte sur le commit R1.1 `6c0d890` (run `51855193046`, 2026-12-25, 77 s) et sur `7a97009` (run `51676348017`, 58 s) |
 | R1 — robustesse (perturbations + banque augmentée) | `specs/EXPERIMENT_PLAN.md` §14, `docs/ROBUSTNESS_PROTOCOL.md` | oui | oui (générateur, manifestes v1.0/v1.1, runner, 9 tests) | **oui** : 4 runs `final` R1 v1.0 (archive, `results/R1/`) et 4 runs `final` R1.1 (`results/R1_1/`, calibration disjointe) ; résultats et limites dans `ROBUSTNESS_RESULTS.md` et `ROBUSTNESS_RESULTS_R1_1.md` |
 | contrats logiciels | `docs/ARCHITECTURE.md` | oui | partiel (`Detector`, runs, `seg` ; `ocr/vid/three_d` absents) | — |
 | M3–M5 (protocoles, données, méthodes) | `specs/EXPERIMENT_PLAN.md` §8–§10 | oui | non | non |
@@ -147,7 +147,7 @@ Le détail par module est dans `specs/PROJECT_SPEC.md` §7 et `docs/ROADMAP.md` 
 | 2026-12-24 | Réconciliation documentaire (`ARCHITECTURE`, `ROADMAP`, `STATUS`, specs) : M1/M2/R1 statuts alignés, ordre M1 → M2 → R1 → M3 → M4/M5, M3 `not_started` après analyse M2/R1 ; preuves des runs cités versionnées dans `results/` ; dépendances épinglées et tests/CI conservés | `results/README.md`, `results/reproducibility/` ; 85 tests verts localement, en environnement propre et en CI |
 | 2026-12-25 | R1.1 (correction chevauchement calibration/évaluation) : manifeste v1.1 avec 28 `calibration_bases` disjointes des 14 `eval_bases`, config `r1_1_config.yaml`, runner exigeant la calibration disjointe, générateur paramétré, 9 tests robustesse ; 87 tests verts | commit `7e64136` ; `data/manifests/synth-bottle-robust-v1.1.sha256.json` ; `pytest` (87 passed) |
 | 2026-12-25 | R1.1 exécuté depuis l'arbre propre `7e64136` : 4 runs `final` (`hog-lbp` 2693,4 s ; `resnet-nn` 3079,3 s ; `patchcore-lite` 1972,1 s ; `m2` 1229,5 s), `git_dirty: false` ; `tau_N3` 1,115582/1,034893 sur 647 régions de 28 images ; AUROC/AP identiques à v1.0, alertes/propositions N3 recalculées (précision max 0,0429, rappel 0,1190) | `results/R1_1/` ; `docs/ROBUSTNESS_RESULTS_R1_1.md` ; `EXPERIMENT_TRACKER.md` |
-| 2026-12-25 | Documentation R1.1 alignée (STATUS, ROADMAP, ARCHITECTURE, données, reproductibilité, specs, README, preuves) ; R1 v1.0 conservé avec réserve de chevauchement ; suite 87 tests et preuves `results/R1_1/` versionnées | `results/SHA256SUMS` ; `pytest` (87 passed) |
+| 2026-12-25 | Documentation R1.1 alignée (STATUS, ROADMAP, ARCHITECTURE, données, reproductibilité, specs, README, preuves) ; R1 v1.0 conservé avec réserve de chevauchement ; suite 87 tests et preuves `results/R1_1/` versionnées | `results/SHA256SUMS` ; `results/reproducibility/tests-local.txt` ; `pytest` (87 passed) ; CI `51855193046` (succès, 77 s) |
 
 ## 7. Règle d'honnêteté
 
