@@ -1,6 +1,6 @@
 # Protocole d'évaluation
 
-**Version :** 3.2 · **Statut :** spécifié ; conventions appliquées à M1 et M2 (métriques calculées et publiées dans `docs/M1_RESULTS.md` et `docs/M2_RESULTS.md`) et à R1 (résultats dans `docs/ROBUSTNESS_RESULTS.md`), M3–M5 non mesurés
+**Version :** 3.3 · **Statut :** spécifié ; conventions appliquées à M1 et M2 (métriques calculées et publiées dans `docs/M1_RESULTS.md` et `docs/M2_RESULTS.md`) et à R1 (R1 v1.0 archivé dans `docs/ROBUSTNESS_RESULTS.md`, R1.1 de référence dans `docs/ROBUSTNESS_RESULTS_R1_1.md`), M3–M5 non mesurés
 **Décisions liées :** [ADR-0004](adr/ADR-0004-split-et-seuil.md),
 [ADR-0005](adr/ADR-0005-evaluation-image-et-pixel.md)
 
@@ -131,18 +131,24 @@ scellé M1 et ne modifie aucun résultat M1/M2. Détail du protocole :
   écartées ensemble). Un IC n'est calculé que pour l'AUROC image brut ; pas d'IC
   pour les métriques pixel ni les autres traitements. Réserve : 14 bases seulement,
   donc IC larges et indicatifs.
-- M2 : `tau_N3` est calibré sur les 42 `normal_val` propres par régime ; les taux
-  d'alerte et propositions sous conditions perturbées sont un diagnostic, pas un
-  point de fonctionnement calibré pour ces conditions.
+- M2 : en R1.1 (référence), `tau_N3` est calibré par régime sur les **28 images
+  `calibration_bases`** (non perturbées MVTec, disjointes des 14 bases d'évaluation) ;
+  en R1 v1.0 (archive), il l'était sur les 42 `normal_val` incluant les 14 bases
+  d'évaluation, d'où une réserve de chevauchement sur les alertes/propositions N3
+  v1.0. Dans les deux cas, les taux d'alerte et propositions sous conditions
+  perturbées restent un diagnostic, pas un point de fonctionnement industriel calibré
+  pour ces conditions.
 - M1 pixel R1 est calculé sur le pool des **42 images défectueuses uniquement**,
   sans les normales comme négatifs pixellaires : il n'est **pas directement
   comparable** à l'AUROC pixel M1 officiel (qui inclut les 83 images de test).
-- **Statut (révision 2026-12-24) :** protocole exécuté — quatre runs `final` R1
-  (`hog-lbp`, `resnet-nn`, `patchcore-lite`, `m2`) enregistrés et copiés dans
-  `results/R1/`. Les métriques, IC indicatifs et limites sont analysés dans
-  `docs/ROBUSTNESS_RESULTS.md`. R1 reste une extension `synthetic_dataset` : il ne
-  modifie pas les métriques officielles M1/M2 et ne constitue pas une validation
-  industrielle.
+- **Statut (révision 2026-12-25) :** protocole exécuté en v1.0 puis corrigé en
+  R1.1 — quatre runs `final` R1.1 (`hog-lbp`, `resnet-nn`, `patchcore-lite`, `m2`)
+  enregistrés et copiés dans `results/R1_1/`, et quatre runs R1 v1.0 archivés dans
+  `results/R1/`. Les métriques, IC indicatifs et limites R1.1 sont analysés dans
+  `docs/ROBUSTNESS_RESULTS_R1_1.md` ; R1 v1.0 reste dans
+  `docs/ROBUSTNESS_RESULTS.md` avec la réserve de chevauchement. R1/R1.1 restent une
+  extension `synthetic_dataset` : ils ne modifient pas les métriques officielles
+  M1/M2 et ne constituent pas une validation industrielle.
 
 ### Révision — 2026-12-24
 
@@ -307,12 +313,12 @@ sortie de travail ignorée. Voir `results/README.md` et `docs/REPRODUCIBILITY.md
 
 | Niveau | Objet | Ce qu'il établit | Ce qu'il n'établit pas |
 |---|---|---|---|
-| **Tests logiciels** (`pytest`, 85 tests) | contrats, intégrité, non-fuite, formules de métriques sur cas connus, déterminisme R1 | le code se comporte comme prévu sur les cas couverts | aucune performance de détection, aucune robustesse, aucune généralité |
+| **Tests logiciels** (`pytest`, 87 tests) | contrats, intégrité, non-fuite, formules de métriques sur cas connus, déterminisme R1, refus d'une calibration chevauchante | le code se comporte comme prévu sur les cas couverts | aucune performance de détection, aucune robustesse, aucune généralité |
 | **Expériences ML M1/M2** | runs sur test scellé M1 / jeux synthétiques M2 | les valeurs mesurées dans leur protocole et leurs limites | pas une validation industrielle, pas une autre catégorie |
-| **Expériences R1** | 4 runs sur perturbations synthétiques de 14 bases | sensibilité mesurée aux conditions déclarées ; effet de la banque augmentée | pas de nouvelles données indépendantes, pas de variation géométrique/réelle, pas de garantie de production |
+| **Expériences R1 / R1.1** | 4 + 4 runs sur perturbations synthétiques de 14 bases | sensibilité mesurée aux conditions déclarées ; effet de la banque augmentée ; effet de la correction de calibration | pas de nouvelles données indépendantes, pas de variation géométrique/réelle, pas de garantie de production |
 
 Une suite de tests verte et une CI verte ne disent rien sur la robustesse du modèle :
 elles disent seulement que le code couvert fonctionne. Inversement, un chiffre ML
 n'est publiable qu'avec son `run_id`, son jeu déclaré (`real_dataset` /
 `synthetic_dataset`), son effectif et ses limites. Les preuves des deux niveaux sont
-conservées dans `results/reproducibility/` et `results/{M1,M2,R1}/`.
+conservées dans `results/reproducibility/` et `results/{M1,M2,R1,R1_1}/`.

@@ -1,6 +1,6 @@
 # Architecture
 
-**Version :** 3.3 · **Statut :** spécifié ; M1 et M2 implémentés et mesurés (données, M1, M2, évaluation, démo), R1 implémenté et mesuré dans son périmètre synthétique (banc de robustesse, 4 runs, résultats dans `docs/ROBUSTNESS_RESULTS.md`), M3–M5 non créés
+**Version :** 3.4 · **Statut :** spécifié ; M1 et M2 implémentés et mesurés (données, M1, M2, évaluation, démo), R1 implémenté et mesuré dans son périmètre synthétique (banc de robustesse v1.0 archivé et R1.1 de référence à calibration disjointe, 4 + 4 runs, résultats dans `docs/ROBUSTNESS_RESULTS.md` et `docs/ROBUSTNESS_RESULTS_R1_1.md`), M3–M5 non créés
 **Décisions liées :** [ADR-0001](adr/ADR-0001-perimetre-coeur-et-modules.md),
 [ADR-0017](adr/ADR-0017-isolation-des-modules.md)
 
@@ -46,8 +46,10 @@ l'exploration pédagogique ne contamine jamais la mesure scientifique.
 
 **R1 — robustesse** est un banc transverse, pas un module supplémentaire :
 `src/evaluation/run_robust.py` réutilise les détecteurs M1 et les données/défauts
-synthétiques M2 (`synth-bottle-robust-v1`) sur 14 bases normales et 42 défauts
-synthétiques × 7 conditions, sans jamais ouvrir le test scellé M1. Ses runs
+synthétiques M2 (`synth-bottle-robust-v1.1` en R1.1 de référence, `synth-bottle-robust-v1`
+en v1.0 archivé) sur 14 bases normales et 42 défauts synthétiques × 7 conditions,
+sans jamais ouvrir le test scellé M1. En R1.1, `tau_N3` M2 est calibré uniquement sur
+28 images `calibration_bases` disjointes des 14 bases d'évaluation. Ses runs
 (`outputs/runs/R1/`) ne modifient ni les seuils ni les résultats officiels M1/M2.
 
 Schéma livré : [station-inspection.svg](figures/station-inspection.svg) — version
@@ -228,7 +230,7 @@ d'environnement et résultats de tests sont sous
 | `test_resnet` | extracteur ResNet18, k-center déterministe, PatchCore-lite, 1-NN | à chaque méthode |
 | `test_seg_core` | SLIC, RAG, fusion λ, features et score de région, métriques géométriques | à chaque modification de `seg/` |
 | `test_m2_quantize` | ablation K-Means : perte de contraste et ΔE | à chaque modification de `seg/quantize.py` |
-| `test_robustness` | déterminisme des conditions/traitements, manifeste `synth-bottle-robust-v1`, sélection des bases, agrégats R1, aucun accès au test M1 | à chaque modification de `synthetic/robustness.py` ou `evaluation/run_robust.py` |
+| `test_robustness` | déterminisme des conditions/traitements, manifestes v1.0/v1.1, sélection des bases, calibration disjointe (28/14, refus du chevauchement), agrégats R1, aucun accès au test M1 | à chaque modification de `synthetic/robustness.py` ou `evaluation/run_robust.py` |
 | `test_manifest` | hash, version, licence, dataset_id cohérents | avant tout run |
 | `test_features`, `test_registry`, `test_demo`, `test_run_record` | features M1, registre, démo hors ligne, colonnes hétérogènes de `per_item` | à chaque modification du code correspondant |
 
@@ -238,18 +240,17 @@ l'isolation inter-modules est aujourd'hui couverte par `test_no_leakage` et
 `test_m2_data`. Les tests de non-fuite et de contrats sont écrits **avant** les
 méthodes, pas après.
 
-La suite `pytest` (85 tests) s'exécute localement, en environnement propre et sur
-GitHub Actions : le workflow `.github/workflows/ci.yml` (fixtures synthétiques, sans
-dataset MVTec) a terminé avec succès le 2026-12-24 sur le commit `9161b31`
-(run `51625331039`, 59 s) ainsi que sur le commit précédent `5bd74bf`
-(run `51583645833`).
+La suite `pytest` (87 tests) s'exécute localement, en CI GitHub Actions : le workflow
+`.github/workflows/ci.yml` (fixtures synthétiques, sans dataset MVTec) a terminé avec
+succès le 2026-12-24 sur `9161b31` (run `51625331039`, 85 tests) et sur `5bd74bf`
+(run `51583645833`), puis revalide les 87 tests au push du commit R1.1.
 
 ### 6.1 Tests logiciels et expériences ML — deux niveaux distincts
 
 | Objet | Ce qui est vérifié | Ce que cela ne prouve pas | Preuve conservée |
 |---|---|---|---|
-| **Tests logiciels** (`pytest`, 85 tests) | contrats, intégrité des manifestes, non-fuite, métriques sur cas connus, déterminisme des conditions R1, format des runs | aucune performance de détection, aucune robustesse, aucune généralisation industrielle | `results/reproducibility/tests-*.txt`, run CI `51625331039` |
-| **Expériences ML** (M1, M2, R1) | valeurs mesurées sur les jeux déclarés, avec seuils gelés, limites et réserves | la CI verte ne rejoue pas ces runs ; R1 ne valide que des perturbations synthétiques sur 14 bases | `results/{M1,M2,R1}/`, `M1_RESULTS.md`, `M2_RESULTS.md`, `ROBUSTNESS_RESULTS.md` |
+| **Tests logiciels** (`pytest`, 87 tests) | contrats, intégrité des manifestes, non-fuite, métriques sur cas connus, déterminisme des conditions R1, refus de calibration chevauchante, format des runs | aucune performance de détection, aucune robustesse, aucune généralisation industrielle | `results/reproducibility/tests-*.txt`, runs CI (`results/reproducibility/ci-runs.md`) |
+| **Expériences ML** (M1, M2, R1 v1.0/R1.1) | valeurs mesurées sur les jeux déclarés, avec seuils gelés, limites et réserves | la CI verte ne rejoue pas ces runs ; R1/R1.1 ne valident que des perturbations synthétiques sur 14 bases | `results/{M1,M2,R1}/` (M1, M2, R1 v1.0 archive) et `results/R1_1/` (R1.1 référence), `M1_RESULTS.md`, `M2_RESULTS.md`, `ROBUSTNESS_RESULTS.md`, `ROBUSTNESS_RESULTS_R1_1.md` |
 
 Une CI verte signifie que le code couvert se comporte comme prévu ; elle ne signifie
 ni que le modèle est robuste ni qu'il est prêt pour une ligne de production. La CI
@@ -263,10 +264,11 @@ ResNet18 1-NN, PatchCore-lite), `src/seg/` (M2 : SLIC/RAG/fusion, features et sc
 de région, ablation K-Means, runner E1–E5, gel), `src/evaluation/` (métriques M1,
 `m2_metrics.py`, gel, évaluation scellée, runner R1), `src/demo/` (démo hors ligne),
 `configs/det/`, `configs/seg/` et `configs/robust/` (configs et gels), `tests/`
-(85 tests), `data/manifests/` et `results/` (copie versionnée des preuves des runs cités).
+(87 tests), `data/manifests/` et `results/` (copie versionnée des preuves des runs cités).
 L'extension R1 (robustesse) est implémentée et mesurée dans son périmètre
-synthétique déclaré : voir `docs/ROBUSTNESS_RESULTS.md`,
-`docs/ROBUSTNESS_PROTOCOL.md` et `docs/STATUS.md`.
+synthétique déclaré : voir `docs/ROBUSTNESS_RESULTS_R1_1.md` (R1.1 référence),
+`docs/ROBUSTNESS_RESULTS.md` (R1 v1.0 archive), `docs/ROBUSTNESS_PROTOCOL.md` et
+`docs/STATUS.md`.
 
 Restent spécifiés, non créés : `src/ocr/`, `src/vid/`, `src/three_d/` et leurs
 configurations. Toute performance concernant ces modules serait inventée, ce que le

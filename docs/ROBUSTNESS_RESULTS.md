@@ -12,6 +12,15 @@ défauts synthétiques M2 ; **476 images, 294 masques, 770 fichiers PNG,
 (`test_split_opened: false`, `m1_test_masks_opened: false`,
 `m1_official_test_used: false`) ; aucune config ni métrique officielle M1/M2 modifiée.
 
+> **Réserve R1 v1.0 et correction R1.1 (ajout 2026-12-25).** En R1 v1.0,
+> `tau_N3` était calibré sur les 42 images `normal_val`, dont les 14 bases
+> d'évaluation : les taux d'alerte et propositions N3 fondés sur `tau_N3` sont
+> entachés de ce chevauchement. Les AUROC/AP, indépendants du seuil, restent
+> valides dans le périmètre synthétique déclaré. Les chiffres ci-dessous sont
+> conservés tels quels (archive v1.0) ; la référence corrigée est
+> [ROBUSTNESS_RESULTS_R1_1.md](ROBUSTNESS_RESULTS_R1_1.md) (`results/R1_1/`,
+> 28 images de calibration disjointes des 14 bases d'évaluation).
+
 Ce document accompagne `docs/ROBUSTNESS_PROTOCOL.md` (protocole) et
 `docs/EXPERIMENT_TRACKER.md` (registre). Chaque chiffre est issu d'un `metrics.json`
 de run `final` R1 copié dans `results/R1/`.
@@ -253,7 +262,7 @@ Lecture : les banques N1/N2 contiennent 40 688/3 999 régions (propre) et 56 679
 2. **Effet de la banque augmentée (84 copies perturbées).** Les deltas par condition sont hétérogènes : hog-lbp positif dans 4 conditions / négatif dans 3 (delta -0.0578 à +0.0162) ; resnet-nn positif dans 4 / négatif dans 3 (delta -0.0187 à +0.1973 ; gains `uneven_light` +0.1480 et `combined` +0.1973) ; patchcore-lite positif dans 6 / négatif dans 1 (delta -0.0221 à +0.2143 ; gain `combined` +0.2143, recul `gaussian_noise` -0.0221). Les IC par bloc se chevauchent largement : aucun écart n'est testé formellement.
 3. **Traitements test-time M1.** `illum_norm` abaisse l'AUROC image dans la majorité des conditions ; seules exceptions notables : hog-lbp `combined` (0.5816 → 0.7449 banque propre ; 0.5238 → 0.7619 banque augmentée) et resnet-nn `combined` banque propre (0.5867 → 0.6105). `median3` reste souvent proche de `none` et ne corrige pas le bruit (ex. hog-lbp `gaussian_noise` 0.4388 → 0.3163). Aucun traitement n'est une amélioration générale.
 4. **M2 sous perturbation synthétique.** Le score de région N2 reste sous le N1 dans 12 des 14 couples condition × banque (exceptions `combined`/propre et `gaussian_noise`/augmentée) ; la fusion ne restaure donc pas la localisation pixel N1. La banque augmentée améliore le N2 pixel dans 5 conditions sur 7 (deltas -0.0365 à +0.1024). Les propositions N3 sont très faibles (précision maximale 0.0575, rappel maximal 0.1190) et les alertes saturent à 1.000 des deux côtés dans plusieurs conditions.
-5. **Portée.** R1 mesure une sensibilité à des perturbations photométriques et au flou sur 14 bases synthétiques ; il ne valide ni la robustesse industrielle, ni les variations géométriques, ni d'autres catégories/caméras (voir §6–8). Les tests logiciels (85 tests) sont séparés des expériences ML et ne valident pas ces métriques. Conclusion : le système n'est **pas prêt pour une utilisation industrielle réelle** à ce stade.
+5. **Portée.** R1 mesure une sensibilité à des perturbations photométriques et au flou sur 14 bases synthétiques ; il ne valide ni la robustesse industrielle, ni les variations géométriques, ni d'autres catégories/caméras (voir §6–8). Les tests logiciels (87 tests ; 85 au moment de R1 v1.0) sont séparés des expériences ML et ne valident pas ces métriques. Conclusion : le système n'est **pas prêt pour une utilisation industrielle réelle** à ce stade.
 
 ## 6. Limites et réserves
 
@@ -351,6 +360,10 @@ DATA_ROOT=/chemin/data .venv/bin/python -m evaluation.run_robust --method patchc
 DATA_ROOT=/chemin/data .venv/bin/python -m evaluation.run_robust --method m2
 ```
 
-- **Tests logiciels :** 85 tests verts localement, en environnement propre et en CI ;
-  ils vérifient le code, pas la validité scientifique de R1 (voir
+- **Tests logiciels :** 87 tests verts localement (85 au moment de R1 v1.0) ; ils
+  vérifient le code, pas la validité scientifique de R1 (voir
   `docs/EVALUATION.md` §11).
+- **Reproduire R1 v1.0 (archive)** : utiliser le commit `9161b31` et
+  `configs/robust/r1_config.yaml` (manifeste `synth-bottle-robust-v1`) ; le runner
+  actuel refuse par défaut un manifeste sans `calibration_bases` et cible R1.1.
+  Les preuves v1.0 restent intactes dans `results/R1/`.

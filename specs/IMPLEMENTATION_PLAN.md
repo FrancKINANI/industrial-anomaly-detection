@@ -1,7 +1,7 @@
 # Implementation Plan
 
 **Version:** 3.1
-**Status:** M1 steps 1–4 done: manifest and split frozen, three detectors fitted, thresholds frozen, sealed L2 evaluated, offline demo working. M1 `completed` with one declared protocol reserve. M2 `completed`: synthetic data, SLIC/RAG/fusion, region score, geometric and synthetic-defect metrics recorded (`docs/M2_RESULTS.md`). R1 robustness extension `completed` in its declared synthetic scope: four `final` R1 runs recorded; results and limits in `docs/ROBUSTNESS_RESULTS.md`. M3–M5 `not_started`; M3 starts only after the M2 and R1 analyses.
+**Status:** M1 steps 1–4 done: manifest and split frozen, three detectors fitted, thresholds frozen, sealed L2 evaluated, offline demo working. M1 `completed` with one declared protocol reserve. M2 `completed`: synthetic data, SLIC/RAG/fusion, region score, geometric and synthetic-defect metrics recorded (`docs/M2_RESULTS.md`). R1 robustness extension `completed` in its declared synthetic scope: four `final` R1 v1.0 runs archived (`results/R1/`, `docs/ROBUSTNESS_RESULTS.md`) and four `final` R1.1 reference runs with disjoint calibration (`results/R1_1/`, `docs/ROBUSTNESS_RESULTS_R1_1.md`). M3–M5 `not_started`; M3 starts only after the M2 and R1 analyses.
 **Target scope:** M1–M5. The order is a priority, not a dependency chain; available time determines depth, not the scope definition.
 **Companion documents:** `PROJECT_SPEC.md` (normative scope), `EXPERIMENT_PLAN.md` (protocols), `docs/ARCHITECTURE.md` (contracts), `docs/REPRODUCIBILITY.md` (run record).
 

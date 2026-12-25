@@ -1,7 +1,7 @@
 # Feuille de route
 
-**Version :** 3.3 · **Statut :** planifié ; M1, M2 et R1 terminés dans leurs périmètres déclarés, M3–M5 non commencés
-**Périmètre cible :** M1–M5 + extension transverse R1 · **État réel à ce jour :** M1 `completed` (évaluation scellée mesurée, réserve déclarée), M2 `completed` (runs synthétiques et normaux enregistrés), R1 `completed` (banc synthétique, 4 runs R1, limites écrites), M3–M5 `not_started`
+**Version :** 3.4 · **Statut :** planifié ; M1, M2 et R1/R1.1 terminés dans leurs périmètres déclarés, M3–M5 non commencés
+**Périmètre cible :** M1–M5 + extension transverse R1 · **État réel à ce jour :** M1 `completed` (évaluation scellée mesurée, réserve déclarée), M2 `completed` (runs synthétiques et normaux enregistrés), R1 `completed` (banc synthétique v1.0 archivé + R1.1 de référence à calibration disjointe, 4 + 4 runs, limites écrites), M3–M5 `not_started`
 **Hypothèse de calendrier :** 13–15 h/semaine, soutenance fin janvier — hypothèse, pas engagement ; le calendrier du §5 est indicatif, seules les dépendances du §1.1 et les preuves de sortie font foi
 
 ---
@@ -35,7 +35,7 @@ qu'une projection indicative.
 |---|---|---|
 | M1 | split et manifeste vérifiés ; gel avant ouverture du test | 3 méthodes, L2 unique, `M1_RESULTS.md`, gel `23603f59…`, réserve déclarée |
 | M2 | évaluation finale M1 enregistrée (ordre de priorité) ; split M2 indépendant | `M2_RESULTS.md`, 5 runs M2, limites synthétiques écrites |
-| R1 | configs et évaluations M1/M2 gelées ; config R1 pré-déclarée | 4 runs R1, `ROBUSTNESS_RESULTS.md`, limites et diversité des données |
+| R1 | configs et évaluations M1/M2 gelées ; config R1 pré-déclarée | 4 runs R1.1 (référence), `ROBUSTNESS_RESULTS_R1_1.md`, limites et diversité des données ; R1 v1.0 archivé dans `results/R1/` |
 | M3 | **M2 et R1 analysés** (pas seulement exécutés) | aucun travail M3 tant que cette condition n'est pas satisfaite |
 | M4 | M3 livré ou `blocked` documenté | — |
 | M5 | M4 livré ou `blocked` documenté | — |
@@ -152,12 +152,13 @@ commencée — `not_started` — et ne démarre qu'après l'analyse de M2 et R1.
 
 - M2 : SLIC + RAG + fusion, courbe $N(\lambda)$ sur images normales, score de région,
   GT synthétique, métriques, ablation K-Means.
-- R1 : exécuter le banc `synth-bottle-robust-v1` (perturbations photométriques et
-  flou), comparer banque `clean` (167 images) et `augmented` (251 images) pour les
-  3 méthodes M1 et M2, IC par block bootstrap, limites écrites.
+- R1 : exécuter le banc `synth-bottle-robust-v1.1` (perturbations photométriques et
+  flou, calibration `tau_N3` disjointe de l'évaluation), comparer banque `clean`
+  (167 images) et `augmented` (251 images) pour les 3 méthodes M1 et M2, IC par block
+  bootstrap, limites écrites ; R1 v1.0 reste archivé avec sa réserve de chevauchement.
 
-**Preuve :** runs M2 et R1 enregistrés, figures et tableaux ; analyse M2/R1 disponible
-avant le démarrage de M3.
+**Preuve :** runs M2 et R1/R1.1 enregistrés, figures et tableaux ; analyse M2/R1
+disponible avant le démarrage de M3.
 
 ### Semaine 5 — M3 et début M4 (14 h)
 
@@ -214,7 +215,7 @@ scellée, seuils gelés, analyse d'erreurs, distinction réel/synthétique, run 
 | J4 — gel | configs hashées, seuils figés, test non lu | `frozen: true`, hash, date |
 | J5 — évaluation | test ouvert une fois, métriques + IC | `metrics.json`, `per_item.csv`, figures |
 | J6 — modules | chaque module livré a métriques + figure + commande | `STATUS.md` + runs M2–M5 |
-| J6-R1 — robustesse | 4 runs R1 enregistrés, métriques par condition, IC par bloc, limites écrites | `results/R1/` (copie versionnée), `outputs/runs/R1/`, `docs/ROBUSTNESS_RESULTS.md`, `STATUS.md` |
+| J6-R1 — robustesse | 4 runs R1.1 (référence) + 4 runs R1 v1.0 archivés, métriques par condition, IC par bloc, limites écrites | `results/R1_1/` et `results/R1/` (copies versionnées), `outputs/runs/R1/`, `docs/ROBUSTNESS_RESULTS_R1_1.md`, `docs/ROBUSTNESS_RESULTS.md`, `STATUS.md` |
 | J7 — livraison | reproduction propre, rapport relu, soutenance répétée | checklist `REPRODUCIBILITY.md` |
 
 ## 8. Risques
@@ -227,7 +228,7 @@ scellée, seuils gelés, analyse d'erreurs, distinction réel/synthétique, run 
 | Déroulement de phase fragile | moyenne | moyen | commencer par 3 fréquences contrôlées, bruit déclaré |
 | Dérive du périmètre | moyenne | élevé | statut réel par module ; aucune réduction silencieuse |
 | Résultats M1 décevants | moyenne | faible | un résultat honnête et analysé vaut mieux qu'un chiffre gonflé |
-| Surinterprétation de R1 | moyenne | moyen | R1 = perturbations synthétiques de 14 bases, pas de nouvelles acquisitions ; IC par bloc indicatifs ; limites écrites |
+| Surinterprétation de R1 | moyenne | moyen | R1/R1.1 = perturbations synthétiques de 14 bases, pas de nouvelles acquisitions ; IC par bloc indicatifs ; limites écrites ; R1.1 corrige le chevauchement de calibration sans changer les AUROC/AP |
 | Confusion augmentation / nouvelles données | moyenne | moyen | R1 distingue 84 variantes de sources `fit` de vrais échantillons indépendants ; aucune généralisation revendiquée |
 | Temps insuffisant | haute | moyen | profondeur réduite, modules non commencés déclarés `not_started` |
 

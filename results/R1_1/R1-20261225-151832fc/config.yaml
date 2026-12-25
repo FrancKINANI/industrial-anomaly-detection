@@ -1,0 +1,76 @@
+experiment: R1.1-M1
+method: resnet-nn
+parameters:
+  experiment: R1.1
+  version: '1.1'
+  datasets:
+    base: mvtec-bottle-m2-v1
+    robust: synth-bottle-robust-v1.1
+  seeds:
+    condition: 20260131
+    eval_bases: 20260131
+    fit_selection: 20260131
+    bootstrap: 20260121
+    bank: 20260110
+  eval:
+    n_bases: 14
+    n_calibration_bases: 28
+  fit_augmentation:
+    n_images: 84
+  conditions:
+    clean: {}
+    dark:
+      factor: 0.55
+    uneven_light:
+      left: 0.55
+      right: 1.25
+      vignette: 0.3
+    low_contrast:
+      factor: 0.45
+    gaussian_noise:
+      sigma: 12.0
+    blur:
+      sigma: 1.5
+    combined:
+      exposure: 0.65
+      blur_sigma: 1.0
+      noise_sigma: 8.0
+  treatments:
+    m1:
+    - none
+    - illum_norm
+    - median3
+    m2:
+    - raw
+    - feature_illum_norm
+    illum_norm:
+      sigma_px: 25.0
+    median3:
+      size: 3
+  m1:
+    methods:
+    - hog-lbp
+    - resnet-nn
+    - patchcore-lite
+    hog_lbp:
+      nu: 0.1
+      features: full
+    resnet_nn:
+      bank_cap: 20000
+    patchcore_lite:
+      coreset_ratio: 0.01
+      coreset_cap: 20000
+    map_sigma_px: 4.0
+  m2:
+    region_score:
+      k: 5
+      k_sensitivity:
+      - 1
+      - 5
+      - 10
+      clip: 5.0
+      tau_quantile: 0.95
+    tau_convention: linear interpolation; region proposal if score >= tau
+  bootstrap:
+    iterations: 1000
+  n_jobs: 4

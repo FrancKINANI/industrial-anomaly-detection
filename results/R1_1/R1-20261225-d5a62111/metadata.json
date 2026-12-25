@@ -1,0 +1,72 @@
+{
+  "run_id": "R1-20261225-d5a62111",
+  "run_class": "final",
+  "created_utc": "2026-12-25T10:48:30+00:00",
+  "python": "3.12.14",
+  "platform": "Linux-7.3.10-6-omarchy-x86_64-with-glibc2.44",
+  "cpu_count": 4,
+  "command": "/home/julius/Documents/Ecole-IA-ML/03-Projets/Computer Vision/industrial-anomaly-detection/src/evaluation/run_robust.py --method patchcore-lite",
+  "git_commit": "7e64136d4b06936d2200f580f8609b8ddcd3f725",
+  "git_dirty": false,
+  "threads": {
+    "OMP_NUM_THREADS": "unset",
+    "MKL_NUM_THREADS": "unset",
+    "OPENBLAS_NUM_THREADS": "unset"
+  },
+  "peak_rss_kb": 2944832,
+  "dataset_id": "synth-bottle-robust-v1.1",
+  "protocol_version": "1.1",
+  "dataset_label": "synthetic_dataset",
+  "base_images_label": "real_dataset",
+  "manifest_sha256": "9404aa028f1693f83e2d6fc87747619e705d3f2b53e649d376f817cde7ea5c7b",
+  "split_sha256": {
+    "fit": "2611ccac0a93baf5d93ef670146ac6b56b583980df38bb7f161fb0afa98a0769",
+    "normal_val": "56a74efedea676580b3fa22a1c2bd5e1f55b2d2a8feb32e6316e598befd3ba0e"
+  },
+  "dataset_counts": {
+    "fit_augmented": 84,
+    "eval_normal": 98,
+    "eval_defect": 294,
+    "total_images": 476,
+    "masks": 294
+  },
+  "dataset_files": 770,
+  "eval_bases": [
+    "011.png",
+    "013.png",
+    "014.png",
+    "017.png",
+    "039.png",
+    "045.png",
+    "070.png",
+    "077.png",
+    "094.png",
+    "098.png",
+    "124.png",
+    "167.png",
+    "183.png",
+    "190.png"
+  ],
+  "seed": 20260131,
+  "method": "patchcore-lite",
+  "versions": {
+    "numpy": "2.5.5",
+    "scikit-learn": "1.10.0",
+    "scikit-image": "0.26.0",
+    "scipy": "1.18.1",
+    "opencv-python-headless": "5.1.0.95",
+    "pillow": "13.0.0",
+    "torch": "2.9.1+cpu",
+    "torchvision": "0.24.1+cpu",
+    "joblib": "1.6.0"
+  },
+  "hardware": {
+    "cpu_count": 4,
+    "platform": "Linux-7.3.10-6-omarchy-x86_64-with-glibc2.44"
+  },
+  "test_split_opened": false,
+  "m1_test_masks_opened": false,
+  "m1_official_test_used": false,
+  "robust_synthetic_masks_opened": true,
+  "m2_synthetic_masks_opened": false
+}

@@ -1,6 +1,6 @@
 # Plan du rapport et de la soutenance
 
-**Version :** 3.2 · **Statut :** planifié, rapport non rédigé ; M1 et M2 mesurés (`docs/M1_RESULTS.md`, `docs/M2_RESULTS.md`), R1 mesuré dans son périmètre synthétique (`docs/ROBUSTNESS_RESULTS.md`), M3–M5 non commencés
+**Version :** 3.3 · **Statut :** planifié, rapport non rédigé ; M1 et M2 mesurés (`docs/M1_RESULTS.md`, `docs/M2_RESULTS.md`), R1 mesuré dans son périmètre synthétique (`docs/ROBUSTNESS_RESULTS_R1_1.md` référence, `docs/ROBUSTNESS_RESULTS.md` archive v1.0), M3–M5 non commencés
 **But :** garantir que le rapport et l'oral couvrent le cahier des charges et les
 quatre chapitres, sans jamais affirmer un résultat non mesuré.
 
@@ -27,7 +27,7 @@ mentionné dans la section « état du projet », pas maquillé en chapitre.
 |---|---|---|
 | **M1** | les méthodes ont été comparées sur le test officiel `bottle` (83 images), avec seuils gelés et réserve de protocole déclarée | une généralisation à d'autres catégories ou un fonctionnement temps réel |
 | **M2** | la segmentation en régions réduit le nombre de régions, mais la localisation est mesurée sur défauts synthétiques et la fusion la dégrade dans cette expérience | une qualité de localisation sur les défauts MVTec réels |
-| **R1** | sensibilité mesurée aux perturbations synthétiques déclarées (14 bases, IC par bloc indicatifs), comparaison banque propre/augmentée | une robustesse industrielle, ni une acquisition de nouvelles données, ni une variation de position/rotation/reflet |
+| **R1** | sensibilité mesurée aux perturbations synthétiques déclarées (14 bases, IC par bloc indicatifs), comparaison banque propre/augmentée ; R1.1 = référence à calibration `tau_N3` disjointe, v1.0 archivé avec réserve | une robustesse industrielle, ni une acquisition de nouvelles données, ni une variation de position/rotation/reflet |
 
 **Conclusion à écrire noir sur blanc :** le système n'est pas prêt pour une
 utilisation industrielle réelle. C'est une limite déclarée, pas un échec caché : le
@@ -42,7 +42,7 @@ projet distingue ce qui est mesuré, partiel et non réalisé.
 | 3. Données et protocole | MVTec, split, L0/L1/L2, données synthétiques, licences | 1,5 p. | — | `DATA_PROTOCOL.md` |
 | 4. Cœur M1 | trois méthodes, features, scoring, seuils, résultats | 3 p. | M1 mesuré | `EXPERIMENT_PLAN.md` + runs |
 | 5. Chapitre 1 — M2 | SLIC, RAG, fusion, score de région, K-Means, résultats | 1,5 p. | M2 au moins partiel | `COURSE_MAPPING.md` §2 |
-| 5 bis. Extension R1 — robustesse | perturbations photométriques, banques propre/augmentée, traitements, limites | 1 p. | R1 mesuré | `ROBUSTNESS_RESULTS.md` |
+| 5 bis. Extension R1 — robustesse | perturbations photométriques, banques propre/augmentée, traitements, calibration disjointe R1.1, limites | 1 p. | R1 mesuré | `ROBUSTNESS_RESULTS_R1_1.md` |
 | 6. Chapitre 2 — M3 | templates, médian, morphologie, 1-NN, résultats | 1,5 p. | M3 au moins partiel | §3 |
 | 7. Chapitre 3 — M4 | trois fonds, LK, MeanShift, résultats | 1,5 p. | M4 au moins partiel | §4 |
 | 8. Chapitre 4 — M5 | SGBM, SfM, lumière structurée, ToF, résultats | 2 p. | M5 au moins partiel | §5 |

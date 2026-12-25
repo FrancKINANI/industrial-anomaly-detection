@@ -1,6 +1,6 @@
 # Protocole de données
 
-**Version :** 3.2 · **Statut :** spécifié ; données M1 et M2 générées, validées et utilisées par leurs runs ; jeu de robustesse R1 généré, manifesté et évalué (4 runs R1) ; M3–M5 non générées
+**Version :** 3.3 · **Statut :** spécifié ; données M1 et M2 générées, validées et utilisées par leurs runs ; jeu de robustesse R1 v1.0 archivé et R1.1 généré, manifesté et évalué (4 + 4 runs) ; M3–M5 non générées
 **Décisions liées :** [ADR-0002](adr/ADR-0002-normal-only-test-scelle.md),
 [ADR-0004](adr/ADR-0004-split-et-seuil.md),
 [ADR-0017](adr/ADR-0017-isolation-des-modules.md)
@@ -70,6 +70,17 @@ datasets:
     generator: src/data/synthetic/robustness.py
     seed: 20260131
     manifest: data/manifests/synth-bottle-robust-v1.sha256.json
+    modules: [M1, M2]
+    access: module_eval
+
+  synth-bottle-robust-v1.1:
+    source: mvtec_ad + generated
+    version: "1.1"
+    license: CC-BY-NC-SA-4.0
+    root: outputs/datasets/synth-bottle-robust-v1.1
+    generator: src/data/synthetic/robustness.py
+    seed: 20260131
+    manifest: data/manifests/synth-bottle-robust-v1.1.sha256.json
     modules: [M1, M2]
     access: module_eval
 
@@ -247,14 +258,25 @@ MVTec ne fournit pas de segmentation objet/part. Le protocole distingue :
 - Chaque tableau de résultats M2 porte les deux étiquettes et la phrase : « la
   localisation est mesurée sur des défauts synthétiques, pas sur les défauts MVTec ».
 
-### 5.6 R1 — jeu de robustesse `synth-bottle-robust-v1` (extension évaluée)
+### 5.6 R1 — jeux de robustesse `synth-bottle-robust-v1.1` (référence) et `synth-bottle-robust-v1` (archive)
 
 - Dérivé **exclusivement** du split M2 (`mvtec-bottle-m2-v1`, seed `20260111`) et des
 défauts synthétiques M2 (seed `20260112`) : aucune image ni aucun masque du test M1.
+- Deux versions de même contenu image/masque (mêmes 770 hashes de fichiers) :
+  - **`synth-bottle-robust-v1.1`** (version `1.1`, référence) : manifeste
+    `data/manifests/synth-bottle-robust-v1.1.sha256.json` (357 121 octets), qui
+    déclare 14 `eval_bases` et 28 `calibration_bases` disjointes, union = 42
+    `normal_val` ; config `configs/robust/r1_1_config.yaml` ; preuves dans
+    `results/R1_1/` ;
+  - **`synth-bottle-robust-v1`** (version `1.0`, archive) : manifeste
+    `data/manifests/synth-bottle-robust-v1.sha256.json` (356 670 octets), qui ne
+    déclare pas `calibration_bases` (calibration `tau_N3` sur 42 `normal_val` dont les
+    14 bases d'évaluation) ; config `configs/robust/r1_config.yaml` ; preuves dans
+    `results/R1/`.
 - Matière première : `train/good` normales (`real_dataset`) ; perturbations
   photométriques et flou, puis défauts synthétiques M2 pour les images d'évaluation.
-- Constitution (manifeste `data/manifests/synth-bottle-robust-v1.sha256.json`,
-  seed des conditions `20260131`, **476 images, 294 masques, 770 fichiers**) :
+- Constitution (manifestes v1.0/v1.1, seed des conditions `20260131`, **476 images,
+  294 masques, 770 fichiers**) :
   - `fit_augmented` : 84 copies perturbées de 84 sources `fit` distinctes (une copie
     par source, 14 par perturbation sur 6 perturbations) ; destinées uniquement à la
     banque augmentée ;
@@ -263,16 +285,20 @@ défauts synthétiques M2 (seed `20260112`) : aucune image ni aucun masque du te
     images (masques exacts conservés, perturbations sans transformation géométrique).
 - Volumétrie exacte du jeu généré : **770 fichiers PNG** (476 images + 294 masques),
   **411 352 745 octets** de contenu (~392 Mio ; 395 Mo sur disque), plus le manifeste
-  versionné de 356 670 octets listant 476 entrées et 770 fichiers.
+  versionné v1.1 de 357 121 octets (v1.0 : 356 670 octets) listant 476 entrées et
+  770 fichiers.
 - Conditions : `clean`, `dark`, `uneven_light`, `low_contrast`, `gaussian_noise`,
-  `blur`, `combined` (paramètres dans `configs/robust/r1_config.yaml`).
+  `blur`, `combined` (paramètres dans `configs/robust/r1_1_config.yaml`, identiques
+  à `configs/robust/r1_config.yaml`).
 - Étiquetage : base `real_dataset` ; images perturbées et masques `synthetic_dataset`.
-- Sorties générées sous `outputs/datasets/synth-bottle-robust-v1/` (ignoré par Git) ;
-  commande : `DATA_ROOT=/chemin/data python -m data.synthetic.robustness`.
+- Sorties générées sous `outputs/datasets/synth-bottle-robust-v1.1/` (et
+  `outputs/datasets/synth-bottle-robust-v1/` pour l'archive), ignorées par Git ;
+  commande v1.1 : `DATA_ROOT=/chemin/data python -m data.synthetic.robustness --config configs/robust/r1_1_config.yaml`.
 - Détail complet du protocole, des traitements et des réserves :
-  `docs/ROBUSTNESS_PROTOCOL.md`. Les quatre runs R1 (`hog-lbp`, `resnet-nn`,
-  `patchcore-lite`, `m2`) sont exécutés, enregistrés et copiés dans `results/R1/` ;
-  résultats et limites dans `docs/ROBUSTNESS_RESULTS.md`.
+  `docs/ROBUSTNESS_PROTOCOL.md`. Les quatre runs R1.1 (`hog-lbp`, `resnet-nn`,
+  `patchcore-lite`, `m2`) sont exécutés, enregistrés et copiés dans `results/R1_1/` ;
+  résultats et limites dans `docs/ROBUSTNESS_RESULTS_R1_1.md`. Les quatre runs R1
+  v1.0 restent archivés dans `results/R1/` (`docs/ROBUSTNESS_RESULTS.md`).
 - **Diversité :** les 84 copies `fit_augmented` sont des variantes synthétiques de
   84 sources `fit` (une copie par source), pas 84 nouveaux échantillons indépendants ;
   elles ne remplacent pas l'acquisition de données réelles supplémentaires (R2).

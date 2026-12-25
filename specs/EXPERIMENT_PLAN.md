@@ -1,7 +1,7 @@
 # Experiment Plan
 
-**Version:** 3.2
-**Status:** specification (v3.2). M1 executed: three methods, frozen thresholds, one sealed L2 evaluation recorded; measured values in `docs/M1_RESULTS.md`. M2 executed: E1–E5 runs recorded; measured values in `docs/M2_RESULTS.md`. R1 robustness extension executed in its declared synthetic scope: four `final` R1 runs recorded (`results/R1/`, `docs/ROBUSTNESS_RESULTS.md`, see §14); it never reads the sealed M1 test and does not modify M1/M2 official results. This plan stays normative. M3–M5 `not_started`; M3 starts only after the M2 and R1 analyses.
+**Version:** 3.3
+**Status:** specification (v3.3). M1 executed: three methods, frozen thresholds, one sealed L2 evaluation recorded; measured values in `docs/M1_RESULTS.md`. M2 executed: E1–E5 runs recorded; measured values in `docs/M2_RESULTS.md`. R1 robustness extension executed in its declared synthetic scope: four `final` R1 v1.0 runs archived (`results/R1/`, `docs/ROBUSTNESS_RESULTS.md`, see §14) and four `final` R1.1 reference runs (`results/R1_1/`, `docs/ROBUSTNESS_RESULTS_R1_1.md`, `tau_N3` calibrated on 28 calibration bases disjoint from the 14 evaluation bases); R1 never reads the sealed M1 test and does not modify M1/M2 official results. This plan stays normative. M3–M5 `not_started`; M3 starts only after the M2 and R1 analyses.
 **Normative role:** this file is the English technical reference for experiments. It must not contradict `PROJECT_SPEC.md`; the French documents explain and operate it.
 **Companion documents:** `DATA_PROTOCOL.md` (data), `EVALUATION.md` (metric conventions), `REPRODUCIBILITY.md` (run record).
 
@@ -211,23 +211,29 @@ to controlled photometric degradations and blur, and test whether adding perturb
 `fit` copies to the normal bank improves that robustness. R1 does not modify the
 official M1/M2 evaluations and never reads the M1 sealed test split or its masks.
 
-**Data.** `synth-bottle-robust-v1` (`synthetic_dataset` perturbations of MVTec
-`real_dataset` `train/good` normals; synthetic exact masks from the M2 defect
-manifest). Split derived from the M2 split (`mvtec-bottle-m2-v1`, seed `20260111`),
-defect seed `20260112`, condition seed `20260131`. Counts: 84 `fit_augmented`
-(84 distinct `fit` sources, one perturbed copy each, 14 per perturbation over 6
-perturbations), 98 `eval_normal` (14 `normal_val` bases × 7 conditions), 294
-`eval_defect` (14 bases × 3 synthetic defect types × 7 conditions); 476 images,
-294 masks, 770 files. Perturbations are photometric and blur only (`clean`, `dark`,
-`uneven_light`, `low_contrast`, `gaussian_noise`, `blur`, `combined`); no
-geometric/position/rotation or specular-reflection perturbation in v1.0. Masks are
-unchanged by these perturbations.
+**Data (v1.0 and v1.1).** `synth-bottle-robust-v1` and `synth-bottle-robust-v1.1`
+(`synthetic_dataset` perturbations of MVTec `real_dataset` `train/good` normals;
+synthetic exact masks from the M2 defect manifest; identical image and mask hashes).
+Split derived from the M2 split (`mvtec-bottle-m2-v1`, seed `20260111`), defect seed
+`20260112`, condition seed `20260131`. Counts: 84 `fit_augmented` (84 distinct `fit`
+sources, one perturbed copy each, 14 per perturbation over 6 perturbations), 98
+`eval_normal` (14 `eval_bases` × 7 conditions), 294 `eval_defect` (14 bases × 3
+synthetic defect types × 7 conditions); 476 images, 294 masks, 770 files. v1.1
+additionally declares 28 `calibration_bases` = exactly the 42 `normal_val` minus the
+14 `eval_bases` (disjoint from evaluation; union = 42); the validation function and
+runner refuse a manifest with missing, overlapping or wrongly sized calibration
+bases. Perturbations are photometric and blur only (`clean`, `dark`, `uneven_light`,
+`low_contrast`, `gaussian_noise`, `blur`, `combined`); no geometric/position/rotation
+or specular-reflection perturbation. Masks are unchanged by these perturbations.
 
 **Regimes and treatments.** `clean` bank (167 `fit` images) vs `augmented` bank
 (167 + 84 = 251 images). M1 test-time treatments: `none`, `illum_norm`, `median3`.
-M2 treatments: `raw`, `feature_illum_norm`. M2 keeps the frozen `lambda_ref` and
-recalibrates `tau_N3` per regime on the 42 clean MVTec `normal_val` images before
-opening any synthetic mask.
+M2 treatments: `raw`, `feature_illum_norm`. M2 keeps the frozen `lambda_ref`; in
+R1.1 `tau_N3` is recalibrated per regime only on the 28 clean MVTec calibration
+images (disjoint from the 14 evaluation bases, before opening any synthetic mask).
+In archived v1.0 it was calibrated on all 42 `normal_val` images, which included the
+14 evaluation bases (overlap reserve on v1.0 alert/proposal rates; threshold-independent
+AUROC/AP remain valid).
 
 **Metrics.** Per condition and treatment: image AUROC/AP (14 normals + 42 synthetic
 defects), pixel AUROC/AP pooled over the 42 defect images with exact masks; M2 N1/N2
@@ -235,28 +241,34 @@ region-table pixel AUROC/AP, N2 max-score image diagnostic (AUROC, alert rate at
 `tau_N3`), and N3 proposal precision / image recall (IoU >= 0.5). Results are
 degradation curves by condition, with `augmented - clean` deltas for raw image AUROC.
 
-**Bootstrap and statistical reserve (v1.0).** The image-AUROC interval uses a block
+**Bootstrap and statistical reserve (v1.1 reference; v1.0 archived).** The image-AUROC interval uses a block
 bootstrap by source base: the 14 bases are resampled with replacement, drawing or
 dropping all four images of a base (one normal + three synthetic defects) together,
 which preserves within-base dependence. Intervals are reported only for raw image
 AUROC (no pixel or treatment CI); with only 14 bases they remain wide and
 indicative, so a small difference between conditions or methods must not be
-over-interpreted. For M2, `tau_N3` is calibrated on the 42 clean `normal_val` images
-per regime, so alert rates and proposals under perturbed conditions are a
-diagnostic, not an operating point calibrated for those conditions. M1 pixel
-AUROC/AP in R1 pool the 42 defective images only (no normal pixel negatives) and are
-not directly comparable to the official M1 pixel AUROC.
+over-interpreted. For M2 in R1.1, `tau_N3` is calibrated on the 28 disjoint
+calibration images per regime, so alert rates and proposals are measured out of
+calibration, but remain a diagnostic and not an industrial operating point; in
+archived v1.0, calibration on 42 `normal_val` including evaluation bases adds the
+overlap reserve on alert/proposal rates. M1 pixel AUROC/AP in R1 pool the 42
+defective images only (no normal pixel negatives) and are not directly comparable
+to the official M1 pixel AUROC.
 
-**Run class and status (revised 2026-12-24).** R1 runs use module `R1`
+**Run class and status (revised 2026-12-25).** R1 runs use module `R1`
 (`outputs/runs/R1/<run_id>/`) and `run_class: final` inside their own pre-declared
 benchmark; they are never final M1 sealed-test runs (`m1_official_test_used: false`,
-`test_split_opened: false`, `m1_test_masks_opened: false`). Data generator, manifest,
-configuration, runner and tests are present; the four `final` R1 runs (`hog-lbp`,
-`resnet-nn`, `patchcore-lite`, `m2`) are recorded from clean tree `9161b31`
-(`git_dirty: false`) and copied into `results/R1/`. Measured values, indicative CIs
-and limits are in `docs/ROBUSTNESS_RESULTS.md`; they only support the declared
-synthetic scope (14 bases, photometric/blur perturbations), not an industrial
-robustness claim. Full French protocol, treatments and limits:
+`test_split_opened: false`, `m1_test_masks_opened: false`). Data generator, manifests
+(v1.0 and v1.1), configurations (`configs/robust/r1_config.yaml` archived and
+`configs/robust/r1_1_config.yaml` reference), runner and 9 robustness tests are
+present. R1.1 reference runs (`hog-lbp`, `resnet-nn`, `patchcore-lite`, `m2`) are
+recorded from clean tree `7e64136` (`git_dirty: false`) and copied into
+`results/R1_1/`; archived v1.0 runs are in `results/R1/`. Measured values, indicative
+CIs and limits are in `docs/ROBUSTNESS_RESULTS_R1_1.md` (reference) and
+`docs/ROBUSTNESS_RESULTS.md` (archive); they only support the declared synthetic
+scope (14 bases, photometric/blur perturbations), not an industrial robustness
+claim. Changing only `tau_N3` leaves all threshold-independent M1/M2 AUROC/AP
+identical to v1.0. Full French protocol, treatments and limits:
 `docs/ROBUSTNESS_PROTOCOL.md`.
 
 ## Revision — 2026-12-24 (M2 execution)

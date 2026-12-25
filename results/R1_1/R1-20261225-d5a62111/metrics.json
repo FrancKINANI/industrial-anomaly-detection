@@ -1,0 +1,956 @@
+{
+  "module": "R1",
+  "experiment": "R1.1-M1",
+  "protocol_version": "1.1",
+  "target_module": "M1",
+  "method": "patchcore-lite",
+  "dataset_id": "synth-bottle-robust-v1.1",
+  "dataset_label": "synthetic_dataset",
+  "base_images_label": "real_dataset",
+  "statement": "perturbed normal and synthetic-defect images; not a sealed M1 test result",
+  "n_eval_bases": 14,
+  "dataset_counts": {
+    "fit_augmented": 84,
+    "eval_normal": 98,
+    "eval_defect": 294,
+    "total_images": 476,
+    "masks": 294
+  },
+  "dataset_files": 770,
+  "eval_bases": [
+    "011.png",
+    "013.png",
+    "014.png",
+    "017.png",
+    "039.png",
+    "045.png",
+    "070.png",
+    "077.png",
+    "094.png",
+    "098.png",
+    "124.png",
+    "167.png",
+    "183.png",
+    "190.png"
+  ],
+  "conditions": [
+    "clean",
+    "dark",
+    "uneven_light",
+    "low_contrast",
+    "gaussian_noise",
+    "blur",
+    "combined"
+  ],
+  "treatments": [
+    "none",
+    "illum_norm",
+    "median3"
+  ],
+  "seed": 20260131,
+  "manifest_sha256": "9404aa028f1693f83e2d6fc87747619e705d3f2b53e649d376f817cde7ea5c7b",
+  "results": {
+    "clean": {
+      "fit_images": 167,
+      "fit_seconds": 190.8579437950002,
+      "detector": {
+        "method": "patchcore_lite_resnet18",
+        "name": "PatchCore-lite (ResNet18)",
+        "layers": [
+          "layer2",
+          "layer3"
+        ],
+        "dimensions": 384,
+        "locations": 1024,
+        "coreset_size": 1710,
+        "coreset_ratio": 0.01,
+        "coreset_cap": 20000,
+        "reweighting": false,
+        "backbone_deviation": "ResNet18 instead of WideResNet50",
+        "seed": 20260110,
+        "image_aggregation": "max",
+        "map": "3x3 mean on 32x32 grid, bilinear to 256, bilinear to native, Gaussian sigma=4 px"
+      },
+      "conditions": {
+        "clean": {
+          "none": {
+            "image": {
+              "auroc": 0.7976190476190477,
+              "ap": 0.9357924057767242,
+              "n_normal": 14,
+              "n_defect": 42,
+              "auroc_ci95": [
+                0.7414965986394558,
+                0.8614158163265305
+              ],
+              "auroc_ci_method": "block bootstrap by source base (14 bases)"
+            },
+            "pixel": {
+              "auroc": 0.9732641497013171,
+              "ap": 0.21241849535438445,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          },
+          "illum_norm": {
+            "image": {
+              "auroc": 0.6096938775510204,
+              "ap": 0.842384501317343,
+              "n_normal": 14,
+              "n_defect": 42
+            },
+            "pixel": {
+              "auroc": 0.7578100339628935,
+              "ap": 0.03153006577823096,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          },
+          "median3": {
+            "image": {
+              "auroc": 0.7840136054421769,
+              "ap": 0.9310555706864833,
+              "n_normal": 14,
+              "n_defect": 42
+            },
+            "pixel": {
+              "auroc": 0.9721862976327554,
+              "ap": 0.2142045949788648,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          }
+        },
+        "dark": {
+          "none": {
+            "image": {
+              "auroc": 0.7117346938775511,
+              "ap": 0.899284199775546,
+              "n_normal": 14,
+              "n_defect": 42,
+              "auroc_ci95": [
+                0.664094387755102,
+                0.7763605442176871
+              ],
+              "auroc_ci_method": "block bootstrap by source base (14 bases)"
+            },
+            "pixel": {
+              "auroc": 0.8807257462964337,
+              "ap": 0.1171546420498634,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          },
+          "illum_norm": {
+            "image": {
+              "auroc": 0.6054421768707483,
+              "ap": 0.8375799093430333,
+              "n_normal": 14,
+              "n_defect": 42
+            },
+            "pixel": {
+              "auroc": 0.711411059056446,
+              "ap": 0.028040222055014774,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          },
+          "median3": {
+            "image": {
+              "auroc": 0.7100340136054422,
+              "ap": 0.8979743249802169,
+              "n_normal": 14,
+              "n_defect": 42
+            },
+            "pixel": {
+              "auroc": 0.8800782709068145,
+              "ap": 0.11756345821679168,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          }
+        },
+        "uneven_light": {
+          "none": {
+            "image": {
+              "auroc": 0.6547619047619047,
+              "ap": 0.8695027185490883,
+              "n_normal": 14,
+              "n_defect": 42,
+              "auroc_ci95": [
+                0.6002976190476191,
+                0.7100340136054422
+              ],
+              "auroc_ci_method": "block bootstrap by source base (14 bases)"
+            },
+            "pixel": {
+              "auroc": 0.8219459782270382,
+              "ap": 0.04625639609721941,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          },
+          "illum_norm": {
+            "image": {
+              "auroc": 0.596938775510204,
+              "ap": 0.8336733740555011,
+              "n_normal": 14,
+              "n_defect": 42
+            },
+            "pixel": {
+              "auroc": 0.7286277258980628,
+              "ap": 0.029667777788878483,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          },
+          "median3": {
+            "image": {
+              "auroc": 0.6522108843537415,
+              "ap": 0.8674347016928331,
+              "n_normal": 14,
+              "n_defect": 42
+            },
+            "pixel": {
+              "auroc": 0.8210648637069093,
+              "ap": 0.046232417413518447,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          }
+        },
+        "low_contrast": {
+          "none": {
+            "image": {
+              "auroc": 0.6981292517006802,
+              "ap": 0.8960303199224445,
+              "n_normal": 14,
+              "n_defect": 42,
+              "auroc_ci95": [
+                0.6377125850340136,
+                0.7696003401360543
+              ],
+              "auroc_ci_method": "block bootstrap by source base (14 bases)"
+            },
+            "pixel": {
+              "auroc": 0.8873158204014222,
+              "ap": 0.15257472169915057,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          },
+          "illum_norm": {
+            "image": {
+              "auroc": 0.6122448979591837,
+              "ap": 0.8418828592594533,
+              "n_normal": 14,
+              "n_defect": 42
+            },
+            "pixel": {
+              "auroc": 0.7408193004712349,
+              "ap": 0.034212365930908636,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          },
+          "median3": {
+            "image": {
+              "auroc": 0.7032312925170069,
+              "ap": 0.898311311919156,
+              "n_normal": 14,
+              "n_defect": 42
+            },
+            "pixel": {
+              "auroc": 0.8844757381742216,
+              "ap": 0.1549354922667831,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          }
+        },
+        "gaussian_noise": {
+          "none": {
+            "image": {
+              "auroc": 0.8214285714285714,
+              "ap": 0.9346258981949203,
+              "n_normal": 14,
+              "n_defect": 42,
+              "auroc_ci95": [
+                0.7363520408163265,
+                0.9132653061224489
+              ],
+              "auroc_ci_method": "block bootstrap by source base (14 bases)"
+            },
+            "pixel": {
+              "auroc": 0.9485173689626609,
+              "ap": 0.17310627942063753,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          },
+          "illum_norm": {
+            "image": {
+              "auroc": 0.564625850340136,
+              "ap": 0.8205611630617948,
+              "n_normal": 14,
+              "n_defect": 42
+            },
+            "pixel": {
+              "auroc": 0.7289777913937837,
+              "ap": 0.03198362660672297,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          },
+          "median3": {
+            "image": {
+              "auroc": 0.7585034013605442,
+              "ap": 0.9240833262302455,
+              "n_normal": 14,
+              "n_defect": 42
+            },
+            "pixel": {
+              "auroc": 0.9417818300496676,
+              "ap": 0.17646905126558432,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          }
+        },
+        "blur": {
+          "none": {
+            "image": {
+              "auroc": 0.7874149659863946,
+              "ap": 0.9326106182281805,
+              "n_normal": 14,
+              "n_defect": 42,
+              "auroc_ci95": [
+                0.7355229591836734,
+                0.8605654761904761
+              ],
+              "auroc_ci_method": "block bootstrap by source base (14 bases)"
+            },
+            "pixel": {
+              "auroc": 0.9718757878997297,
+              "ap": 0.22284506148060668,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          },
+          "illum_norm": {
+            "image": {
+              "auroc": 0.6343537414965987,
+              "ap": 0.8558978555156285,
+              "n_normal": 14,
+              "n_defect": 42
+            },
+            "pixel": {
+              "auroc": 0.7567101004614741,
+              "ap": 0.03652545371214097,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          },
+          "median3": {
+            "image": {
+              "auroc": 0.7874149659863945,
+              "ap": 0.9340218264572241,
+              "n_normal": 14,
+              "n_defect": 42
+            },
+            "pixel": {
+              "auroc": 0.9713841461598417,
+              "ap": 0.22524925358558806,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          }
+        },
+        "combined": {
+          "none": {
+            "image": {
+              "auroc": 0.5952380952380952,
+              "ap": 0.8457679844864838,
+              "n_normal": 14,
+              "n_defect": 42,
+              "auroc_ci95": [
+                0.4336734693877551,
+                0.7365221088435373
+              ],
+              "auroc_ci_method": "block bootstrap by source base (14 bases)"
+            },
+            "pixel": {
+              "auroc": 0.8556464630262177,
+              "ap": 0.08247474156997003,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          },
+          "illum_norm": {
+            "image": {
+              "auroc": 0.5170068027210885,
+              "ap": 0.8074632679753231,
+              "n_normal": 14,
+              "n_defect": 42
+            },
+            "pixel": {
+              "auroc": 0.7086623707647097,
+              "ap": 0.02721441458686732,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          },
+          "median3": {
+            "image": {
+              "auroc": 0.5680272108843537,
+              "ap": 0.8463267345144638,
+              "n_normal": 14,
+              "n_defect": 42
+            },
+            "pixel": {
+              "auroc": 0.8523122269959925,
+              "ap": 0.08518620799019311,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          }
+        }
+      },
+      "summary_raw": {
+        "clean": {
+          "auroc": 0.7976190476190477,
+          "ap": 0.9357924057767242,
+          "n_normal": 14,
+          "n_defect": 42,
+          "auroc_ci95": [
+            0.7414965986394558,
+            0.8614158163265305
+          ],
+          "auroc_ci_method": "block bootstrap by source base (14 bases)"
+        },
+        "dark": {
+          "auroc": 0.7117346938775511,
+          "ap": 0.899284199775546,
+          "n_normal": 14,
+          "n_defect": 42,
+          "auroc_ci95": [
+            0.664094387755102,
+            0.7763605442176871
+          ],
+          "auroc_ci_method": "block bootstrap by source base (14 bases)"
+        },
+        "uneven_light": {
+          "auroc": 0.6547619047619047,
+          "ap": 0.8695027185490883,
+          "n_normal": 14,
+          "n_defect": 42,
+          "auroc_ci95": [
+            0.6002976190476191,
+            0.7100340136054422
+          ],
+          "auroc_ci_method": "block bootstrap by source base (14 bases)"
+        },
+        "low_contrast": {
+          "auroc": 0.6981292517006802,
+          "ap": 0.8960303199224445,
+          "n_normal": 14,
+          "n_defect": 42,
+          "auroc_ci95": [
+            0.6377125850340136,
+            0.7696003401360543
+          ],
+          "auroc_ci_method": "block bootstrap by source base (14 bases)"
+        },
+        "gaussian_noise": {
+          "auroc": 0.8214285714285714,
+          "ap": 0.9346258981949203,
+          "n_normal": 14,
+          "n_defect": 42,
+          "auroc_ci95": [
+            0.7363520408163265,
+            0.9132653061224489
+          ],
+          "auroc_ci_method": "block bootstrap by source base (14 bases)"
+        },
+        "blur": {
+          "auroc": 0.7874149659863946,
+          "ap": 0.9326106182281805,
+          "n_normal": 14,
+          "n_defect": 42,
+          "auroc_ci95": [
+            0.7355229591836734,
+            0.8605654761904761
+          ],
+          "auroc_ci_method": "block bootstrap by source base (14 bases)"
+        },
+        "combined": {
+          "auroc": 0.5952380952380952,
+          "ap": 0.8457679844864838,
+          "n_normal": 14,
+          "n_defect": 42,
+          "auroc_ci95": [
+            0.4336734693877551,
+            0.7365221088435373
+          ],
+          "auroc_ci_method": "block bootstrap by source base (14 bases)"
+        }
+      }
+    },
+    "augmented": {
+      "fit_images": 251,
+      "fit_seconds": 402.27800097,
+      "detector": {
+        "method": "patchcore_lite_resnet18",
+        "name": "PatchCore-lite (ResNet18)",
+        "layers": [
+          "layer2",
+          "layer3"
+        ],
+        "dimensions": 384,
+        "locations": 1024,
+        "coreset_size": 2570,
+        "coreset_ratio": 0.01,
+        "coreset_cap": 20000,
+        "reweighting": false,
+        "backbone_deviation": "ResNet18 instead of WideResNet50",
+        "seed": 20260110,
+        "image_aggregation": "max",
+        "map": "3x3 mean on 32x32 grid, bilinear to 256, bilinear to native, Gaussian sigma=4 px"
+      },
+      "conditions": {
+        "clean": {
+          "none": {
+            "image": {
+              "auroc": 0.8231292517006804,
+              "ap": 0.9443387500635407,
+              "n_normal": 14,
+              "n_defect": 42,
+              "auroc_ci95": [
+                0.7465986394557823,
+                0.9039328231292516
+              ],
+              "auroc_ci_method": "block bootstrap by source base (14 bases)"
+            },
+            "pixel": {
+              "auroc": 0.9644365243697353,
+              "ap": 0.21169350607887824,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          },
+          "illum_norm": {
+            "image": {
+              "auroc": 0.625,
+              "ap": 0.8580438014089999,
+              "n_normal": 14,
+              "n_defect": 42
+            },
+            "pixel": {
+              "auroc": 0.8962956709335642,
+              "ap": 0.09764420696060674,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          },
+          "median3": {
+            "image": {
+              "auroc": 0.7959183673469388,
+              "ap": 0.9346243011110407,
+              "n_normal": 14,
+              "n_defect": 42
+            },
+            "pixel": {
+              "auroc": 0.9637111452348872,
+              "ap": 0.21365823018769875,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          }
+        },
+        "dark": {
+          "none": {
+            "image": {
+              "auroc": 0.7925170068027211,
+              "ap": 0.931432753069788,
+              "n_normal": 14,
+              "n_defect": 42,
+              "auroc_ci95": [
+                0.7295705782312925,
+                0.8733205782312925
+              ],
+              "auroc_ci_method": "block bootstrap by source base (14 bases)"
+            },
+            "pixel": {
+              "auroc": 0.966292133621028,
+              "ap": 0.21921705142358122,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          },
+          "illum_norm": {
+            "image": {
+              "auroc": 0.6062925170068028,
+              "ap": 0.8465462613022726,
+              "n_normal": 14,
+              "n_defect": 42
+            },
+            "pixel": {
+              "auroc": 0.8148488146687352,
+              "ap": 0.08247859567180417,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          },
+          "median3": {
+            "image": {
+              "auroc": 0.7704081632653061,
+              "ap": 0.9252427788487952,
+              "n_normal": 14,
+              "n_defect": 42
+            },
+            "pixel": {
+              "auroc": 0.9656847033226967,
+              "ap": 0.2208662730107575,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          }
+        },
+        "uneven_light": {
+          "none": {
+            "image": {
+              "auroc": 0.7899659863945578,
+              "ap": 0.9315854907443201,
+              "n_normal": 14,
+              "n_defect": 42,
+              "auroc_ci95": [
+                0.7159438775510204,
+                0.8724702380952382
+              ],
+              "auroc_ci_method": "block bootstrap by source base (14 bases)"
+            },
+            "pixel": {
+              "auroc": 0.964652687719058,
+              "ap": 0.21867258072893042,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          },
+          "illum_norm": {
+            "image": {
+              "auroc": 0.6011904761904762,
+              "ap": 0.8455831481110888,
+              "n_normal": 14,
+              "n_defect": 42
+            },
+            "pixel": {
+              "auroc": 0.8493182733974921,
+              "ap": 0.1050781758524986,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          },
+          "median3": {
+            "image": {
+              "auroc": 0.7499999999999999,
+              "ap": 0.9181221517081057,
+              "n_normal": 14,
+              "n_defect": 42
+            },
+            "pixel": {
+              "auroc": 0.9642535111804733,
+              "ap": 0.2190928212885271,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          }
+        },
+        "low_contrast": {
+          "none": {
+            "image": {
+              "auroc": 0.7389455782312926,
+              "ap": 0.9121924064864121,
+              "n_normal": 14,
+              "n_defect": 42,
+              "auroc_ci95": [
+                0.6760204081632653,
+                0.8188988095238094
+              ],
+              "auroc_ci_method": "block bootstrap by source base (14 bases)"
+            },
+            "pixel": {
+              "auroc": 0.9582687316192591,
+              "ap": 0.19723557671053,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          },
+          "illum_norm": {
+            "image": {
+              "auroc": 0.6215986394557823,
+              "ap": 0.8533245984411472,
+              "n_normal": 14,
+              "n_defect": 42
+            },
+            "pixel": {
+              "auroc": 0.8819923268850931,
+              "ap": 0.07170249893140891,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          },
+          "median3": {
+            "image": {
+              "auroc": 0.7448979591836734,
+              "ap": 0.9145331136769587,
+              "n_normal": 14,
+              "n_defect": 42
+            },
+            "pixel": {
+              "auroc": 0.956691781401658,
+              "ap": 0.2006806536778879,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          }
+        },
+        "gaussian_noise": {
+          "none": {
+            "image": {
+              "auroc": 0.7993197278911564,
+              "ap": 0.9337903491778782,
+              "n_normal": 14,
+              "n_defect": 42,
+              "auroc_ci95": [
+                0.729591836734694,
+                0.8758928571428571
+              ],
+              "auroc_ci_method": "block bootstrap by source base (14 bases)"
+            },
+            "pixel": {
+              "auroc": 0.9597112571428925,
+              "ap": 0.19076476473851556,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          },
+          "illum_norm": {
+            "image": {
+              "auroc": 0.6258503401360545,
+              "ap": 0.8594158647434791,
+              "n_normal": 14,
+              "n_defect": 42
+            },
+            "pixel": {
+              "auroc": 0.8716531429198988,
+              "ap": 0.09473117721578364,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          },
+          "median3": {
+            "image": {
+              "auroc": 0.8350340136054422,
+              "ap": 0.9453983399793091,
+              "n_normal": 14,
+              "n_defect": 42
+            },
+            "pixel": {
+              "auroc": 0.954158677543133,
+              "ap": 0.1970852983373216,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          }
+        },
+        "blur": {
+          "none": {
+            "image": {
+              "auroc": 0.8197278911564626,
+              "ap": 0.9440739384714243,
+              "n_normal": 14,
+              "n_defect": 42,
+              "auroc_ci95": [
+                0.7517006802721089,
+                0.8843749999999999
+              ],
+              "auroc_ci_method": "block bootstrap by source base (14 bases)"
+            },
+            "pixel": {
+              "auroc": 0.9625578781725979,
+              "ap": 0.22409735193328714,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          },
+          "illum_norm": {
+            "image": {
+              "auroc": 0.6445578231292517,
+              "ap": 0.8671108522525657,
+              "n_normal": 14,
+              "n_defect": 42
+            },
+            "pixel": {
+              "auroc": 0.8938911015678355,
+              "ap": 0.10909560127113645,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          },
+          "median3": {
+            "image": {
+              "auroc": 0.818877551020408,
+              "ap": 0.9424261518710934,
+              "n_normal": 14,
+              "n_defect": 42
+            },
+            "pixel": {
+              "auroc": 0.9619219782262292,
+              "ap": 0.22681023684673346,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          }
+        },
+        "combined": {
+          "none": {
+            "image": {
+              "auroc": 0.8095238095238095,
+              "ap": 0.9394737929491981,
+              "n_normal": 14,
+              "n_defect": 42,
+              "auroc_ci95": [
+                0.7159863945578231,
+                0.887797619047619
+              ],
+              "auroc_ci_method": "block bootstrap by source base (14 bases)"
+            },
+            "pixel": {
+              "auroc": 0.9635711487873997,
+              "ap": 0.22216465756889336,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          },
+          "illum_norm": {
+            "image": {
+              "auroc": 0.6700680272108843,
+              "ap": 0.8685050694653469,
+              "n_normal": 14,
+              "n_defect": 42
+            },
+            "pixel": {
+              "auroc": 0.8177046677727748,
+              "ap": 0.07909124073771959,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          },
+          "median3": {
+            "image": {
+              "auroc": 0.7908163265306123,
+              "ap": 0.9319316995244848,
+              "n_normal": 14,
+              "n_defect": 42
+            },
+            "pixel": {
+              "auroc": 0.9634988593161535,
+              "ap": 0.22422783555293968,
+              "n_images": 42,
+              "note": "pooled over defect images only; synthetic exact masks"
+            }
+          }
+        }
+      },
+      "summary_raw": {
+        "clean": {
+          "auroc": 0.8231292517006804,
+          "ap": 0.9443387500635407,
+          "n_normal": 14,
+          "n_defect": 42,
+          "auroc_ci95": [
+            0.7465986394557823,
+            0.9039328231292516
+          ],
+          "auroc_ci_method": "block bootstrap by source base (14 bases)"
+        },
+        "dark": {
+          "auroc": 0.7925170068027211,
+          "ap": 0.931432753069788,
+          "n_normal": 14,
+          "n_defect": 42,
+          "auroc_ci95": [
+            0.7295705782312925,
+            0.8733205782312925
+          ],
+          "auroc_ci_method": "block bootstrap by source base (14 bases)"
+        },
+        "uneven_light": {
+          "auroc": 0.7899659863945578,
+          "ap": 0.9315854907443201,
+          "n_normal": 14,
+          "n_defect": 42,
+          "auroc_ci95": [
+            0.7159438775510204,
+            0.8724702380952382
+          ],
+          "auroc_ci_method": "block bootstrap by source base (14 bases)"
+        },
+        "low_contrast": {
+          "auroc": 0.7389455782312926,
+          "ap": 0.9121924064864121,
+          "n_normal": 14,
+          "n_defect": 42,
+          "auroc_ci95": [
+            0.6760204081632653,
+            0.8188988095238094
+          ],
+          "auroc_ci_method": "block bootstrap by source base (14 bases)"
+        },
+        "gaussian_noise": {
+          "auroc": 0.7993197278911564,
+          "ap": 0.9337903491778782,
+          "n_normal": 14,
+          "n_defect": 42,
+          "auroc_ci95": [
+            0.729591836734694,
+            0.8758928571428571
+          ],
+          "auroc_ci_method": "block bootstrap by source base (14 bases)"
+        },
+        "blur": {
+          "auroc": 0.8197278911564626,
+          "ap": 0.9440739384714243,
+          "n_normal": 14,
+          "n_defect": 42,
+          "auroc_ci95": [
+            0.7517006802721089,
+            0.8843749999999999
+          ],
+          "auroc_ci_method": "block bootstrap by source base (14 bases)"
+        },
+        "combined": {
+          "auroc": 0.8095238095238095,
+          "ap": 0.9394737929491981,
+          "n_normal": 14,
+          "n_defect": 42,
+          "auroc_ci95": [
+            0.7159863945578231,
+            0.887797619047619
+          ],
+          "auroc_ci_method": "block bootstrap by source base (14 bases)"
+        }
+      }
+    },
+    "deltas_raw_image_auroc": {
+      "clean": 0.025510204081632737,
+      "dark": 0.08078231292517002,
+      "uneven_light": 0.13520408163265318,
+      "low_contrast": 0.0408163265306124,
+      "gaussian_noise": -0.022108843537415046,
+      "blur": 0.03231292517006801,
+      "combined": 0.2142857142857143
+    }
+  },
+  "cost_seconds": 1972.1256689889997
+}

@@ -1,6 +1,6 @@
 # Reproductibilité
 
-**Version :** 3.2 · **Statut :** spécifié ; commandes M1, M2 et R1 en service (§6), preuves des runs cités copiées dans `results/`, M3–M5 prévues
+**Version :** 3.3 · **Statut :** spécifié ; commandes M1, M2 et R1/R1.1 en service (§6), preuves des runs cités copiées dans `results/`, M3–M5 prévues
 **Décisions liées :** [ADR-0004](adr/ADR-0004-split-et-seuil.md),
 [ADR-0006](adr/ADR-0006-budget-cpu-first.md)
 
@@ -82,13 +82,18 @@ outputs/runs/<module>/<run_id>/
   config. Après le début de l'évaluation scellée, plus aucune modification n'est
   acceptée dans ce dossier.
 - Un run `reproduction` réutilise la config du `final`, avec un `run_id` distinct.
-- **Exception R1 :** pour le benchmark de robustesse R1 uniquement, `final` désigne
-  une exécution de la config R1 pré-déclarée sur le jeu `synthetic_dataset`
-  `synth-bottle-robust-v1` (sans test scellé) ; un run R1 `final` n'est jamais un run
-  final M1 et n'est jamais combiné aux métriques officielles M1/M2.
+- **Exception R1/R1.1 :** pour le benchmark de robustesse R1 uniquement, `final`
+  désigne une exécution de la config R1.1 pré-déclarée
+  (`configs/robust/r1_1_config.yaml`) ou, pour l'archive v1.0,
+  `configs/robust/r1_config.yaml`, sur le jeu `synthetic_dataset`
+  `synth-bottle-robust-v1.1` (ou `synth-bottle-robust-v1`) sans test scellé ; un run
+  R1/R1.1 `final` n'est jamais un run final M1 et n'est jamais combiné aux métriques
+  officielles M1/M2. En R1.1, `tau_N3` est calibré sur 28 images `calibration_bases`
+  disjointes des 14 bases d'évaluation ; en v1.0, la calibration portait sur les 42
+  `normal_val` (réserve de chevauchement sur les alertes/propositions N3).
 - **Conservation versionnée.** `outputs/` reste ignoré (images, masques, caches et
   runs complets volumineux). Pour chaque run cité, une copie de la preuve minimale
-  est versionnée sous `results/{M1,M2,R1}/<run_id>/` : `config.yaml`,
+  est versionnée sous `results/{M1,M2,R1,R1_1}/<run_id>/` : `config.yaml`,
   `metadata.json`, `metrics.json`, `per_item.csv`, `summary.md`, `log.txt` et
   `figures/`. Les configurations et gels canoniques restent sous `configs/`, les
   manifestes sous `data/manifests/`. Les versions de dépendances, les preuves de
@@ -148,28 +153,35 @@ Le détail, les runs cités et les écarts de protocole sont dans `docs/M1_RESUL
 sur Python 3.12 à chaque push et pull request. Il ne télécharge pas le dataset MVTec
 (absent du dépôt) : les tests utilisent des fixtures synthétiques et les manifestes
 versionnés. Une CI verte valide la suite unitaire, pas la régénération des runs
-M1/M2/R1 qui reste locale avec `DATA_ROOT`. Exécutions vérifiées sur le dépôt
-distant : run `51625331039` (succès, 2026-12-24, commit `9161b31`, 59 s) et run
-`51583645833` (succès, commit `5bd74bf`). Le journal des runs est conservé dans
+M1/M2/R1/R1.1 qui reste locale avec `DATA_ROOT`. Exécutions vérifiées sur le dépôt
+distant : runs `51583645833` (succès, 2026-12-24, `5bd74bf`, 85 tests) et
+`51625331039` (succès, 2026-12-24, `9161b31`, 59 s, 85 tests) ; le commit R1.1 est
+revalidé au push (87 tests). Le journal des runs est conservé dans
 `results/reproducibility/ci-runs.md`.
 
 **Environnement propre vérifié.** La suite complète a aussi été exécutée dans un
 clone propre du commit `9161b31` avec un venv neuf
 (`uv venv` + `uv pip install -e ".[dev,ml]"`, torch CPU résolu en `2.16.0+cpu`) :
-85 tests verts. Les versions exactes de l'environnement local des runs sont dans
+85 tests verts (version historique antérieure à R1.1). La suite locale R1.1 compte
+87 tests verts (`results/reproducibility/tests-local.txt`). Les versions exactes de
+l'environnement local des runs sont dans
 `results/reproducibility/requirements.lock` ; les versions résolues en environnement
 propre et la sortie de test sont dans `results/reproducibility/`. Cette vérification
 ne prétend pas réexécuter les expériences ML ni garantir une égalité numérique
 inter-versions.
 
-**R1 — robustesse (exécuté).** Le jeu `synth-bottle-robust-v1` et son manifeste se
-régénèrent par `DATA_ROOT=/chemin/data python -m data.synthetic.robustness` ; les
-quatre runs se lancent par
-`DATA_ROOT=/chemin/data python -m evaluation.run_robust --method hog-lbp`
-(ou `resnet-nn`, `patchcore-lite`, `m2`). Les quatre runs `final` R1 sont enregistrés
-sous `outputs/runs/R1/` et copiés dans `results/R1/` avec `git_dirty: false` ;
-résultats, réserves statistiques (14 bases, block bootstrap) et limites dans
-`docs/ROBUSTNESS_RESULTS.md` et `docs/ROBUSTNESS_PROTOCOL.md`.
+**R1 — robustesse (exécuté, v1.0 archivé et R1.1 référence).** Le jeu
+`synth-bottle-robust-v1.1` et son manifeste se régénèrent par
+`DATA_ROOT=/chemin/data python -m data.synthetic.robustness --config configs/robust/r1_1_config.yaml` ;
+les quatre runs R1.1 se lancent par
+`DATA_ROOT=/chemin/data python -m evaluation.run_robust --config configs/robust/r1_1_config.yaml --method hog-lbp`
+(ou `resnet-nn`, `patchcore-lite`, `m2`). Les quatre runs `final` R1.1 sont enregistrés
+sous `outputs/runs/R1/` et copiés dans `results/R1_1/` avec `git_dirty: false` depuis
+l'arbre propre `7e64136` ; résultats, réserves statistiques (14 bases, block
+bootstrap), correction de calibration (`tau_N3` sur 28 images disjointes) et limites
+dans `docs/ROBUSTNESS_RESULTS_R1_1.md` et `docs/ROBUSTNESS_PROTOCOL.md`. Les quatre
+runs R1 v1.0 restent dans `results/R1/` (`docs/ROBUSTNESS_RESULTS.md`) et se
+reproduisent à l'ancien commit `9161b31` avec `configs/robust/r1_config.yaml`.
 
 ## 7. Checklist avant évaluation finale
 
@@ -181,10 +193,12 @@ résultats, réserves statistiques (14 bases, block bootstrap) et limites dans
 - [ ] `metadata.json` complet sur **tous** les runs cités : M2 et R1 enregistrent
       `git_commit` et `git_dirty` ; les runs `final` M1 (2026-12-14) sont antérieurs
       à l'ajout de ces champs — limite déclarée, non reconstituée.
-- [ ] Trois répétitions d'un run de contrôle : non exécutées pour M2 et R1
+- [ ] Trois répétitions d'un run de contrôle : non exécutées pour M2 et R1/R1.1
       (réserve déclarée, aucun invariant de stabilité n'est revendiqué).
-- [x] Suite `pytest` verte localement (85 tests), en environnement propre (85 tests)
-      et sur GitHub Actions (`51625331039`).
+- [x] Suite `pytest` verte localement (87 tests pour R1.1 ; 85 au moment de R1 v1.0),
+      en environnement propre au commit `9161b31` (85 tests historiques) et sur
+      GitHub Actions (`51625331039` pour 85 tests ; run du commit R1.1 à vérifier
+      dans `results/reproducibility/ci-runs.md`).
 - [ ] Reproduction complète des runs ML en environnement propre : seule la suite de
       tests y a été rejouée ; les runs M1/M2/R1 ont été exécutés dans l'environnement
       local documenté.
@@ -209,6 +223,31 @@ La reproductibilité bit-à-bit n'est pas garantie sur CPU multi-thread. La
 reproductibilité **scientifique** — mêmes données, mêmes choix, mêmes conclusions à
 la variabilité déclarée — est l'objectif, et elle est vérifiée par un run
 `reproduction`, pas supposée.
+
+## Révision — 2026-12-25 (correction R1.1 et preuves de calibration disjointe)
+
+- **Protocole R1.1.** Le jeu `synth-bottle-robust-v1.1` conserve exactement les mêmes
+  770 fichiers PNG (476 images, 294 masques, 411 352 745 octets) que la v1.0, mais
+  son manifeste déclare 28 `calibration_bases` disjointes des 14 `eval_bases`
+  (union = 42 `normal_val`) ; le runner refuse une calibration manquante,
+  chevauchante ou de mauvais compte. Le seuil M2 `tau_N3` est recalculé uniquement
+  sur ces 28 images (647 régions par régime) : 1,115582 (propre) et 1,034893
+  (augmentée), contre 42 `normal_val` en v1.0.
+- **Runs R1.1.** Les quatre runs `final` R1.1 (`R1-20261225-c8f0ba61`,
+  `R1-20261225-151832fc`, `R1-20261225-d5a62111`, `R1-20261225-1824b6f0`) sont
+  enregistrés depuis l'arbre propre `7e64136` (`git_dirty: false`) et copiés dans
+  `results/R1_1/` ; les quatre runs R1 v1.0 restent inchangés dans `results/R1/`.
+  Les AUROC/AP indépendants du seuil sont strictement identiques entre v1.0 et
+  R1.1 ; seules les métriques dérivées de `tau_N3` changent (précision N3 max
+  0,0429 en R1.1 contre 0,0575 en v1.0, rappel max 0,1190 inchangé).
+- **Tests et CI.** La suite locale compte 87 tests verts (`pytest`, 27,28 s) et sa
+  sortie est dans `results/reproducibility/tests-local.txt` ; la vérification en
+  environnement propre de `9161b31` (85 tests historiques) est antérieure à R1.1.
+  Le commit R1.1 est revalidé par la CI GitHub Actions au push ; le run est
+  consigné dans `results/reproducibility/ci-runs.md`.
+- **Réserve v1.0 maintenue.** Les résultats R1 v1.0 ne sont ni écrasés ni
+  réinterprétés : la réserve de chevauchement porte sur leurs alertes et
+  propositions N3, et renvoie à `docs/ROBUSTNESS_RESULTS.md`.
 
 ## Révision — 2026-12-24 (conservation des preuves, tests et R1)
 

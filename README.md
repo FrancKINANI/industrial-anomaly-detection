@@ -5,11 +5,13 @@
 **CI :** [![CI](https://github.com/FrancKINANI/industrial-anomaly-detection/actions/workflows/ci.yml/badge.svg)](https://github.com/FrancKINANI/industrial-anomaly-detection/actions/workflows/ci.yml)
 **Statut :** **M1 et M2 terminés — M1 : trois méthodes mesurées sur le test scellé ;
 M2 : SLIC/RAG/fusion, score de région et ablation mesurés sur données synthétiques.
-R1 — robustesse : 4 runs mesurés sur perturbations synthétiques (périmètre limité).
+R1 — robustesse : 4 runs R1.1 de référence (calibration disjointe de l'évaluation)
+et 4 runs R1 v1.0 archivés sur perturbations synthétiques (périmètre limité).
 Résultats et limites dans [docs/M1_RESULTS.md](docs/M1_RESULTS.md),
-[docs/M2_RESULTS.md](docs/M2_RESULTS.md) et
-[docs/ROBUSTNESS_RESULTS.md](docs/ROBUSTNESS_RESULTS.md).** M3–M5 sont `not_started` ;
-l'état réel est tenu dans [docs/STATUS.md](docs/STATUS.md).
+[docs/M2_RESULTS.md](docs/M2_RESULTS.md),
+[docs/ROBUSTNESS_RESULTS_R1_1.md](docs/ROBUSTNESS_RESULTS_R1_1.md) (R1.1) et
+[docs/ROBUSTNESS_RESULTS.md](docs/ROBUSTNESS_RESULTS.md) (R1 v1.0, archive).**
+M3–M5 sont `not_started` ; l'état réel est tenu dans [docs/STATUS.md](docs/STATUS.md).
 
 ---
 
@@ -77,13 +79,17 @@ inchangés, hash du gel vérifié dans les deux cas. Détail dans
 [docs/M1_RESULTS.md](docs/M1_RESULTS.md) §7.
 
 **Extension R1 — robustesse (mesurée dans un périmètre synthétique).** Un jeu de
-perturbations photométriques (`synth-bottle-robust-v1`, 476 images issues de 14 bases
-sources) et un runner évaluent si une banque normale augmentée (84 copies perturbées
-ajoutées à 167 images `fit`) améliore la robustesse de M1 et du score de région M2 aux
-variations d'éclairage, de contraste, de bruit et de flou. Les 4 runs R1 sont
-enregistrés ; les IC par bloc restent indicatifs (14 bases) et rien ne prouve une
-robustesse industrielle : voir [docs/ROBUSTNESS_RESULTS.md](docs/ROBUSTNESS_RESULTS.md)
-et [docs/ROBUSTNESS_PROTOCOL.md](docs/ROBUSTNESS_PROTOCOL.md).
+perturbations photométriques (`synth-bottle-robust-v1.1`, 476 images issues de 14 bases
+sources, 28 images de calibration disjointes des 14 bases d'évaluation) et un runner
+évaluent si une banque normale augmentée (84 copies perturbées ajoutées à 167 images
+`fit`) améliore la robustesse de M1 et du score de région M2 aux variations
+d'éclairage, de contraste, de bruit et de flou. Les 4 runs R1.1 de référence sont
+enregistrés (`results/R1_1/`) ; les 4 runs R1 v1.0 restent archivés (`results/R1/`)
+avec la réserve de chevauchement calibration/évaluation sur `tau_N3`. Les IC par bloc
+restent indicatifs (14 bases) et rien ne prouve une robustesse industrielle : voir
+[docs/ROBUSTNESS_RESULTS_R1_1.md](docs/ROBUSTNESS_RESULTS_R1_1.md) (référence),
+[docs/ROBUSTNESS_RESULTS.md](docs/ROBUSTNESS_RESULTS.md) (v1.0, archive) et
+[docs/ROBUSTNESS_PROTOCOL.md](docs/ROBUSTNESS_PROTOCOL.md).
 
 Ancrage industriel des modules : segmentation pour des propositions de défauts
 interprétables et la mesure de taille ; OCR pour vérifier un code lot/date imprimé ;
@@ -108,7 +114,8 @@ d'entrée**, pas une seconde feuille de route.
 | [docs/STATUS.md](docs/STATUS.md) | Où en est réellement chaque module ? |
 | [docs/M1_RESULTS.md](docs/M1_RESULTS.md) | Qu'a réellement mesuré M1, avec quelles erreurs et quelles limites ? |
 | [docs/M2_RESULTS.md](docs/M2_RESULTS.md) | Qu'a réellement mesuré M2, et ce que la fusion détruit ? |
-| [docs/ROBUSTNESS_RESULTS.md](docs/ROBUSTNESS_RESULTS.md) | Que mesure R1 aux perturbations synthétiques, avec quelles limites et quelle diversité de données ? |
+| [docs/ROBUSTNESS_RESULTS_R1_1.md](docs/ROBUSTNESS_RESULTS_R1_1.md) | Que mesure R1.1 (référence, calibration `tau_N3` disjointe de l'évaluation) et quelles limites ? |
+| [docs/ROBUSTNESS_RESULTS.md](docs/ROBUSTNESS_RESULTS.md) | Que mesurait R1 v1.0 (archive), avec quelle réserve de chevauchement et quelles limites ? |
 | [docs/ROBUSTNESS_PROTOCOL.md](docs/ROBUSTNESS_PROTOCOL.md) | Comment mesure-t-on la robustesse de M1/M2 aux perturbations lumineuses et au flou (R1) ? |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Dans quel ordre, avec quel budget, et que signifie « terminé » ? |
 | [docs/DATA_PROTOCOL.md](docs/DATA_PROTOCOL.md) | Quelles données, d'où, sous quelle licence, avec quel manifeste ? |
@@ -143,18 +150,18 @@ industrial-anomaly-detection/
     evaluation/          # métriques M1 + m2_metrics, gel, évaluation scellée M1, runner R1
     demo/                # démonstration hors ligne : score, verdict, carte
     # ocr/ (M3), vid/ (M4), three_d/ (M5) : spécifiés, pas encore créés
-  results/               # preuves versionnées des runs cités : M1/M2/R1 + reproductibilité
-    M1/ M2/ R1/          # copie minimale des runs cités (config, metrics, figures...)
+  results/               # preuves versionnées des runs cités : M1/M2/R1/R1_1 + reproductibilité
+    M1/ M2/ R1/ R1_1/    # copie minimale des runs cités (config, metrics, figures...)
     reproducibility/     # requirements.lock, résultats pytest, runs CI
   outputs/               # runs complets et cache, créés à l'exécution, ignorés par Git
-  tests/                 # intégrité, non-fuite, contrats, métriques, robustesse (85 tests)
+  tests/                 # intégrité, non-fuite, contrats, métriques, robustesse (87 tests)
   README.md
 ```
 
 Existent aujourd'hui : `src/{data,det,evaluation,shared,demo,seg}`,
 `src/data/synthetic/` (générateurs M2 et robustesse R1), `configs/{det,seg,robust}`,
 `tests/`, `.github/workflows/ci.yml`, `data/manifests/` (manifestes et splits
-M1/M2, plus `synth-bottle-robust-v1.sha256.json`) et `results/` (preuves des runs cités
+M1/M2, plus `synth-bottle-robust-v1.sha256.json` et `synth-bottle-robust-v1.1.sha256.json`) et `results/` (preuves des runs cités
 versionnées). `outputs/` est créé par les runs et n'est **pas versionné** ; les
 sorties complètes y restent, tandis que `results/` conserve la preuve minimale
 citée. Les dossiers `src/{ocr,vid,three_d}` et `configs/{ocr,vid,three_d}` restent
@@ -168,7 +175,7 @@ Prérequis : Python 3.12 et `uv`, dataset MVTec `bottle` placé hors dépôt
 
 ```bash
 uv pip install --python .venv/bin/python -e ".[dev,ml,deep]"
-.venv/bin/python -m pytest                   # 85 tests
+.venv/bin/python -m pytest                   # 87 tests
 
 # données — déjà gelées pour M1 : manifeste 355 fichiers, split 167/42
 DATA_ROOT=/chemin/data .venv/bin/python -m data.build_manifest
@@ -198,13 +205,15 @@ DATA_ROOT=/chemin/data .venv/bin/python -m demo.detect \
 ```
 
 La reproduction détaillée de M1 est dans [docs/M1_RESULTS.md](docs/M1_RESULTS.md) §9,
-celle de M2 dans [docs/M2_RESULTS.md](docs/M2_RESULTS.md) §8, celle de R1 dans
-[docs/ROBUSTNESS_RESULTS.md](docs/ROBUSTNESS_RESULTS.md), le contrat général dans
+celle de M2 dans [docs/M2_RESULTS.md](docs/M2_RESULTS.md) §8, celle de R1.1 (référence)
+dans [docs/ROBUSTNESS_RESULTS_R1_1.md](docs/ROBUSTNESS_RESULTS_R1_1.md) §7, celle de
+R1 v1.0 (archive) dans [docs/ROBUSTNESS_RESULTS.md](docs/ROBUSTNESS_RESULTS.md), le
+contrat général dans
 [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) §6. M3–M5 n'ont pas encore de
-commande. La suite `pytest` (85 tests) tourne aussi en CI GitHub Actions
+commande. La suite `pytest` (87 tests) tourne aussi en CI GitHub Actions
 (`.github/workflows/ci.yml`) sur fixtures synthétiques, sans dataset MVTec ; les runs
 CI vérifiés et les versions sont conservés dans `results/reproducibility/`. Les runs
-M1/M2/R1 complets restent locaux (dataset hors dépôt).
+M1/M2/R1/R1.1 complets restent locaux (dataset hors dépôt).
 
 ```bash
 # R1 — robustesse (exécuté ; 4 runs finaux)

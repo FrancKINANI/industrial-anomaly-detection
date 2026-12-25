@@ -1,0 +1,19 @@
+R1.1-M2: extracted fit features for 167 clean + 84 augmented images in 344.8s
+R1.1-M2: fitted banks clean N1 40688/N2 3999, augmented N1 56679/N2 5109
+R1.1-M2 clean: tau_N3=1.115582 from 647 clean normal regions across 28 calibration images (0 overlap with 14 eval bases)
+R1.1-M2 augmented: tau_N3=1.034893 from 647 clean normal regions across 28 calibration images (0 overlap with 14 eval bases)
+R1.1-M2 clean clean raw: N2 pixel AUROC 0.7924
+R1.1-M2 augmented clean raw: N2 pixel AUROC 0.7895
+R1.1-M2 clean dark raw: N2 pixel AUROC 0.5938
+R1.1-M2 augmented dark raw: N2 pixel AUROC 0.6962
+R1.1-M2 clean uneven_light raw: N2 pixel AUROC 0.6552
+R1.1-M2 augmented uneven_light raw: N2 pixel AUROC 0.6187
+R1.1-M2 clean low_contrast raw: N2 pixel AUROC 0.5711
+R1.1-M2 augmented low_contrast raw: N2 pixel AUROC 0.6649
+R1.1-M2 clean gaussian_noise raw: N2 pixel AUROC 0.5717
+R1.1-M2 augmented gaussian_noise raw: N2 pixel AUROC 0.6036
+R1.1-M2 clean blur raw: N2 pixel AUROC 0.6903
+R1.1-M2 augmented blur raw: N2 pixel AUROC 0.7179
+R1.1-M2 clean combined raw: N2 pixel AUROC 0.5118
+R1.1-M2 augmented combined raw: N2 pixel AUROC 0.6025
+done M2 R1.1-M2 in 1229.5s
