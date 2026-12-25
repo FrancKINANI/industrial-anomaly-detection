@@ -118,8 +118,8 @@ scellé M1 et ne modifie aucun résultat M1/M2. Détail du protocole :
 | M1 image | AUROC, AP | image | par condition : 14 normales + 42 défauts synthétiques (perturbés) | `none`, `illum_norm`, `median3` |
 | M1 pixel | AUROC pixel, AP pixel | pixel | pool des 42 images défectueuses de la condition (masques exacts) | idem |
 | M2 localisation | AUROC, AP pixel N1/N2 | pixel | tables de régions des 42 défauts de la condition | `raw`, `feature_illum_norm` |
-| M2 image (diagnostic) | AUROC normal vs défaut ; taux d'alerte à $\tau_{N3}$ | image | max du score de région N2 ; 14 normales vs 42 défauts | `raw`, `feature_illum_norm` |
-| M2 propositions | précision, rappel image | région | proposition N3 si score $\ge \tau_{N3}$ et IoU masque exact $\ge 0{,}5$ | `raw`, `feature_illum_norm` |
+| M2 image (diagnostic) | AUROC normal vs défaut ; taux d'alerte à $\tau_{\text{image}}$ | image | max du score de région N2 ; 14 normales vs 42 défauts | `raw`, `feature_illum_norm` |
+| M2 propositions | précision, rappel image | région | proposition N3 si score $\ge \tau_{\text{region}}$ et IoU masque exact $\ge 0{,}5$ | `raw`, `feature_illum_norm` |
 
 - Deux régimes de banque normale comparés sur le même jeu : `clean` (167 images
   `fit`) et `augmented` (167 + 84 images `fit_augmented`).
@@ -131,13 +131,20 @@ scellé M1 et ne modifie aucun résultat M1/M2. Détail du protocole :
   écartées ensemble). Un IC n'est calculé que pour l'AUROC image brut ; pas d'IC
   pour les métriques pixel ni les autres traitements. Réserve : 14 bases seulement,
   donc IC larges et indicatifs.
-- M2 : en R1.1 (référence), `tau_N3` est calibré par régime sur les **28 images
-  `calibration_bases`** (non perturbées MVTec, disjointes des 14 bases d'évaluation) ;
-  en R1 v1.0 (archive), il l'était sur les 42 `normal_val` incluant les 14 bases
-  d'évaluation, d'où une réserve de chevauchement sur les alertes/propositions N3
-  v1.0. Dans les deux cas, les taux d'alerte et propositions sous conditions
-  perturbées restent un diagnostic, pas un point de fonctionnement industriel calibré
-  pour ces conditions.
+- M2 : deux seuils distincts sont calibrés par régime sur les **28 images
+  `calibration_bases`** (non perturbées MVTec, disjointes des 14 bases
+  d'évaluation) : $\tau_{\text{region}}$, Q0.95 des scores N2 de régions
+  regroupés, pour les propositions N3 ; et $\tau_{\text{image}}$, Q0.95 des
+  maxima N2 par image, pour les alertes image. Cette séparation évite de comparer
+  un maximum d'image à un seuil calibré sur des régions individuelles, ce qui
+  gonflerait le taux d'alerte normale avec le nombre de régions. Les runs R1.1
+  archivés dans `results/R1_1/` ont utilisé un unique `tau_N3` (calibré sur les
+  régions) pour les deux usages et restent inchangés ; en R1 v1.0 (archive), il
+  était calibré sur les 42 `normal_val` incluant les 14 bases d'évaluation, d'où
+  une réserve de chevauchement sur les alertes/propositions N3 v1.0. Dans tous les
+  cas, les taux d'alerte et propositions sous conditions perturbées restent un
+  diagnostic, pas un point de fonctionnement industriel calibré pour ces
+  conditions.
 - M1 pixel R1 est calculé sur le pool des **42 images défectueuses uniquement**,
   sans les normales comme négatifs pixellaires : il n'est **pas directement
   comparable** à l'AUROC pixel M1 officiel (qui inclut les 83 images de test).

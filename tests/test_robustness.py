@@ -22,6 +22,7 @@ from data.synthetic.robustness import (
 from evaluation.run_robust import (
     _aggregate_tables,
     _bootstrap_auroc,
+    _calibrate_thresholds,
     _calibration_bases,
     _proposal_stats,
 )
@@ -327,6 +328,40 @@ def test_m2_aggregation_and_proposal_stats():
     assert stats["precision"] == 0.5
     assert stats["recall"] == 1.0
     assert stats["images_with_correct_proposal"] == 1
+    assert stats["tau_region"] == 1.0
+
+
+def test_calibrate_thresholds_separates_region_and_image_scales():
+    rng = np.random.default_rng(0)
+    scores = [rng.normal(0.0, 1.0, size=100) for _ in range(28)]
+    pooled = np.concatenate(scores)
+    maxima = np.array([float(scores_img.max()) for scores_img in scores])
+    calibration = _calibrate_thresholds(scores, 0.95)
+    assert calibration["tau_region"] == pytest.approx(
+        np.quantile(pooled, 0.95, method="linear")
+    )
+    assert calibration["tau_image"] == pytest.approx(
+        np.quantile(maxima, 0.95, method="linear")
+    )
+    # Max over ~100 regions is well above Q0.95 of individual region scores.
+    assert calibration["tau_image"] > calibration["tau_region"]
+    assert calibration["n_regions"] == 2800
+    assert calibration["n_calibration_images"] == 28
+    assert calibration["n_regions_at_or_above_tau_region"] == int(
+        (pooled >= calibration["tau_region"]).sum()
+    )
+    assert calibration["n_images_at_or_above_tau_image"] == int(
+        (maxima >= calibration["tau_image"]).sum()
+    )
+    assert calibration["calibration_eval_overlap"] == 0
+    # At most ~5% of calibration images alert at tau_image, whereas the
+    # region threshold lets almost every image with many regions alert.
+    assert np.mean(maxima >= calibration["tau_image"]) <= 0.08
+    assert np.mean(maxima >= calibration["tau_region"]) > 0.9
+    with pytest.raises(ValueError):
+        _calibrate_thresholds([], 0.95)
+    with pytest.raises(ValueError):
+        _calibrate_thresholds([np.array([])], 0.95)
 
 
 def test_block_bootstrap_resamples_bases_and_is_deterministic():

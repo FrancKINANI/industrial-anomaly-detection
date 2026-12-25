@@ -235,10 +235,20 @@ In archived v1.0 it was calibrated on all 42 `normal_val` images, which included
 14 evaluation bases (overlap reserve on v1.0 alert/proposal rates; threshold-independent
 AUROC/AP remain valid).
 
+**Two distinct thresholds (revision 2026-12-25).** Image score is the maximum of
+N2 region scores, while region proposals use individual region scores; a threshold
+on pooled region scores is therefore too low for image-level maxima and inflates
+normal alert rates with the number of regions. The runner now calibrates per
+regime, on the same 28 calibration images: `tau_region` = Q0.95 of pooled N2 region
+scores (proposals) and `tau_image` = Q0.95 of per-image maximum N2 scores (28
+maxima; image alerts). R1.1 archived runs used one `tau_N3` for both and are kept
+unchanged; evaluating the separated thresholds requires a complementary experiment
+(R1.2, not executed at this time).
+
 **Metrics.** Per condition and treatment: image AUROC/AP (14 normals + 42 synthetic
 defects), pixel AUROC/AP pooled over the 42 defect images with exact masks; M2 N1/N2
 region-table pixel AUROC/AP, N2 max-score image diagnostic (AUROC, alert rate at
-`tau_N3`), and N3 proposal precision / image recall (IoU >= 0.5). Results are
+`tau_image`), and N3 proposal precision / image recall at `tau_region` (IoU >= 0.5). Results are
 degradation curves by condition, with `augmented - clean` deltas for raw image AUROC.
 
 **Bootstrap and statistical reserve (v1.1 reference; v1.0 archived).** The image-AUROC interval uses a block

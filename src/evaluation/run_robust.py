@@ -6,7 +6,10 @@ for R1.1). It never reads the M1 official test split or its masks; all annotatio
 are synthetic masks on MVTec normal images (declared ``synthetic_dataset``).
 
 R1.1 requires the manifest to declare a calibration split disjoint from the
-evaluation bases; M2 calibrates ``tau_N3`` only on those calibration images.
+evaluation bases; M2 calibrates thresholds only on those calibration images.
+Two distinct thresholds are calibrated per regime: ``tau_region`` (Q0.95 of pooled
+N2 region scores, used for region proposals) and ``tau_image`` (Q0.95 of per-image
+maximum N2 scores, used for image-level alerts).
 
 Usage:
     DATA_ROOT=/path/to/data python -m evaluation.run_robust --method hog-lbp
@@ -639,6 +642,34 @@ def _aggregate_tables(tables: list[dict]) -> tuple[float, float]:
     return region_table_pixel_metrics(scores, areas, positives)
 
 
+def _calibrate_thresholds(region_scores: list[np.ndarray], quantile: float) -> dict:
+    """Calibrate separate image-level and region-level thresholds on normals.
+
+    ``region_scores`` contains one array of N2 scores per calibration image.
+    The pooled region scores define ``tau_region`` for N3 proposals; the
+    per-image maxima define ``tau_image`` for image-level alerts, because
+    comparing a maximum to a threshold calibrated on individual regions
+    inflates the image-level false-alert rate with the number of regions.
+    """
+    score_arrays = [np.asarray(scores, dtype=np.float64) for scores in region_scores]
+    if not score_arrays or any(scores.size == 0 for scores in score_arrays):
+        raise ValueError("calibration requires non-empty region scores per image")
+    pooled = np.concatenate(score_arrays)
+    image_maxima = np.array([float(np.max(scores)) for scores in score_arrays])
+    tau_region = float(np.quantile(pooled, quantile, method="linear"))
+    tau_image = float(np.quantile(image_maxima, quantile, method="linear"))
+    return {
+        "tau_region": tau_region,
+        "tau_image": tau_image,
+        "tau_quantile": float(quantile),
+        "n_regions": int(pooled.size),
+        "n_regions_at_or_above_tau_region": int((pooled >= tau_region).sum()),
+        "n_calibration_images": len(score_arrays),
+        "n_images_at_or_above_tau_image": int((image_maxima >= tau_image).sum()),
+        "calibration_eval_overlap": 0,
+    }
+
+
 def _proposal_stats(
     tables: list[dict], mask_pixels: list[int], tau: float, iou_threshold: float = 0.5
 ) -> dict:
@@ -669,7 +700,7 @@ def _proposal_stats(
         "images_with_correct_proposal": images_detected,
         "n_images": len(tables),
         "iou_threshold": iou_threshold,
-        "tau_N3": float(tau),
+        "tau_region": float(tau),
     }
 
 
@@ -790,18 +821,16 @@ def _run_m2(args, cfg: dict) -> int:
     taus = {}
     for regime in ("clean", "augmented"):
         scores = [models[regime]["N2"].scores(f2)[k] for f2 in calib_f2]
-        pooled = np.concatenate(scores)
-        tau = float(np.quantile(pooled, tau_q, method="linear"))
-        taus[regime] = {
-            "tau_N3": tau,
-            "n_regions": int(pooled.size),
-            "n_at_or_above": int((pooled >= tau).sum()),
-            "n_calibration_images": len(calib_paths),
-            "calibration_eval_overlap": 0,
-        }
+        calibration = _calibrate_thresholds(scores, tau_q)
+        if calibration["n_calibration_images"] != len(calib_paths):
+            raise RuntimeError("calibration image count mismatch")
+        taus[regime] = calibration
         run.log(
-            f"{experiment} {regime}: tau_N3={tau:.6f} from {pooled.size} clean normal "
-            f"regions across {len(calib_paths)} calibration images "
+            f"{experiment} {regime}: tau_region={calibration['tau_region']:.6f} "
+            f"(N2 Q{tau_q:g} from {calibration['n_regions']} clean normal regions), "
+            f"tau_image={calibration['tau_image']:.6f} "
+            f"(N2 Q{tau_q:g} from {calibration['n_calibration_images']} per-image maxima) "
+            f"across {len(calib_paths)} calibration images "
             f"(0 overlap with {len(manifest['eval_bases'])} eval bases)"
         )
 
@@ -902,15 +931,19 @@ def _run_m2(args, cfg: dict) -> int:
                                 "block bootstrap by source base "
                                 f"({len(set(groups))} bases)"
                             )
-                        tau = taus[regime]["tau_N3"]
+                        tau_region = taus[regime]["tau_region"]
+                        tau_image = taus[regime]["tau_image"]
                         level_result["image_diagnostic"] = image_metrics
-                        level_result["alert_at_tau_N3"] = {
-                            "normal_rate": float(np.mean([s >= tau for s in normal_scores])),
-                            "defect_rate": float(np.mean([s >= tau for s in defect_scores])),
+                        level_result["alert_at_tau_image"] = {
+                            "normal_rate": float(np.mean([s >= tau_image for s in normal_scores])),
+                            "defect_rate": float(np.mean([s >= tau_image for s in defect_scores])),
                             "n_normal": len(normal_scores),
                             "n_defect": len(defect_scores),
+                            "tau_image": float(tau_image),
                         }
-                        level_result["proposals_N3"] = _proposal_stats(defect_tables, mask_pixels, tau)
+                        level_result["proposals_N3"] = _proposal_stats(
+                            defect_tables, mask_pixels, tau_region
+                        )
                     treatment_result["levels"][level] = level_result
                 condition_result[treatment] = treatment_result
             results[regime]["conditions"][condition] = condition_result
@@ -1134,9 +1167,11 @@ def _summary_m2(metrics: dict) -> str:
         "- Not a sealed M2 test result; M1 test split and masks were never read.",
         f"- Conditions: {', '.join(metrics['conditions'])}; feature treatments: {', '.join(metrics['treatments'])}.",
         f"- Fit counts: clean {metrics['results']['clean']['fit_images']} vs augmented {metrics['results']['augmented']['fit_images']}.",
-        f"- Calibration: `tau_N3` calibrated on {metrics.get('n_calibration_bases', '?')} normal_val images "
+        f"- Calibration: `tau_region` (Q0.95 of pooled N2 region scores, N3 proposals) and "
+        f"`tau_image` (Q0.95 of per-image maximum N2 scores, image alerts) calibrated on "
+        f"{metrics.get('n_calibration_bases', '?')} normal_val images "
         f"disjoint from the {metrics.get('n_eval_bases', '?')} evaluation bases "
-        f"(`calibration_eval_disjoint: {metrics.get('calibration_eval_disjoint', False)}`).",
+        f"(`calibration_eval_disjoint: {metrics.get('calibration_eval_disjoint', False)}`)."
         "",
         "| Condition | Clean N2 pixel AUROC | Augmented N2 pixel AUROC | Delta | Clean image AUROC | Augmented image AUROC |",
         "|---|---|---|---|---|---|",

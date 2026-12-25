@@ -19,6 +19,19 @@ calibration disjointe de l'évaluation) ; métriques, IC et limites dans
 > uniquement sur ces 28 images. R1 v1.0 n'est pas écrasé : ses preuves restent
 > dans `results/R1/` ; le runner actuel exige un manifeste avec
 > `calibration_bases` et refuse un chevauchement.
+>
+> **Révision 2026-12-25 — deux seuils distincts.** Les runs R1.1 archivés dans
+> `results/R1_1/` ont utilisé un seul `tau_N3` (Q0.95 des scores de régions
+> regroupés) à la fois pour les propositions N3 et pour les alertes image. Ce
+> mélange d'échelles statistiques explique une part des taux d'alerte normale
+> élevés (jusqu'à 0,929 en `clean`/banque propre) : le maximum de plusieurs
+> dizaines de régions dépasse plus souvent un seuil calibré sur des régions
+> individuelles. Le runner calcule désormais deux seuils séparés par régime :
+> `tau_region` (Q0.95 des scores N2 de régions regroupés, pour les propositions
+> N3) et `tau_image` (Q0.95 des maxima N2 par image des 28 images de calibration,
+> pour les alertes image). Les résultats R1.1 ne sont pas modifiés ; toute
+> réévaluation avec ces seuils séparés relève d'une expérience complémentaire
+> distincte (R1.2, non exécutée à ce jour).
 
 ---
 
@@ -137,6 +150,34 @@ Pour chaque méthode M1 et pour M2 :
   bases d'évaluation ; 647 régions N2 par régime), avant l'ouverture des
   masques synthétiques R1. En R1 v1.0 archivé, il l'était sur les 42
   `normal_val`, dont les 14 bases d'évaluation (réserve de chevauchement).
+
+### 3.1 Deux seuils distincts : région et image
+
+Le score image M2 est le **maximum** des scores de régions N2 de l'image,
+$S_{\text{image}} = \max(S_1, \dots, S_n)$. Ce n'est pas la même statistique
+qu'un score de région individuel : même si chaque région a une faible
+probabilité de dépasser un seuil donné, la probabilité qu'au moins une des $n$
+régions le dépasse augmente avec $n$. Comparer le maximum d'une image à un seuil
+calibré sur des scores de régions individuels gonfle donc mécaniquement le taux
+d'alerte sur images normales, d'autant plus que le nombre de régions est grand.
+
+Par conséquent, le runner sépare conceptuellement et numériquement :
+
+| Seuil | Calibration sur les 28 images `calibration_bases` | Usage |
+|---|---|---|
+| $\tau_{\text{region}}$ (`tau_region`) | Q0.95 des scores N2 de **toutes les régions regroupées** | sélection d'une région candidate N3 si score $\ge \tau_{\text{region}}$ |
+| $\tau_{\text{image}}$ (`tau_image`) | Q0.95 des **maxima par image** des scores N2 (28 maxima) | alerte image si $S_{\text{image}} \ge \tau_{\text{image}}$ |
+
+Les deux seuils sont calculés par régime (`clean`, `augmented`), sur les mêmes
+28 images de calibration disjointes de l'évaluation, avec la même convention
+d'interpolation linéaire et la même règle de comparaison $\ge$. Les champs
+`tau_region`, `tau_image`, `tau_quantile`, `n_regions`,
+`n_regions_at_or_above_tau_region`, `n_calibration_images` et
+`n_images_at_or_above_tau_image` sont enregistrés dans `metrics.json`.
+
+Les runs R1.1 archivés (`results/R1_1/`) portent encore un unique `tau_N3`
+calibré sur les régions et utilisé pour les deux usages ; cette limite
+d'interprétation est ajoutée ici sans modifier leurs fichiers de résultats.
 - La banque augmentée n'ajoute que des variantes de sources `fit` : elle ne contient
   aucune source d'évaluation.
 
@@ -147,8 +188,8 @@ Pour chaque méthode M1 et pour M2 :
 | M1 image | AUROC, AP | par condition et par traitement : 14 normales + 42 défauts synthétiques | `none`, `illum_norm`, `median3` |
 | M1 pixel | AUROC pixel, AP pixel | pool des 42 images défectueuses de la condition (masques exacts) ; les 14 normales ne sont pas dans le pool pixel | `none`, `illum_norm`, `median3` |
 | M2 localisation | AUROC pixel, AP pixel (N1 et N2) | tables de régions des 42 défauts synthétiques de la condition | `raw`, `feature_illum_norm` |
-| M2 image (diagnostic) | AUROC normal vs défaut, taux d'alerte à $\tau_{N3}$ | score image = max du score de région N2 ; 14 normales vs 42 défauts | `raw`, `feature_illum_norm` |
-| M2 propositions | précision, rappel image, propositions correctes | proposition N3 si score $\ge \tau_{N3}$ et IoU avec le masque exact $\ge 0{,}5$ | `raw`, `feature_illum_norm` |
+| M2 image (diagnostic) | AUROC normal vs défaut, taux d'alerte à $\tau_{\text{image}}$ | score image = max du score de région N2 ; 14 normales vs 42 défauts | `raw`, `feature_illum_norm` |
+| M2 propositions | précision, rappel image, propositions correctes | proposition N3 si score $\ge \tau_{\text{region}}$ et IoU avec le masque exact $\ge 0{,}5$ | `raw`, `feature_illum_norm` |
 
 - Les résultats par condition sont des **courbes de dégradation** : on rapporte
   l'AUROC/AP par condition (`clean` → `dark` → … → `combined`), et le delta
@@ -164,11 +205,12 @@ Pour chaque méthode M1 et pour M2 :
   ne contient que **14 bases sources**, donc les IC restent larges et indicatifs ;
   il n'y a pas d'IC pour les métriques pixel ni pour les autres traitements ; un
   petit écart entre conditions ou méthodes ne doit pas être sur-interprété. Pour
-  M2, `tau_N3` est calibré sur les **28 images `calibration_bases`**, disjointes
-  des 14 bases d'évaluation : les taux d'alerte et propositions sont mesurés hors
-  calibration, mais sur des images normales non perturbées et des défauts
-  synthétiques seulement, avec 28 images de calibration ; c'est un diagnostic,
-  pas un point de fonctionnement industriel. En v1.0, la calibration portait sur
+  M2, `tau_region` et `tau_image` sont calibrés séparément sur les **28 images
+  `calibration_bases`**, disjointes des 14 bases d'évaluation : les taux d'alerte
+  et propositions sont mesurés hors calibration, mais sur des images normales non
+  perturbées et des défauts synthétiques seulement, avec 28 images de calibration
+  (soit 28 maxima pour `tau_image`) ; c'est un diagnostic, pas un point de
+  fonctionnement industriel. En v1.0, la calibration portait sur
   les 42 `normal_val` (dont les 14 bases d'évaluation) : les alertes/propositions
   v1.0 portent cette réserve, tandis que les AUROC/AP restent valides.
 
@@ -193,7 +235,10 @@ Pour chaque méthode M1 et pour M2 :
   `calibration_bases` (28), `n_calibration_bases: 28` et
   `calibration_eval_disjoint: true` ; `metrics.json` porte les mêmes champs et
   les compteurs de calibration (`n_regions: 647`, `n_calibration_images: 28`,
-  `calibration_eval_overlap: 0`).
+  `calibration_eval_overlap: 0`). Pour les runs postérieurs à la révision
+  « deux seuils », `metrics.json` sépare `tau_region` et `tau_image` et
+  enregistre les taux d'alerte sous `alert_at_tau_image` ; les preuves R1.1
+  archivées conservent `tau_N3` et `alert_at_tau_N3`.
 - Les figures prévues par le runner sont par méthode : `image_auroc_clean_vs_augmented.png`,
   `pixel_auroc_clean_vs_augmented.png` ; pour M2 :
   `N2_pixel_auroc_clean_vs_augmented.png`, `N2_image_auroc_clean_vs_augmented.png`.
